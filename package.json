@@ -1,0 +1,27 @@
+{
+  "name": "fjellro",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fjellro: booking site for mountain cabins in Norway, with a CMS for cabin owners",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-fjellro",
+    "seed": "node scripts/seed-emulator.mjs",
+    "test": "npm run test:unit && npm run test:rules",
+    "test:unit": "node --test test/core.test.js",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-fjellro \"node --test --test-concurrency=1 test/rules.test.js\"",
+    "vendor": "node scripts/vendor-firebase.mjs",
+    "layers": "node hero/generate-layers.mjs"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase-tools": "^15.38.1"
+  }
+}

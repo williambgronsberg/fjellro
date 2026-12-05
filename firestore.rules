@@ -1,0 +1,339 @@
+rules_version = '2';
+
+// Fjellro: Firestore Security Rules. These rules ARE the security boundary:
+// the site is static (GitHub Pages) and there is no server of our own.
+//
+//   members/{email}            who may use the CMS: role "admin" | "owner"
+//   cabins/{slug}              cabin content, prices and the owner's terms
+//     photos/{id}              photo metadata + small thumbnail (public)
+//     photoFull/{id}           full-size photo data (public)
+//   pages/{key}                site text: home, about, contact, privacy
+//   availability/{cabin}_{wk}  one doc per cabin per week: 7 night slots
+//   bookings/{id}              booking incl. guest contact data (owner/admin only)
+//   bookingStatus/{id}         the same booking without personal data; the
+//                              guest's status page gets it by its secret id
+//   outbox/{id}                emails for the owner to send by hand
+//
+// No double bookings: a guest's booking is one atomic write of the booking,
+// its status doc and every week doc its nights fall in. Each night slot can
+// only be claimed if it is free (empty, or a pending hold older than 72h),
+// and the booking is only valid if every week doc it spans was written in
+// the same request (lastBooking == its id). Firestore applies writes to a
+// document one at a time, so of two simultaneous requests for the same
+// night only one can succeed. js/core.js mirrors this logic.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----- identity ---------------------------------------------------------
+
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function memberDoc(email) { return /databases/$(database)/documents/members/$(email); }
+    function isMember() { return signedIn() && exists(memberDoc(myEmail())); }
+    function isAdmin() { return signedIn() && get(memberDoc(myEmail())).data.role == 'admin'; }
+    function cabinDoc(id) { return /databases/$(database)/documents/cabins/$(id); }
+    function ownsCabin(id) { return isMember() && get(cabinDoc(id)).data.ownerEmail == myEmail(); }
+    function canManageCabin(id) { return isAdmin() || ownsCabin(id); }
+
+    // ----- value checks -----------------------------------------------------
+
+    function str(v, max) { return v is string && v.size() <= max; }
+    function reqStr(v, max) { return str(v, max) && v.size() > 0; }
+    function i18n(v, max) {
+      return v is map && v.keys().hasOnly(['nb', 'en'])
+        && str(v.get('nb', ''), max) && str(v.get('en', ''), max);
+    }
+    function optInt(v, lo, hi) { return v == null || (v is int && v >= lo && v <= hi); }
+    function isEmail(v) { return reqStr(v, 254) && v.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'); }
+    function today() { return int(math.floor(request.time.toMillis() / 86400000)); }
+    function holdOver(t) { return t + duration.value(72, 'h') < request.time; }
+
+    // ----- members ----------------------------------------------------------
+
+    match /members/{email} {
+      allow get: if signedIn() && (email == myEmail() || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && isEmail(email) && email == email.lower()
+        && request.resource.data.keys().hasOnly(['role', 'name', 'invitedBy', 'createdAt'])
+        && request.resource.data.role in ['admin', 'owner']
+        && str(request.resource.data.get('name', ''), 120)
+        // the admin can't demote themself and get locked out
+        && (email != myEmail() || request.resource.data.role == 'admin');
+      allow delete: if isAdmin() && email != myEmail();
+    }
+
+    // ----- cabins -----------------------------------------------------------
+
+    function termsLang(l) {
+      return l is map && l.keys().hasOnly(['cancellation', 'deposit', 'payment', 'houseRules'])
+        && str(l.get('cancellation', ''), 3000) && str(l.get('deposit', ''), 3000)
+        && str(l.get('payment', ''), 3000) && str(l.get('houseRules', ''), 3000);
+    }
+    function validTerms(t) {
+      return t is map && t.keys().hasOnly(['version', 'nb', 'en'])
+        && t.version is int && t.version >= 1 && termsLang(t.nb) && termsLang(t.en);
+    }
+    function cabinKeys() {
+      return ['slug', 'ownerEmail', 'published', 'name', 'location', 'summary', 'description',
+        'amenities', 'sleeps', 'bedrooms', 'bathrooms', 'areaM2', 'priceNight', 'cleaningFee',
+        'minNights', 'terms', 'updatedAt'];
+    }
+    function validCabin(d, id) {
+      return d.keys().hasOnly(cabinKeys()) && d.keys().hasAll(cabinKeys())
+        && d.slug == id && isEmail(d.ownerEmail) && d.ownerEmail == d.ownerEmail.lower()
+        && exists(memberDoc(d.ownerEmail))
+        && d.published is bool
+        && i18n(d.name, 120) && reqStr(d.name.get('nb', ''), 120)
+        && i18n(d.location, 120) && i18n(d.summary, 300)
+        && i18n(d.description, 8000) && i18n(d.amenities, 4000)
+        && optInt(d.sleeps, 1, 30) && optInt(d.bedrooms, 0, 50)
+        && optInt(d.bathrooms, 0, 50) && optInt(d.areaM2, 1, 5000)
+        && optInt(d.priceNight, 0, 1000000) && optInt(d.cleaningFee, 0, 1000000)
+        && d.minNights is int && d.minNights >= 1 && d.minNights <= 28
+        && validTerms(d.terms)
+        && d.updatedAt == request.time;
+    }
+    // Changing the terms text must bump the version, so bookings can tell
+    // which version a guest accepted.
+    function termsVersionOk(o, n) {
+      return (n.terms.nb == o.terms.nb && n.terms.en == o.terms.en && n.terms.version == o.terms.version)
+        || n.terms.version == o.terms.version + 1;
+    }
+
+    match /cabins/{cabinId} {
+      allow get, list: if resource.data.published == true
+        || isAdmin()
+        || (isMember() && resource.data.ownerEmail == myEmail());
+      allow create: if isAdmin()
+        && cabinId.matches('^[a-z0-9]([a-z0-9-]{0,58}[a-z0-9])?$')
+        && validCabin(request.resource.data, cabinId)
+        && request.resource.data.terms.version == 1;
+      allow update: if validCabin(request.resource.data, cabinId)
+        && termsVersionOk(resource.data, request.resource.data)
+        && (isAdmin()
+          || (isMember() && resource.data.ownerEmail == myEmail()
+              && request.resource.data.ownerEmail == resource.data.ownerEmail));
+      allow delete: if isAdmin();
+
+      match /photos/{photoId} {
+        allow read: if true;
+        allow create, update: if canManageCabin(cabinId)
+          && request.resource.data.keys().hasOnly(['mime', 'thumb', 'width', 'height', 'alt', 'sort'])
+          && request.resource.data.mime in ['image/webp', 'image/jpeg']
+          && str(request.resource.data.thumb, 150000)
+          && request.resource.data.width is int && request.resource.data.width > 0 && request.resource.data.width <= 12000
+          && request.resource.data.height is int && request.resource.data.height > 0 && request.resource.data.height <= 12000
+          && i18n(request.resource.data.alt, 200)
+          && request.resource.data.sort is int;
+        allow delete: if canManageCabin(cabinId);
+      }
+
+      match /photoFull/{photoId} {
+        allow read: if true;
+        allow create, update: if canManageCabin(cabinId)
+          && request.resource.data.keys().hasOnly(['mime', 'data'])
+          && request.resource.data.mime in ['image/webp', 'image/jpeg']
+          && str(request.resource.data.data, 950000);
+        allow delete: if canManageCabin(cabinId);
+      }
+    }
+
+    // ----- site pages -------------------------------------------------------
+
+    match /pages/{key} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && key in ['home', 'about', 'contact', 'privacy']
+        && request.resource.data.keys().hasOnly(['title', 'lead', 'body', 'updatedAt'])
+        && i18n(request.resource.data.title, 120)
+        && i18n(request.resource.data.lead, 300)
+        && i18n(request.resource.data.body, 8000)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // ----- availability (week documents) ------------------------------------
+
+    function validSlot(s) {
+      return s is map && s.keys().hasOnly(['b', 's', 't'])
+        && reqStr(s.b, 40) && s.s in ['pending', 'confirmed', 'blocked'] && s.t is timestamp;
+    }
+    function slotShape(slots, k) { return !(k in slots) || validSlot(slots[k]); }
+    function slotsValid(slots) {
+      return slotShape(slots, '0') && slotShape(slots, '1') && slotShape(slots, '2')
+        && slotShape(slots, '3') && slotShape(slots, '4') && slotShape(slots, '5')
+        && slotShape(slots, '6');
+    }
+    function weekBase(docId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['cabinId', 'week', 'slots', 'lastBooking', 'lastConfirm'])
+        && d.cabinId is string && d.week is int
+        && docId == d.cabinId + '_' + string(d.week)
+        && d.slots is map && d.slots.keys().hasOnly(['0', '1', '2', '3', '4', '5', '6'])
+        && str(d.get('lastBooking', ''), 40) && str(d.get('lastConfirm', ''), 40)
+        && (resource == null || (resource.data.cabinId == d.cabinId && resource.data.week == d.week));
+    }
+    function slotFree(s) { return s == null || (s.s == 'pending' && holdOver(s.t)); }
+    // Night k of the week: if it falls inside the stay, it must now hold this
+    // booking's claim, and must have been free before.
+    function nightOk(nw, old, k, start, b, claim) {
+      return start + k < b.checkIn || start + k >= b.checkOut
+        || (nw.get(string(k), null) == claim && slotFree(old.get(string(k), null)));
+    }
+    // A guest booking claims its nights in this week. Every night of the stay
+    // in this week is claimed (nightOk), and nothing else changed: the number
+    // of changed slots equals the number of the stay's nights in this week.
+    // (Kept lean: Firestore evaluates at most 1000 rule expressions per
+    // request, and a booking writes up to 5 week docs at once.)
+    function guestClaim() {
+      let d = request.resource.data;
+      let bid = d.get('lastBooking', '');
+      let b = getAfter(/databases/$(database)/documents/bookings/$(bid)).data;
+      let old = resource == null ? {} : resource.data.slots;
+      let start = d.week * 7 - 3;
+      let claim = {'b': bid, 's': 'pending', 't': request.time};
+      let lo = b.checkIn > start ? b.checkIn : start;
+      let hi = b.checkOut < start + 7 ? b.checkOut : start + 7;
+      return b.cabinId == d.cabinId && b.status == 'pending' && b.createdAt == request.time
+        && d.get('lastConfirm', '') == (resource == null ? '' : resource.data.get('lastConfirm', ''))
+        && d.slots.diff(old).affectedKeys().size() == hi - lo
+        && nightOk(d.slots, old, 0, start, b, claim) && nightOk(d.slots, old, 1, start, b, claim)
+        && nightOk(d.slots, old, 2, start, b, claim) && nightOk(d.slots, old, 3, start, b, claim)
+        && nightOk(d.slots, old, 4, start, b, claim) && nightOk(d.slots, old, 5, start, b, claim)
+        && nightOk(d.slots, old, 6, start, b, claim);
+    }
+
+    match /availability/{docId} {
+      allow read: if true;
+      allow create, update: if weekBase(docId)
+        && ((canManageCabin(request.resource.data.cabinId) && slotsValid(request.resource.data.slots))
+            || guestClaim());
+      allow delete: if canManageCabin(resource.data.cabinId);
+    }
+
+    // ----- bookings ---------------------------------------------------------
+
+    function bookingKeys() {
+      return ['cabinId', 'ownerEmail', 'checkIn', 'checkOut', 'nights', 'guests', 'name', 'email',
+        'phone', 'message', 'lang', 'status', 'payment', 'priceNight', 'cleaningFee', 'total',
+        'terms', 'termsAccepted', 'ownerNote', 'createdAt', 'updatedAt'];
+    }
+    function weekDoc(cabinId, w) {
+      return /databases/$(database)/documents/availability/$(cabinId + '_' + string(w));
+    }
+    // Every week doc the stay touches must have been written by this request
+    // with lastBooking (or lastConfirm) == bid. A stay spans at most 5 weeks.
+    function weeksMarked(d, bid, field) {
+      let first = int(math.floor((d.checkIn + 3) / 7));
+      let last = int(math.floor((d.checkOut + 2) / 7));
+      return last - first <= 4
+        && getAfter(weekDoc(d.cabinId, first)).data.get(field, '') == bid
+        && (last < first + 1 || getAfter(weekDoc(d.cabinId, first + 1)).data.get(field, '') == bid)
+        && (last < first + 2 || getAfter(weekDoc(d.cabinId, first + 2)).data.get(field, '') == bid)
+        && (last < first + 3 || getAfter(weekDoc(d.cabinId, first + 3)).data.get(field, '') == bid)
+        && (last < first + 4 || getAfter(weekDoc(d.cabinId, first + 4)).data.get(field, '') == bid);
+    }
+    function statusDoc(bid) { return /databases/$(database)/documents/bookingStatus/$(bid); }
+    function bookingDoc(bid) { return /databases/$(database)/documents/bookings/$(bid); }
+
+    function validNewBooking(bid) {
+      let d = request.resource.data;
+      let c = get(cabinDoc(d.cabinId)).data;
+      let nights = d.checkOut - d.checkIn;
+      return d.keys().hasOnly(bookingKeys()) && d.keys().hasAll(bookingKeys())
+        && d.cabinId is string && c.published == true && c.priceNight is int
+        && d.ownerEmail == c.ownerEmail
+        && d.checkIn is int && d.checkOut is int
+        && d.checkIn >= today() && d.checkIn < today() + 730
+        && nights >= 1 && nights >= c.minNights && nights <= 28 && d.nights == nights
+        && d.guests is int && d.guests >= 1 && d.guests <= (c.sleeps == null ? 30 : c.sleeps)
+        && reqStr(d.name, 120) && isEmail(d.email) && str(d.phone, 25) && str(d.message, 2000)
+        && d.lang in ['nb', 'en']
+        && d.status == 'pending' && d.payment == 'unpaid'
+        && d.priceNight == c.priceNight
+        && d.cleaningFee == (c.cleaningFee == null ? 0 : c.cleaningFee)
+        && d.total == nights * d.priceNight + d.cleaningFee
+        && d.terms == c.terms && d.termsAccepted == true
+        && d.ownerNote == ''
+        && d.createdAt == request.time && d.updatedAt == request.time
+        && weeksMarked(d, bid, 'lastBooking')
+        && existsAfter(statusDoc(bid));
+    }
+
+    function canManageBooking() {
+      return isAdmin() || (isMember() && resource.data.ownerEmail == myEmail());
+    }
+    function transitionOk(o, n, bid) {
+      return (n.status == o.status
+              && (n.payment == o.payment || (o.status == 'confirmed' && n.payment in ['paid', 'unpaid'])))
+        || (o.status == 'pending' && n.status == 'confirmed' && n.payment == o.payment
+            && !holdOver(o.createdAt) && weeksMarked(o, bid, 'lastConfirm'))
+        || (o.status == 'pending' && n.status == 'declined' && n.payment == o.payment)
+        || (o.status == 'confirmed' && n.status == 'cancelled' && n.payment == o.payment);
+    }
+    function validBookingUpdate(bid) {
+      let o = resource.data;
+      let n = request.resource.data;
+      let changed = n.diff(o).affectedKeys();
+      return changed.hasOnly(['status', 'payment', 'ownerNote', 'updatedAt', 'ownerEmail'])
+        && n.updatedAt == request.time
+        && str(n.ownerNote, 2000)
+        && (!changed.hasAny(['ownerEmail']) || (isAdmin() && exists(memberDoc(n.ownerEmail))))
+        && transitionOk(o, n, bid)
+        && existsAfter(statusDoc(bid));
+    }
+
+    match /bookings/{bookingId} {
+      allow get, list: if isAdmin() || (isMember() && resource.data.ownerEmail == myEmail());
+      allow create: if validNewBooking(bookingId);
+      allow update: if canManageBooking() && validBookingUpdate(bookingId);
+      allow delete: if isAdmin();
+    }
+
+    // Public part of a booking. Anyone who knows the (random, 20 character)
+    // id can read it, so it holds no personal data. Never listable.
+    function statusMatches(bid) {
+      let s = request.resource.data;
+      let b = getAfter(bookingDoc(bid)).data;
+      return s.keys().hasOnly(['cabinId', 'checkIn', 'checkOut', 'guests', 'status', 'payment', 'total', 'lang', 'updatedAt'])
+        && s.cabinId == b.cabinId && s.checkIn == b.checkIn && s.checkOut == b.checkOut
+        && s.guests == b.guests && s.status == b.status && s.payment == b.payment
+        && s.total == b.total && s.lang == b.lang && s.updatedAt == b.updatedAt;
+    }
+
+    match /bookingStatus/{bookingId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if statusMatches(bookingId)
+        && getAfter(bookingDoc(bookingId)).data.createdAt == request.time;
+      allow update: if statusMatches(bookingId)
+        && getAfter(bookingDoc(bookingId)).data.updatedAt == request.time
+        && (isAdmin() || (isMember() && get(bookingDoc(bookingId)).data.ownerEmail == myEmail()));
+      allow delete: if isAdmin();
+    }
+
+    // ----- outbox: emails the owner sends by hand ---------------------------
+
+    function mailFor(ownerEmail) { return isAdmin() || (isMember() && ownerEmail == myEmail()); }
+
+    match /outbox/{mailId} {
+      allow get, list: if mailFor(resource.data.ownerEmail);
+      allow create: if mailFor(request.resource.data.ownerEmail)
+        && request.resource.data.keys().hasOnly(['ownerEmail', 'to', 'subject', 'body', 'bookingId', 'lang', 'createdAt', 'sentAt'])
+        && isEmail(request.resource.data.ownerEmail) && isEmail(request.resource.data.to)
+        && reqStr(request.resource.data.subject, 200) && reqStr(request.resource.data.body, 6000)
+        && str(request.resource.data.bookingId, 40) && request.resource.data.lang in ['nb', 'en']
+        && request.resource.data.createdAt == request.time && request.resource.data.sentAt == null;
+      allow update: if mailFor(resource.data.ownerEmail)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sentAt'])
+        && (request.resource.data.sentAt == null || request.resource.data.sentAt == request.time);
+      allow delete: if mailFor(resource.data.ownerEmail);
+    }
+  }
+}
