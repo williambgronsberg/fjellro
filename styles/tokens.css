@@ -1,0 +1,76 @@
+/*
+ * Fjellro design tokens: the only source of colour, type, spacing,
+ * radius and motion values. Components reference these and never
+ * hard-code new ones. Hero layer art (hero/layers/*.svg) uses the same
+ * palette values, listed in hero/README.md.
+ */
+:root {
+  /* Colour: palette */
+  --color-snow: #f6f3ec;        /* warm off-white */
+  --color-mist: #dfe6e8;
+  --color-dawn-high: #c3d3da;   /* upper sky */
+  --color-dawn-low: #f1e1c8;    /* horizon glow */
+  --color-sun: #f7d9a8;
+  --color-ice: #a9bcc6;         /* far peaks */
+  --color-fjord: #6f8b9b;       /* mid mountains */
+  --color-slate: #3f5866;       /* near ridge */
+  --color-pine: #1f3833;        /* hillside forest */
+  --color-night: #0f1d24;       /* foreground, deepest */
+  --color-ink: #14222c;         /* body text on light */
+  --color-ink-muted: #3a4c58;   /* secondary text on light */
+  --color-ember: #e9a45c;       /* cabin window light, accent */
+
+  /* Colour: roles */
+  --color-bg: var(--color-snow);
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-ink-muted);
+  --color-surface-dark: var(--color-night);
+  --color-text-on-dark: var(--color-snow);
+  --color-text-on-dark-muted: var(--color-mist);
+  --color-accent: var(--color-ember);
+  --color-focus-on-light: var(--color-ink);   /* ember is under 3:1 on light */
+  --color-focus-on-dark: var(--color-ember);
+
+  /* Type: system stacks only, no web-font downloads */
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  /* Display scales with width and height, so short screens get a smaller headline */
+  --text-display: clamp(2.25rem, min(1.4rem + 5vw, 8.5vh), 6rem);
+  --text-heading: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+
+  --leading-tight: 1.02;
+  --leading-snug: 1.25;
+  --leading-body: 1.6;
+  --tracking-display: -0.02em;
+  --tracking-eyebrow: 0.18em;
+
+  /* Spacing: 4px base */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --gutter: clamp(1.25rem, 0.6rem + 3vw, 3rem);
+  --content-max: 72rem;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 160ms;
+  --duration-base: 320ms;
+  --duration-intro: 1600ms;
+}

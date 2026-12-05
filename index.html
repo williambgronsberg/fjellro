@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fjellro – hytter i norske fjell</title>
+  <meta name="description" content="Hytter i norske fjell, langt fra alt annet. Finn den som passer deg, og book direkte.">
+  <meta name="theme-color" content="#0f1d24">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/site.css">
+  <link rel="stylesheet" href="hero/hero.css">
+  <script src="hero/hero.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Hopp til innhold</a>
+
+  <header class="site-header">
+    <a class="wordmark" href="./">Fjellro</a>
+    <a class="lang-switch" href="en/" hreflang="en" lang="en">English</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title" data-hero>
+      <div class="hero__stage">
+        <img class="hero__layer" src="hero/layers/01-sky.svg" alt="" width="1600" height="1000" fetchpriority="high" style="--k: .9; --shift: 0px; --rise: 0px; --i: 0">
+        <img class="hero__layer" src="hero/layers/02-sun.svg" alt="" width="1600" height="1000" style="--k: .8; --shift: 6px; --rise: 30px; --i: 1">
+        <img class="hero__layer" src="hero/layers/03-far-peaks.svg" alt="" width="1600" height="1000" style="--k: .62; --shift: 10px; --rise: 40px; --i: 2">
+        <img class="hero__layer" src="hero/layers/04-mist.svg" alt="" width="1600" height="1000" style="--k: .5; --shift: 18px; --rise: 50px; --i: 3">
+
+        <div class="hero__copy" style="--k: .9; --shift: 12px">
+          <p class="hero__eyebrow">Hytter i norske fjell</p>
+          <h1 class="hero__title" id="hero-title">Der fjellet blir stille</h1>
+          <p class="hero__lead">Langt fra alt annet. Finn hytta som passer deg, og book direkte hos oss.</p>
+          <p class="hero__cta"><a class="button" href="#hytter">Se hyttene</a></p>
+        </div>
+
+        <img class="hero__layer" src="hero/layers/05-mid-mountains.svg" alt="" width="1600" height="1000" style="--k: .34; --shift: 20px; --rise: 70px; --i: 4">
+        <img class="hero__layer" src="hero/layers/06-near-ridge.svg" alt="" width="1600" height="1000" style="--k: .2; --shift: 28px; --rise: 90px; --i: 5">
+        <img class="hero__layer" src="hero/layers/07-cabin-hill.svg" alt="" width="1600" height="1000" style="--k: .1; --shift: 36px; --rise: 110px; --i: 6">
+        <img class="hero__layer" src="hero/layers/08-foreground.svg" alt="" width="1600" height="1000" style="--k: 0; --shift: 48px; --rise: 140px; --i: 7">
+      </div>
+    </section>
+
+    <section class="intro on-dark" id="hytter" aria-labelledby="hytter-title">
+      <div class="intro__inner">
+        <h2 id="hytter-title">Hyttene</h2>
+        <p>Snart kan du se hyttene her, med ledige datoer og booking direkte hos oss.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer on-dark">
+    <p>© 2026 Fjellro</p>
+  </footer>
+</body>
+</html>

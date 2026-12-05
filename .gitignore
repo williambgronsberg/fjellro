@@ -1,0 +1,29 @@
+.DS_Store
+
+# Agent and harness instructions stay local (William, 2026-12-05)
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+
+# Local agent tooling (installed per machine by OpenRig / Claude Code / Codex)
+.mcp.json
+.claude/
+.codex/
+.agents/
+.openrig/
+
+# Dependencies and local data
+node_modules/
+data/
+
+# Secrets and local config: never commit
+.env
+.env.*
+!.env.example
+*-service-account*.json
+serviceAccount*.json
+firebase-adminsdk*.json
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
