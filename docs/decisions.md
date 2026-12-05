@@ -15,3 +15,5 @@
 | 2026-12-05 | Hero crops from the bottom (≤12%) on wide/short screens; headline sized by width and height | Review found the mountains covering the button at 1366×657 and on short phones | Chief of Staff (dev-build) |
 | 2026-12-05 | Hero copy nearly still (--k .9), fading from 30% to 75% of the hero | So the nearer mountains visibly slide over the title, as asked | Chief of Staff (dev-build) |
 | 2026-12-05 | .mcp.json kept out of git with the other agent tooling | It configures local agent tools, not the site | Chief of Staff (dev-build) |
+| 2026-12-05 | Code published as public GitHub repo williambgronsberg/fjellro; commits use his GitHub noreply email | He asked for a new public repo without his personal email in history | William |
+| 2026-12-05 | CLAUDE.md and other agent instructions kept out of git (removed from all history, stay on disk) | Agent instructions are local working notes, not part of the public code | William |
