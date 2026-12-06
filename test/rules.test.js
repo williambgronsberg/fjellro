@@ -88,9 +88,24 @@ const today = todayDay();
 const MONDAY = weekStart(weekOf(today) + 8);
 const contact = { name: "Kari Nordmann", email: "kari@example.com", phone: "+47 900 00 000", message: "Hei!" };
 
-function book(db, cabin, checkIn, checkOut, extra = {}) {
-  return createBooking(fs, db, { cabin, checkIn, checkOut, guests: 2, contact, lang: "nb", termsAccepted: true, ...extra });
+/** Books through the site's code; returns the booking id (createBooking returns the status key). */
+async function book(db, cabin, checkIn, checkOut, extra = {}) {
+  const key = await createBooking(fs, db, { cabin, checkIn, checkOut, guests: 2, contact, lang: "nb", termsAccepted: true, ...extra });
+  let id;
+  await seed(async (d) => {
+    id = (await getDocs(query(collection(d, "bookings"), where("statusKey", "==", key)))).docs[0].id;
+  });
+  return id;
 }
+
+/** The secret status key of a booking (read with the rules off). */
+async function keyOf(id) {
+  let key;
+  await seed(async (d) => { key = (await getDoc(doc(d, "bookings", id))).data().statusKey; });
+  return key;
+}
+
+const rid = () => Array.from({ length: 20 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join("");
 
 async function seed(fn) {
   await env.withSecurityRulesDisabled(async (c) => fn(c.firestore()));
@@ -203,6 +218,20 @@ describe("cabins", () => {
     await assertFails(setDoc(doc(ctx.ownerA(), "cabins", "hytte-a", "photos", "p3"), { ...photo, mime: "image/svg+xml" }));
     await assertFails(setDoc(doc(ctx.ownerA(), "cabins", "hytte-a", "photoFull", "p4"), { mime: "image/webp", data: "x".repeat(950001) }));
     await assertSucceeds(getDoc(doc(ctx.guest(), "cabins", "hytte-a", "photos", "p1")));
+    await assertSucceeds(getDoc(doc(ctx.guest(), "cabins", "hytte-a", "photoFull", "p1")));
+    // Full-size photos are fetched one by one, never listed (quota abuse).
+    await assertFails(getDocs(collection(ctx.guest(), "cabins", "hytte-a", "photoFull")));
+  });
+  test("photos of an unpublished cabin are private until it is published", async () => {
+    const photo = { mime: "image/webp", thumb: "AAAA", width: 1600, height: 1000, alt: { nb: "", en: "" }, sort: 0 };
+    await assertSucceeds(setDoc(doc(ctx.ownerA(), "cabins", "skjult", "photos", "p1"), photo));
+    await assertSucceeds(setDoc(doc(ctx.ownerA(), "cabins", "skjult", "photoFull", "p1"), { mime: "image/webp", data: "AAAA" }));
+    await assertFails(getDoc(doc(ctx.guest(), "cabins", "skjult", "photos", "p1")));
+    await assertFails(getDocs(collection(ctx.guest(), "cabins", "skjult", "photos")));
+    await assertFails(getDoc(doc(ctx.guest(), "cabins", "skjult", "photoFull", "p1")));
+    await assertFails(getDoc(doc(ctx.ownerB(), "cabins", "skjult", "photos", "p1")));
+    await assertSucceeds(getDoc(doc(ctx.ownerA(), "cabins", "skjult", "photos", "p1")));
+    await assertSucceeds(getDocs(collection(ctx.ownerA(), "cabins", "skjult", "photos")));
   });
   test("removing an owner ends their access at once", async () => {
     await assertSucceeds(deleteDoc(doc(ctx.admin(), "members", OWNER_B)));
@@ -227,7 +256,12 @@ describe("guest bookings", () => {
     await assertFails(getDoc(doc(ctx.guest(), "bookings", id)));
     await assertFails(getDoc(doc(ctx.ownerB(), "bookings", id)));
     await assertFails(getDoc(doc(ctx.stranger(), "bookings", id)));
-    const status = await assertSucceeds(getDoc(doc(ctx.guest(), "bookingStatus", id)));
+    const key = await keyOf(id);
+    assert.notEqual(key, id);
+    assert.ok(key.length >= 24);
+    const status = await assertSucceeds(getDoc(doc(ctx.guest(), "bookingStatus", key)));
+    // The booking id is public (in availability docs); it must not open the status.
+    assert.equal((await getDoc(doc(ctx.guest(), "bookingStatus", id))).exists(), false);
     assert.equal(status.data().status, "pending");
     assert.equal(status.data().total, 3 * 1500 + 500);
     assert.equal("email" in status.data(), false);
@@ -301,15 +335,15 @@ describe("tampered guest writes (bypassing the site's code)", () => {
       name: "Kari", email: "kari@example.com", phone: "", message: "", lang: "nb",
       status: "pending", payment: "unpaid", priceNight: 1500, cleaningFee: 500,
       total: (checkOut - checkIn) * 1500 + 500, terms: terms(1), termsAccepted: true, ownerNote: "",
-      createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra,
+      statusKey: "k" + id + "statuskey", createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra,
     };
   }
-  const statusOf = (b) => ({ cabinId: b.cabinId, checkIn: b.checkIn, checkOut: b.checkOut, guests: b.guests, status: b.status, payment: b.payment, total: b.total, lang: b.lang, updatedAt: serverTimestamp() });
-  async function rawWrite(db, { id = "raw" + Math.random().toString(36).slice(2, 12), checkIn, checkOut, booking = {}, weeks, slotsFor, status = true, statusExtra = {} }) {
+  const statusOf = (id, b) => ({ bookingId: id, createdAt: serverTimestamp(), cabinId: b.cabinId, checkIn: b.checkIn, checkOut: b.checkOut, guests: b.guests, status: b.status, payment: b.payment, total: b.total, lang: b.lang, updatedAt: serverTimestamp() });
+  async function rawWrite(db, { id = rid(), checkIn, checkOut, booking = {}, weeks, slotsFor, status = true, statusExtra = {} }) {
     const batch = writeBatch(db);
     const b = rawBooking(id, checkIn, checkOut, booking);
     batch.set(doc(db, "bookings", id), b);
-    if (status) batch.set(doc(db, "bookingStatus", id), { ...statusOf(b), ...statusExtra });
+    if (status) batch.set(doc(db, "bookingStatus", b.statusKey), { ...statusOf(id, b), ...statusExtra });
     for (const w of weeks ?? weeksForStay(checkIn, checkOut)) {
       batch.set(doc(db, "availability", availabilityId("hytte-a", w)), {
         cabinId: "hytte-a", week: w, lastBooking: id, lastConfirm: "",
@@ -370,15 +404,34 @@ describe("tampered guest writes (bypassing the site's code)", () => {
       cabinId: "hytte-a", week: w, lastBooking: "nope", lastConfirm: "",
       slots: claimSlots({}, w, MONDAY, MONDAY + 3, "nope", serverTimestamp()),
     }));
-    await assertFails(setDoc(doc(g, "bookingStatus", "fake"), { cabinId: "hytte-a", checkIn: MONDAY, checkOut: MONDAY + 3, guests: 2, status: "confirmed", payment: "paid", total: 0, lang: "nb", updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(g, "bookingStatus", "fakefakefakefakefakefake"), { bookingId: rid(), createdAt: serverTimestamp(), cabinId: "hytte-a", checkIn: MONDAY, checkOut: MONDAY + 3, guests: 2, status: "confirmed", payment: "paid", total: 0, lang: "nb", updatedAt: serverTimestamp() }));
     await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, status: false }));
     await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, statusExtra: { status: "confirmed" } }));
+  });
+  test("booking ids must look like auto-ids (no 'owner', no odd characters)", async () => {
+    const g = ctx.guest();
+    await assertFails(rawWrite(g, { id: "owner", checkIn: MONDAY, checkOut: MONDAY + 3 }));
+    await assertFails(rawWrite(g, { id: "ab", checkIn: MONDAY, checkOut: MONDAY + 3 }));
+    await assertSucceeds(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3 }));
+  });
+  test("a new booking can't borrow or overwrite another booking's status key", async () => {
+    const g = ctx.guest();
+    const first = await book(g, A, MONDAY, MONDAY + 2);
+    const key = await keyOf(first);
+    // Reuse the key without writing a status doc: the status doc must be new.
+    await assertFails(rawWrite(g, { checkIn: MONDAY + 7, checkOut: MONDAY + 9, booking: { statusKey: key }, status: false }));
+    // Reuse it and overwrite the victim's status doc.
+    await assertFails(rawWrite(g, { checkIn: MONDAY + 7, checkOut: MONDAY + 9, booking: { statusKey: key } }));
+    // A short or guessable key is refused.
+    await assertFails(rawWrite(g, { checkIn: MONDAY + 7, checkOut: MONDAY + 9, booking: { statusKey: "short" } }));
+    assert.equal((await getDoc(doc(g, "bookingStatus", key))).data().bookingId, first);
   });
   test("a guest can't change a booking afterwards", async () => {
     const id = await book(ctx.guest(), A, MONDAY, MONDAY + 3);
     await assertFails(updateDoc(doc(ctx.guest(), "bookings", id), { status: "cancelled", updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(ctx.guest(), "bookingStatus", id), { status: "confirmed", updatedAt: serverTimestamp() }));
-    await assertFails(deleteDoc(doc(ctx.guest(), "bookingStatus", id)));
+    const key = await keyOf(id);
+    await assertFails(updateDoc(doc(ctx.guest(), "bookingStatus", key), { status: "confirmed", updatedAt: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(ctx.guest(), "bookingStatus", key)));
     await assertFails(deleteDoc(doc(ctx.guest(), "availability", availabilityId("hytte-a", weekOf(MONDAY)))));
   });
 });
@@ -391,21 +444,21 @@ describe("holds expire after 72 hours", () => {
         cabinId: "hytte-a", ownerEmail: OWNER_A, checkIn, checkOut, nights: checkOut - checkIn, guests: 2,
         name: "Ola", email: "ola@example.com", phone: "", message: "", lang: "nb", status: "pending", payment: "unpaid",
         priceNight: 1500, cleaningFee: 500, total: (checkOut - checkIn) * 1500 + 500, terms: terms(1), termsAccepted: true,
-        ownerNote: "", createdAt: old, updatedAt: old,
+        ownerNote: "", statusKey: id + "oldholdkey", createdAt: old, updatedAt: old,
       };
       await setDoc(doc(db, "bookings", id), b);
-      await setDoc(doc(db, "bookingStatus", id), { cabinId: "hytte-a", checkIn, checkOut, guests: 2, status: "pending", payment: "unpaid", total: b.total, lang: "nb", updatedAt: old });
+      await setDoc(doc(db, "bookingStatus", b.statusKey), { bookingId: id, createdAt: old, cabinId: "hytte-a", checkIn, checkOut, guests: 2, status: "pending", payment: "unpaid", total: b.total, lang: "nb", updatedAt: old });
       for (const w of weeksForStay(checkIn, checkOut)) {
         await setDoc(doc(db, "availability", availabilityId("hytte-a", w)), { cabinId: "hytte-a", week: w, lastBooking: id, lastConfirm: "", slots: claimSlots({}, w, checkIn, checkOut, id, old) });
       }
     });
   }
   test("an expired hold frees its nights; the owner can no longer confirm it", async () => {
-    await seedOldHold("gammel", MONDAY, MONDAY + 3);
+    await seedOldHold("gammelholdgammelhold", MONDAY, MONDAY + 3);
     await book(ctx.guest(), A, MONDAY + 1, MONDAY + 3);
-    const b = (await getDoc(doc(ctx.ownerA(), "bookings", "gammel"))).data();
-    await assert.rejects(changeBooking(fs, ctx.ownerA(), { id: "gammel", ...b }, "confirm"));
-    await changeBooking(fs, ctx.ownerA(), { id: "gammel", ...b }, "decline");
+    const b = (await getDoc(doc(ctx.ownerA(), "bookings", "gammelholdgammelhold"))).data();
+    await assert.rejects(changeBooking(fs, ctx.ownerA(), { id: "gammelholdgammelhold", ...b }, "confirm"));
+    await changeBooking(fs, ctx.ownerA(), { id: "gammelholdgammelhold", ...b }, "decline");
   });
 });
 
@@ -419,13 +472,13 @@ describe("owners manage bookings", () => {
     assert.equal(b.ownerNote, "Velkommen!");
     const week = (await getDoc(doc(ctx.guest(), "availability", availabilityId("hytte-a", weekOf(MONDAY))))).data();
     assert.equal(week.slots[slotKey(MONDAY)].s, "confirmed");
-    assert.equal((await getDoc(doc(ctx.guest(), "bookingStatus", id))).data().status, "confirmed");
+    assert.equal((await getDoc(doc(ctx.guest(), "bookingStatus", await keyOf(id)))).data().status, "confirmed");
     await changeBooking(fs, ctx.ownerA(), b, "markPaid");
     b = await read();
     assert.equal(b.payment, "paid");
     await assert.rejects(book(ctx.guest(), A, MONDAY, MONDAY + 3), (e) => e.code === "unavailable");
     await changeBooking(fs, ctx.ownerA(), b, "cancel");
-    assert.equal((await getDoc(doc(ctx.guest(), "bookingStatus", id))).data().status, "cancelled");
+    assert.equal((await getDoc(doc(ctx.guest(), "bookingStatus", await keyOf(id)))).data().status, "cancelled");
     await book(ctx.guest(), A, MONDAY, MONDAY + 3);
   });
   test("decline releases the nights", async () => {
@@ -453,7 +506,7 @@ describe("owners manage bookings", () => {
     // confirm without marking the slots confirmed (would let the hold expire into a double booking)
     const batch = writeBatch(owner);
     batch.update(ref, { status: "confirmed", updatedAt: serverTimestamp() });
-    batch.set(doc(owner, "bookingStatus", id), { cabinId: b.cabinId, checkIn: b.checkIn, checkOut: b.checkOut, guests: b.guests, status: "confirmed", payment: b.payment, total: b.total, lang: b.lang, updatedAt: serverTimestamp() });
+    batch.set(doc(owner, "bookingStatus", b.statusKey), { bookingId: id, createdAt: b.createdAt, cabinId: b.cabinId, checkIn: b.checkIn, checkOut: b.checkOut, guests: b.guests, status: "confirmed", payment: b.payment, total: b.total, lang: b.lang, updatedAt: serverTimestamp() });
     await assertFails(batch.commit());
     await assert.rejects(changeBooking(fs, ctx.ownerA(), b, "markPaid"));
     await assert.rejects(changeBooking(fs, ctx.ownerA(), b, "cancel"));

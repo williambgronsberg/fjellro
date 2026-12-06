@@ -33,7 +33,7 @@ const shown = computed(() => (b.value ? effectiveStatus(b.value) : null));
 const actions = computed(() => (b.value ? allowedActions(b.value) : []));
 const holdEnds = computed(() => (b.value ? millis(b.value.createdAt) + HOLD_MS : 0));
 const day = (d: number) => formatDay(d, "nb");
-const statusUrl = computed(() => (b.value ? new URL(router.resolve({ name: routeName("booking", b.value.lang), params: { id } }).href, window.location.origin).href : ""));
+const statusUrl = computed(() => (b.value ? new URL(router.resolve({ name: routeName("booking", b.value.lang), params: { id: b.value.statusKey } }).href, window.location.origin).href : ""));
 const TERMS: { key: keyof TermsText; label: string }[] = [
   { key: "cancellation", label: "Avbestilling" },
   { key: "deposit", label: "Depositum" },
@@ -127,8 +127,8 @@ async function saveNote() {
         <h2 class="cms-card__title">Gjest</h2>
         <dl class="cms-dl">
           <div><dt>Navn</dt><dd>{{ b.name }}</dd></div>
-          <div><dt>E-post</dt><dd><a :href="`mailto:${b.email}`">{{ b.email }}</a></dd></div>
-          <div v-if="b.phone"><dt>Telefon</dt><dd><a :href="`tel:${b.phone}`">{{ b.phone }}</a></dd></div>
+          <div><dt>E-post</dt><dd><a :href="`mailto:${encodeURIComponent(b.email)}`">{{ b.email }}</a></dd></div>
+          <div v-if="b.phone"><dt>Telefon</dt><dd><a :href="`tel:${encodeURIComponent(b.phone)}`">{{ b.phone }}</a></dd></div>
           <div><dt>Språk</dt><dd>{{ b.lang === "en" ? "Engelsk" : "Norsk" }}</dd></div>
         </dl>
         <template v-if="b.message">

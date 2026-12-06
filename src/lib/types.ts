@@ -77,12 +77,15 @@ export interface Booking {
   terms: Terms;
   termsAccepted: true;
   ownerNote: string;
+  /** Secret key of the guest's status page (bookingStatus/{statusKey}). */
+  statusKey: string;
   createdAt: TimeLike;
   updatedAt: TimeLike;
 }
 
-/** Public, PII-free mirror of a booking; its id is the guest's secret link. */
+/** Public, PII-free mirror of a booking, stored under the booking's secret statusKey. */
 export interface BookingStatusDoc {
+  bookingId: string;
   cabinId: string;
   checkIn: number;
   checkOut: number;
@@ -91,6 +94,7 @@ export interface BookingStatusDoc {
   payment: Payment;
   total: number;
   lang: Lang;
+  createdAt: TimeLike;
   updatedAt: TimeLike;
 }
 

@@ -52,6 +52,7 @@ A booking request is one transaction that writes the booking, its public status 
 The rules check that the three agree, that the nights were free (or held by an expired request), and that the price matches the cabin's price.
 Two guests can't take the same night: the second transaction sees the first one's write and fails.
 A pending request holds its dates for 72 hours. Expiry is worked out when the data is read, since there is no server to run a timer.
+The guest's status page lives under its own random key, not the booking id: booking ids are visible in the public night documents.
 The owner confirms or declines in the CMS. Payment happens outside the site: the guest sees the owner's payment instructions once the stay is confirmed, and the owner marks it paid.
 
 **Emails.** The free plan can't send email. Messages to guests are queued in the CMS **Utboks** (outbox). The owner opens each one in their own mail program, sends it and marks it sent.
@@ -95,8 +96,9 @@ Nothing in the current site. These would need it later:
 - A stay can be at most 28 nights: one booking touches at most 5 week documents, inside the rules' per-request limits.
 - A guest can't withdraw a request themselves. They ask the owner, or the request lapses after 72 hours.
 - Without App Check, a script could fill the calendar with fake requests. They lapse after 72 hours, and the owner can decline them.
-- Photos of an unpublished cabin can be read by anyone who knows the cabin's address.
 - If a cabin moves to another owner, its existing bookings stay with the old owner.
+- An owner's sign-in email is stored on their published cabins and is readable by anyone. Moving it to a private document is the recommended next change.
+- `robots.txt` only works at the root of a domain, so under `/fjellro/` it has no effect. The private pages (`/cms`, booking status) carry `noindex` instead.
 
 ## Legal text still needed (William)
 

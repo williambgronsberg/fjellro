@@ -64,7 +64,8 @@ async function readWeeks(tx: Tx, fs: Fs, db: Db, cabinId: string, weeks: number[
 }
 
 type StatusSource = Pick<Booking, "cabinId" | "checkIn" | "checkOut" | "guests" | "status" | "payment" | "total" | "lang">;
-const statusFields = (b: StatusSource, updatedAt: unknown) => ({
+const statusFields = (bookingId: string, b: StatusSource, createdAt: unknown, updatedAt: unknown) => ({
+  bookingId,
   cabinId: b.cabinId,
   checkIn: b.checkIn,
   checkOut: b.checkOut,
@@ -73,8 +74,19 @@ const statusFields = (b: StatusSource, updatedAt: unknown) => ({
   payment: b.payment,
   total: b.total,
   lang: b.lang,
+  createdAt,
   updatedAt,
 });
+
+/**
+ * The guest's status-page key. Separate from the booking id, because the
+ * booking id is visible to anyone in the public availability docs.
+ */
+export function newStatusKey(): string {
+  const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (n) => abc[n % 62]).join("");
+}
 
 export interface NewBooking {
   cabin: Cabin;
@@ -88,8 +100,7 @@ export interface NewBooking {
 }
 
 /**
- * Guest booking request. Returns the new booking id (also the secret key
- * of the guest's status page). Throws BookingError with an i18n code.
+ * Guest booking request. Returns the secret key of the guest's status page. Throws BookingError with an i18n code.
  */
 export async function createBooking(fs: Fs, db: Db, { cabin, checkIn, checkOut, guests, contact, lang, termsAccepted, nowMs = Date.now() }: NewBooking): Promise<string> {
   const problem = stayError(cabin, checkIn, checkOut, guests, nowMs);
@@ -104,7 +115,8 @@ export async function createBooking(fs: Fs, db: Db, { cabin, checkIn, checkOut, 
 
   const bookingRef = fs.doc(fs.collection(db, "bookings"));
   const id = bookingRef.id;
-  const statusRef = fs.doc(db, "bookingStatus", id);
+  const statusKey = newStatusKey();
+  const statusRef = fs.doc(db, "bookingStatus", statusKey);
   const weeks = weeksForStay(inDay, outDay);
   const ts = fs.serverTimestamp();
 
@@ -128,6 +140,7 @@ export async function createBooking(fs: Fs, db: Db, { cabin, checkIn, checkOut, 
     terms: cabin.terms,
     termsAccepted: true,
     ownerNote: "",
+    statusKey,
     createdAt: ts,
     updatedAt: ts,
   };
@@ -137,7 +150,7 @@ export async function createBooking(fs: Fs, db: Db, { cabin, checkIn, checkOut, 
       const docs = await readWeeks(tx, fs, db, cabin.slug, weeks);
       if (!stayIsFree(docs, inDay, outDay, Date.now())) throw new BookingError("unavailable");
       tx.set(bookingRef, booking);
-      tx.set(statusRef, statusFields(booking, ts));
+      tx.set(statusRef, statusFields(id, booking, ts, ts));
       for (const w of weeks) {
         const old = docs.get(w);
         tx.set(weekRef(fs, db, cabin.slug, w), {
@@ -159,7 +172,7 @@ export async function createBooking(fs: Fs, db: Db, { cabin, checkIn, checkOut, 
     }
     throw err;
   }
-  return id;
+  return statusKey;
 }
 
 /**
@@ -168,7 +181,7 @@ export async function createBooking(fs: Fs, db: Db, { cabin, checkIn, checkOut, 
  */
 export async function changeBooking(fs: Fs, db: Db, booking: Booking, action: BookingAction, { note }: { note?: string } = {}) {
   const ref = fs.doc(db, "bookings", booking.id);
-  const statusRef = fs.doc(db, "bookingStatus", booking.id);
+  const statusRef = fs.doc(db, "bookingStatus", booking.statusKey);
   const weeks = weeksForStay(booking.checkIn, booking.checkOut);
   const ts = fs.serverTimestamp();
   const next: { status: BookingStatus; payment: Payment } = { status: booking.status, payment: booking.payment };
@@ -187,7 +200,7 @@ export async function changeBooking(fs: Fs, db: Db, booking: Booking, action: Bo
     const update: Record<string, unknown> = { ...next, updatedAt: ts };
     if (note !== undefined) update.ownerNote = String(note).slice(0, 2000);
     tx.update(ref, update);
-    tx.set(statusRef, statusFields({ ...booking, ...next }, ts));
+    tx.set(statusRef, statusFields(booking.id, { ...booking, ...next }, booking.createdAt, ts));
     if (newSlotState !== undefined) {
       for (const w of weeks) {
         const old = docs.get(w);

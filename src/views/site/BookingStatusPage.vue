@@ -27,8 +27,7 @@ const { data, pending, error, reload } = useAsyncData("booking-status", async ()
 });
 
 const status = computed(() => data.value?.status);
-// While pending, the status doc's updatedAt is the request time.
-const shown = computed(() => (status.value ? effectiveStatus({ status: status.value.status, createdAt: status.value.updatedAt }) : null));
+const shown = computed(() => (status.value ? effectiveStatus({ status: status.value.status, createdAt: status.value.createdAt }) : null));
 const fmt = (d: number) => formatDay(d, lang.value, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 const payment = computed(() => {
   const c = data.value?.cabin;

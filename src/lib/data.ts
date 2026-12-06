@@ -149,7 +149,7 @@ export const photoSrc = (mime: string, data: string) => `data:${mime};base64,${d
 // ----- guest booking status --------------------------------------------------
 
 export async function loadBookingStatus(id: string): Promise<BookingStatusDoc | null> {
-  if (!/^[A-Za-z0-9]{10,40}$/.test(id)) return null;
+  if (!/^[A-Za-z0-9]{24,64}$/.test(id)) return null;
   const snap = await getDoc(doc(db, "bookingStatus", id));
   return snap.exists() ? (snap.data() as BookingStatusDoc) : null;
 }

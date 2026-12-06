@@ -85,6 +85,10 @@ test("stay checks", () => {
 test("guest contact fields", () => {
   assert.deepEqual(guestFields({ name: "  Kari  Nordmann ", email: " Kari@Example.com " }).values.email, "kari@example.com");
   assert.equal(guestFields({ name: "Kari", email: "kari@example.com" }).values.name, "Kari");
+  // No URL-significant characters: they could smuggle mailto: parameters.
+  for (const email of ["a@b.co?body=x", "a@b.co&cc=x", "a%40b@c.no", "a#b@c.no"]) {
+    assert.equal(guestFields({ name: "Kari", email }).errors.email, "email", email);
+  }
   const { errors } = guestFields({ name: "", email: "nope", phone: "abc" });
   assert.deepEqual(errors, { name: "required", email: "email", phone: "phone" });
 });

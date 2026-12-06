@@ -15,6 +15,8 @@ const base = process.env.BASE_PATH || "/";
 // Test mode (no Firebase project configured) talks to the local emulators.
 const env = loadEnv(process.env.NODE_ENV === "production" ? "production" : "development", process.cwd(), "VITE_");
 const emulator = !(process.env.VITE_FIREBASE_PROJECT_ID || env.VITE_FIREBASE_PROJECT_ID);
+// Google sign-in runs in an iframe on the project's own auth domain.
+const authDomain = (process.env.VITE_FIREBASE_AUTH_DOMAIN || env.VITE_FIREBASE_AUTH_DOMAIN || "").replace(/[^a-z0-9.-]/gi, "");
 
 /*
  * Content Security Policy, written into every prerendered page. Inline
@@ -31,7 +33,7 @@ function csp(scriptHashes: string[]) {
     "img-src 'self' data: blob:",
     "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com" +
       (emulator ? " http://127.0.0.1:8085 http://127.0.0.1:9099" : ""),
-    "frame-src https://*.firebaseapp.com https://*.web.app https://apis.google.com" + (emulator ? " http://127.0.0.1:9099" : ""),
+    "frame-src https://apis.google.com" + (authDomain ? ` https://${authDomain}` : "") + (emulator ? " http://127.0.0.1:9099" : ""),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

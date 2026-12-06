@@ -144,7 +144,9 @@ export function stayError(
 }
 
 export const LIMITS = { name: 120, email: 254, phone: 25, message: 2000 } as const;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// No characters that mean something in a URL (?&#%), so an address can't
+// smuggle extra mailto: parameters. Same pattern as isEmail in firestore.rules.
+const EMAIL = /^[^\s@?&#%<>"]+@[^\s@?&#%<>"]+\.[^\s@?&#%<>"]+$/;
 const PHONE = /^[+0-9 ()-]{5,25}$/;
 
 export type Contact = { name: string; email: string; phone: string; message: string };

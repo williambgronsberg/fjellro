@@ -96,7 +96,7 @@ await env.withSecurityRulesDisabled(async (ctx) => {
   const today = todayDay();
   const fjellbu = cabins[0];
   type Guest = { name: string; email: string; lang: "nb" | "en" };
-  const book = async (id: string, checkIn: number, checkOut: number, status: "pending" | "confirmed", payment: "unpaid" | "paid", guest: Guest) => {
+  const book = async (id: string, statusKey: string, checkIn: number, checkOut: number, status: "pending" | "confirmed", payment: "unpaid" | "paid", guest: Guest) => {
     const nights = checkOut - checkIn;
     const total = nights * (fjellbu.priceNight as number) + (fjellbu.cleaningFee as number);
     await setDoc(doc(db, "bookings", id), {
@@ -104,10 +104,10 @@ await env.withSecurityRulesDisabled(async (ctx) => {
       name: guest.name, email: guest.email, phone: "",
       message: status === "pending" ? "Vi gleder oss! Er det greit å ta med hund?" : "",
       lang: guest.lang, status, payment, priceNight: fjellbu.priceNight, cleaningFee: fjellbu.cleaningFee, total,
-      terms: fjellbu.terms, termsAccepted: true, ownerNote: "", createdAt: now, updatedAt: now,
+      terms: fjellbu.terms, termsAccepted: true, ownerNote: "", statusKey, createdAt: now, updatedAt: now,
     });
-    await setDoc(doc(db, "bookingStatus", id), {
-      cabinId: fjellbu.slug, checkIn, checkOut, guests: 2, status, payment, total, lang: guest.lang, updatedAt: now,
+    await setDoc(doc(db, "bookingStatus", statusKey), {
+      bookingId: id, createdAt: now, cabinId: fjellbu.slug, checkIn, checkOut, guests: 2, status, payment, total, lang: guest.lang, updatedAt: now,
     });
     for (const w of weeksForStay(checkIn, checkOut)) {
       let slots = claimSlots({}, w, checkIn, checkOut, id, now);
@@ -119,12 +119,12 @@ await env.withSecurityRulesDisabled(async (ctx) => {
       );
     }
   };
-  await book("demoPendingRequest01", today + 10, today + 13, "pending", "unpaid", { name: "Kari Nordmann", email: "kari@example.com", lang: "nb" });
-  await book("demoConfirmedStay001", today + 24, today + 28, "confirmed", "paid", { name: "Alex Smith", email: "alex@example.com", lang: "en" });
+  await book("demoPendingRequest01", "demoPendingStatusKey000001", today + 10, today + 13, "pending", "unpaid", { name: "Kari Nordmann", email: "kari@example.com", lang: "nb" });
+  await book("demoConfirmedStay001", "demoConfirmedStatusKey0001", today + 24, today + 28, "confirmed", "paid", { name: "Alex Smith", email: "alex@example.com", lang: "en" });
 });
 
 await env.cleanup();
 console.log(`Seeded the emulator.
   Admin:  ${ADMIN}
   Owner:  ${OWNER}
-  Guest status page: /bestilling/demoPendingRequest01`);
+  Guest status page: /bestilling/demoPendingStatusKey000001`);

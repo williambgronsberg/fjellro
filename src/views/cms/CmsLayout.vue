@@ -15,9 +15,15 @@ const main = ref<HTMLElement | null>(null);
 
 useHead({ title: "Fjellro – for hytteeiere" });
 
+// GitHub Pages can't send frame-ancestors, so refuse to run inside a frame
+// (another site could overlay the CMS to trick an owner into clicking).
+const framed = ref(false);
+const cmsUrl = `${import.meta.env.BASE_URL}cms`;
+
 onMounted(() => {
+  framed.value = window.top !== window.self;
   mounted.value = true;
-  if (canRead) startSession();
+  if (canRead && !framed.value) startSession();
 });
 
 async function login() {
@@ -59,7 +65,11 @@ watch(() => route.fullPath, () => requestAnimationFrame(() => main.value?.queryS
     <p v-if="usingEmulator" class="cms-banner">Testmodus: koblet til lokale Firebase-emulatorer. Ingenting her er ekte data.</p>
 
     <main id="cms-main" ref="main" class="cms-main" tabindex="-1">
-      <p v-if="!mounted || (canRead && !session.ready)" class="muted" role="status">Laster …</p>
+      <template v-if="framed">
+        <h1 class="cms-title" tabindex="-1">Åpne CMS-et direkte</h1>
+        <p>Av sikkerhetshensyn virker ikke CMS-et inne i en annen side. <a :href="cmsUrl" target="_top">Åpne det i et eget vindu</a>.</p>
+      </template>
+      <p v-else-if="!mounted || (canRead && !session.ready)" class="muted" role="status">Laster …</p>
 
       <template v-else-if="!canRead">
         <h1 class="cms-title" tabindex="-1">Ikke koblet til</h1>

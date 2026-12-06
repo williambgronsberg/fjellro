@@ -49,7 +49,7 @@ service cloud.firestore {
         && str(v.get('nb', ''), max) && str(v.get('en', ''), max);
     }
     function optInt(v, lo, hi) { return v == null || (v is int && v >= lo && v <= hi); }
-    function isEmail(v) { return reqStr(v, 254) && v.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'); }
+    function isEmail(v) { return reqStr(v, 254) && v.matches('^[^@\\s?&#%<>"]+@[^@\\s?&#%<>"]+\\.[^@\\s?&#%<>"]+$'); }
     function today() { return int(math.floor(request.time.toMillis() / 86400000)); }
     function holdOver(t) { return t + duration.value(72, 'h') < request.time; }
 
@@ -121,8 +121,9 @@ service cloud.firestore {
               && request.resource.data.ownerEmail == resource.data.ownerEmail));
       allow delete: if isAdmin();
 
+      // Photos of a draft cabin stay private until it is published.
       match /photos/{photoId} {
-        allow read: if true;
+        allow read: if get(cabinDoc(cabinId)).data.published == true || canManageCabin(cabinId);
         allow create, update: if canManageCabin(cabinId)
           && request.resource.data.keys().hasOnly(['mime', 'thumb', 'width', 'height', 'alt', 'sort'])
           && request.resource.data.mime in ['image/webp', 'image/jpeg']
@@ -134,8 +135,10 @@ service cloud.firestore {
         allow delete: if canManageCabin(cabinId);
       }
 
+      // Full size: fetched one at a time, never listed (each is up to ~1 MB).
       match /photoFull/{photoId} {
-        allow read: if true;
+        allow get: if get(cabinDoc(cabinId)).data.published == true || canManageCabin(cabinId);
+        allow list: if false;
         allow create, update: if canManageCabin(cabinId)
           && request.resource.data.keys().hasOnly(['mime', 'data'])
           && request.resource.data.mime in ['image/webp', 'image/jpeg']
@@ -222,7 +225,7 @@ service cloud.firestore {
     function bookingKeys() {
       return ['cabinId', 'ownerEmail', 'checkIn', 'checkOut', 'nights', 'guests', 'name', 'email',
         'phone', 'message', 'lang', 'status', 'payment', 'priceNight', 'cleaningFee', 'total',
-        'terms', 'termsAccepted', 'ownerNote', 'createdAt', 'updatedAt'];
+        'terms', 'termsAccepted', 'ownerNote', 'statusKey', 'createdAt', 'updatedAt'];
     }
     function weekDoc(cabinId, w) {
       return /databases/$(database)/documents/availability/$(cabinId + '_' + string(w));
@@ -239,14 +242,16 @@ service cloud.firestore {
         && (last < first + 3 || getAfter(weekDoc(d.cabinId, first + 3)).data.get(field, '') == bid)
         && (last < first + 4 || getAfter(weekDoc(d.cabinId, first + 4)).data.get(field, '') == bid);
     }
-    function statusDoc(bid) { return /databases/$(database)/documents/bookingStatus/$(bid); }
+    function statusDoc(key) { return /databases/$(database)/documents/bookingStatus/$(key); }
     function bookingDoc(bid) { return /databases/$(database)/documents/bookings/$(bid); }
 
     function validNewBooking(bid) {
       let d = request.resource.data;
       let c = get(cabinDoc(d.cabinId)).data;
       let nights = d.checkOut - d.checkIn;
-      return d.keys().hasOnly(bookingKeys()) && d.keys().hasAll(bookingKeys())
+      return bid.matches('^[A-Za-z0-9]{20}$')
+        && d.keys().hasOnly(bookingKeys()) && d.keys().hasAll(bookingKeys())
+        && d.statusKey is string && d.statusKey.matches('^[A-Za-z0-9]{24,64}$')
         && d.cabinId is string && c.published == true && c.priceNight is int
         && d.ownerEmail == c.ownerEmail
         && d.checkIn is int && d.checkOut is int
@@ -263,7 +268,9 @@ service cloud.firestore {
         && d.ownerNote == ''
         && d.createdAt == request.time && d.updatedAt == request.time
         && weeksMarked(d, bid, 'lastBooking')
-        && existsAfter(statusDoc(bid));
+        // Its status doc is created in this same request, for this booking.
+        && getAfter(statusDoc(d.statusKey)).data.bookingId == bid
+        && getAfter(statusDoc(d.statusKey)).data.createdAt == request.time;
     }
 
     function canManageBooking() {
@@ -286,7 +293,7 @@ service cloud.firestore {
         && str(n.ownerNote, 2000)
         && (!changed.hasAny(['ownerEmail']) || (isAdmin() && exists(memberDoc(n.ownerEmail))))
         && transitionOk(o, n, bid)
-        && existsAfter(statusDoc(bid));
+        && existsAfter(statusDoc(o.statusKey));
     }
 
     match /bookings/{bookingId} {
@@ -296,25 +303,29 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Public part of a booking. Anyone who knows the (random, 20 character)
-    // id can read it, so it holds no personal data. Never listable.
-    function statusMatches(bid) {
+    // Public part of a booking, stored under the booking's secret statusKey
+    // (24+ random characters, never in the public availability docs, unlike
+    // the booking id). Holds no personal data. Never listable.
+    function statusMatches(key) {
       let s = request.resource.data;
-      let b = getAfter(bookingDoc(bid)).data;
-      return s.keys().hasOnly(['cabinId', 'checkIn', 'checkOut', 'guests', 'status', 'payment', 'total', 'lang', 'updatedAt'])
+      let b = getAfter(bookingDoc(s.bookingId)).data;
+      return s.keys().hasOnly(['bookingId', 'cabinId', 'checkIn', 'checkOut', 'guests', 'status', 'payment', 'total', 'lang', 'createdAt', 'updatedAt'])
+        && s.bookingId is string && s.bookingId.matches('^[A-Za-z0-9]{20}$')
+        && b.statusKey == key && s.createdAt == b.createdAt
         && s.cabinId == b.cabinId && s.checkIn == b.checkIn && s.checkOut == b.checkOut
         && s.guests == b.guests && s.status == b.status && s.payment == b.payment
         && s.total == b.total && s.lang == b.lang && s.updatedAt == b.updatedAt;
     }
 
-    match /bookingStatus/{bookingId} {
+    match /bookingStatus/{key} {
       allow get: if true;
       allow list: if false;
-      allow create: if statusMatches(bookingId)
-        && getAfter(bookingDoc(bookingId)).data.createdAt == request.time;
-      allow update: if statusMatches(bookingId)
-        && getAfter(bookingDoc(bookingId)).data.updatedAt == request.time
-        && (isAdmin() || (isMember() && get(bookingDoc(bookingId)).data.ownerEmail == myEmail()));
+      allow create: if statusMatches(key)
+        && request.resource.data.createdAt == request.time;
+      allow update: if statusMatches(key)
+        && request.resource.data.bookingId == resource.data.bookingId
+        && request.resource.data.updatedAt == request.time
+        && (isAdmin() || (isMember() && get(bookingDoc(resource.data.bookingId)).data.ownerEmail == myEmail()));
       allow delete: if isAdmin();
     }
 
