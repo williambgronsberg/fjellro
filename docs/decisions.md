@@ -17,3 +17,21 @@
 | 2026-12-05 | .mcp.json kept out of git with the other agent tooling | It configures local agent tools, not the site | Chief of Staff (dev-build) |
 | 2026-12-05 | Code published as public GitHub repo williambgronsberg/fjellro; commits use his GitHub noreply email | He asked for a new public repo without his personal email in history | William |
 | 2026-12-05 | CLAUDE.md and other agent instructions kept out of git (removed from all history, stay on disk) | Agent instructions are local working notes, not part of the public code | William |
+| 2026-12-05 | **For now:** host on GitHub Pages with Firebase Auth (Google) + Cloud Firestore on the free Spark plan; customer data in Firebase (EU location). Long-term goal stays self-hosting | Get a working site without running a server; an exception to the self-hosting rule, not a change to it | William |
+| 2026-12-05 | No Blaze plan, no Cloud Functions, no SMTP: hold expiry computed at read time, guest emails go to an outbox the owner sends by hand | Stay on the free plan | William |
+| 2026-12-05 | Publishing to Pages only by a manual workflow (`workflow_dispatch`); Pages stays off until William says go | First publish is William's call | William |
+| 2026-12-05 | Payment happens outside the site; payment instructions shown after the owner confirms; owner marks "paid" by hand | No payment provider for now | William |
+| 2026-12-05 | Owners write their own terms per cabin (cancellation, deposit, payment, house rules; nb + en); guest must accept; booking stores a terms snapshot + version; example template marked "not legal advice" | Owners are the contracting party | William |
+| 2026-12-05 | Owners set nightly NOK price + optional cleaning fee; pending requests hold dates 72 h | Simple pricing; owners have time to answer | William |
+| 2026-12-05 | Only the owner or admin can cancel a confirmed booking | Keep cancellations with the contracting party | William |
+| 2026-12-05 | firebase-tools and @firebase/rules-unit-testing approved as devDependencies | Emulator and rules tests | William |
+| 2026-12-05 | Rewrite the whole front end (public pages + CMS) in Vue 3 + TypeScript with Vite; public pages prerendered with vite-ssg. Approved deps: vue, vue-router, vite, @vitejs/plugin-vue, typescript, vue-tsc, vite-ssg (+ firebase and test tools). Supersedes "no framework or build step" | Owner preference | William |
+| 2026-12-05 | @unhead/vue declared explicitly: it is vite-ssg's own head library (useHead), treated as part of vite-ssg's API, no extra library | vite-ssg needs it as a peer | Chief of Staff (dev-build), flagged to William |
+| 2026-12-05 | typescript pinned to ~6.0 | vue-tsc 3.4 not confirmed with the native TypeScript 7 | Chief of Staff (dev-build) |
+| 2026-12-05 | Authorization only in firestore.rules, tested with the emulator (35 tests); client treated as untrusted | No server on the free plan | Chief of Staff (dev-build) |
+| 2026-12-05 | No double booking via one transaction over the booking, its status doc and per-week night docs; rules cross-check them with getAfter | Firestore transactions + rules give atomicity without a server | Chief of Staff (dev-build) |
+| 2026-12-05 | Stays capped at 28 nights | Keeps one booking within 5 week docs and the rules' request limits | Chief of Staff (dev-build) |
+| 2026-12-05 | Photos resized in the browser and stored in Firestore (640 px thumb + full ≤ 900 kB) | Cloud Storage needs Blaze | Chief of Staff (dev-build) |
+| 2026-12-05 | CMS in Norwegian only; public site nb + en | Owners are Norwegian; halves the copy | Chief of Staff (dev-build) |
+| 2026-12-05 | CSP as a meta tag with hashes for vite-ssg's state script; no inline styles; emulator hosts only in test builds | Pages can't set headers | Chief of Staff (dev-build) |
+| 2026-12-05 | Recommend Firestore location eur3 (or europe-west1) | Customer data stays in the EU | Chief of Staff (dev-build), for William to pick at project creation |
