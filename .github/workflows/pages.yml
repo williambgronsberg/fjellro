@@ -9,8 +9,9 @@
 # Needs these repository variables (Settings → Secrets and variables →
 # Actions → Variables). They are public web config, not secrets:
 #   VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID,
-#   VITE_FIREBASE_APP_ID
+#   VITE_FIREBASE_APP_ID, VITE_RECAPTCHA_SITE_KEY (App Check)
 # Optional: BASE_PATH (default /fjellro/; use / with a custom domain).
+# Optional secret: APPCHECK_DEBUG_TOKEN_CI (see README, App Check).
 name: Publish to GitHub Pages
 
 on:
@@ -34,8 +35,8 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Refuse to publish a build without Firebase config
-        run: test -n "${{ vars.VITE_FIREBASE_PROJECT_ID }}"
+      - name: Refuse to publish a build without Firebase and App Check config
+        run: test -n "${{ vars.VITE_FIREBASE_PROJECT_ID }}" && test -n "${{ vars.VITE_RECAPTCHA_SITE_KEY }}"
       - run: npm ci
       - run: npm run test:unit
       - name: Build and prerender
@@ -46,6 +47,14 @@ jobs:
           VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_RECAPTCHA_SITE_KEY: ${{ vars.VITE_RECAPTCHA_SITE_KEY }}
+          # Optional secret (not a variable): an App Check debug token, so the
+          # prerender's reads pass once Firestore enforcement is on.
+          APPCHECK_DEBUG_TOKEN_CI: ${{ secrets.APPCHECK_DEBUG_TOKEN_CI }}
+      - name: Make sure the App Check debug token is not in the pages
+        env:
+          TOKEN: ${{ secrets.APPCHECK_DEBUG_TOKEN_CI }}
+        run: '[ -z "$TOKEN" ] || ! grep -rqF -- "$TOKEN" dist'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

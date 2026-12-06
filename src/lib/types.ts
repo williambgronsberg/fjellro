@@ -11,7 +11,6 @@ export type Terms = { version: number; nb: TermsText; en: TermsText };
 
 export interface Cabin {
   slug: string;
-  ownerEmail: string;
   published: boolean;
   name: I18n;
   location: I18n;
@@ -59,7 +58,6 @@ export type BookingAction = "confirm" | "decline" | "cancel" | "markPaid" | "mar
 export interface Booking {
   id: string;
   cabinId: string;
-  ownerEmail: string;
   checkIn: number;
   checkOut: number;
   nights: number;
@@ -113,9 +111,12 @@ export interface SitePage {
   updatedAt?: unknown;
 }
 
+/** A cabin as the CMS sees it: with its owner, from the private cabinOwners doc. */
+export type OwnedCabin = Cabin & { ownerEmail: string };
+
 export interface OutboxMail {
   id: string;
-  ownerEmail: string;
+  cabinId: string;
   to: string;
   subject: string;
   body: string;

@@ -37,7 +37,11 @@ service cloud.firestore {
     function isMember() { return signedIn() && exists(memberDoc(myEmail())); }
     function isAdmin() { return signedIn() && get(memberDoc(myEmail())).data.role == 'admin'; }
     function cabinDoc(id) { return /databases/$(database)/documents/cabins/$(id); }
-    function ownsCabin(id) { return isMember() && get(cabinDoc(id)).data.ownerEmail == myEmail(); }
+    // Who owns a cabin lives in a private doc (cabinOwners/{slug}), so the
+    // owner's sign-in email never appears on the public cabin. Access to a
+    // cabin's bookings, nights and outbox always follows the current owner.
+    function ownerDoc(id) { return /databases/$(database)/documents/cabinOwners/$(id); }
+    function ownsCabin(id) { return isMember() && get(ownerDoc(id)).data.ownerEmail == myEmail(); }
     function canManageCabin(id) { return isAdmin() || ownsCabin(id); }
 
     // ----- value checks -----------------------------------------------------
@@ -80,14 +84,13 @@ service cloud.firestore {
         && t.version is int && t.version >= 1 && termsLang(t.nb) && termsLang(t.en);
     }
     function cabinKeys() {
-      return ['slug', 'ownerEmail', 'published', 'name', 'location', 'summary', 'description',
+      return ['slug', 'published', 'name', 'location', 'summary', 'description',
         'amenities', 'sleeps', 'bedrooms', 'bathrooms', 'areaM2', 'priceNight', 'cleaningFee',
         'minNights', 'terms', 'updatedAt'];
     }
     function validCabin(d, id) {
       return d.keys().hasOnly(cabinKeys()) && d.keys().hasAll(cabinKeys())
-        && d.slug == id && isEmail(d.ownerEmail) && d.ownerEmail == d.ownerEmail.lower()
-        && exists(memberDoc(d.ownerEmail))
+        && d.slug == id
         && d.published is bool
         && i18n(d.name, 120) && reqStr(d.name.get('nb', ''), 120)
         && i18n(d.location, 120) && i18n(d.summary, 300)
@@ -106,20 +109,31 @@ service cloud.firestore {
         || n.terms.version == o.terms.version + 1;
     }
 
+    match /cabinOwners/{cabinId} {
+      allow get, list: if isAdmin() || (isMember() && resource.data.ownerEmail == myEmail());
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['ownerEmail'])
+        && isEmail(request.resource.data.ownerEmail)
+        && request.resource.data.ownerEmail == request.resource.data.ownerEmail.lower()
+        && exists(memberDoc(request.resource.data.ownerEmail))
+        && existsAfter(cabinDoc(cabinId));
+      allow delete: if isAdmin() && !existsAfter(cabinDoc(cabinId));
+    }
+
     match /cabins/{cabinId} {
-      allow get, list: if resource.data.published == true
-        || isAdmin()
-        || (isMember() && resource.data.ownerEmail == myEmail());
+      allow get, list: if resource.data.published == true || canManageCabin(cabinId);
+      // Created together with its cabinOwners doc.
       allow create: if isAdmin()
         && cabinId.matches('^[a-z0-9]([a-z0-9-]{0,58}[a-z0-9])?$')
         && validCabin(request.resource.data, cabinId)
-        && request.resource.data.terms.version == 1;
+        && request.resource.data.terms.version == 1
+        && existsAfter(ownerDoc(cabinId));
       allow update: if validCabin(request.resource.data, cabinId)
         && termsVersionOk(resource.data, request.resource.data)
-        && (isAdmin()
-          || (isMember() && resource.data.ownerEmail == myEmail()
-              && request.resource.data.ownerEmail == resource.data.ownerEmail));
-      allow delete: if isAdmin();
+        && canManageCabin(cabinId);
+      // Only together with its owner doc, so a later cabin with the same
+      // slug can't inherit the old owner.
+      allow delete: if isAdmin() && !existsAfter(ownerDoc(cabinId));
 
       // Photos of a draft cabin stay private until it is published.
       match /photos/{photoId} {
@@ -223,7 +237,7 @@ service cloud.firestore {
     // ----- bookings ---------------------------------------------------------
 
     function bookingKeys() {
-      return ['cabinId', 'ownerEmail', 'checkIn', 'checkOut', 'nights', 'guests', 'name', 'email',
+      return ['cabinId', 'checkIn', 'checkOut', 'nights', 'guests', 'name', 'email',
         'phone', 'message', 'lang', 'status', 'payment', 'priceNight', 'cleaningFee', 'total',
         'terms', 'termsAccepted', 'ownerNote', 'statusKey', 'createdAt', 'updatedAt'];
     }
@@ -253,7 +267,6 @@ service cloud.firestore {
         && d.keys().hasOnly(bookingKeys()) && d.keys().hasAll(bookingKeys())
         && d.statusKey is string && d.statusKey.matches('^[A-Za-z0-9]{24,64}$')
         && d.cabinId is string && c.published == true && c.priceNight is int
-        && d.ownerEmail == c.ownerEmail
         && d.checkIn is int && d.checkOut is int
         && d.checkIn >= today() && d.checkIn < today() + 730
         && nights >= 1 && nights >= c.minNights && nights <= 28 && d.nights == nights
@@ -274,7 +287,7 @@ service cloud.firestore {
     }
 
     function canManageBooking() {
-      return isAdmin() || (isMember() && resource.data.ownerEmail == myEmail());
+      return isAdmin() || ownsCabin(resource.data.cabinId);
     }
     function transitionOk(o, n, bid) {
       return (n.status == o.status
@@ -288,16 +301,15 @@ service cloud.firestore {
       let o = resource.data;
       let n = request.resource.data;
       let changed = n.diff(o).affectedKeys();
-      return changed.hasOnly(['status', 'payment', 'ownerNote', 'updatedAt', 'ownerEmail'])
+      return changed.hasOnly(['status', 'payment', 'ownerNote', 'updatedAt'])
         && n.updatedAt == request.time
         && str(n.ownerNote, 2000)
-        && (!changed.hasAny(['ownerEmail']) || (isAdmin() && exists(memberDoc(n.ownerEmail))))
         && transitionOk(o, n, bid)
         && existsAfter(statusDoc(o.statusKey));
     }
 
     match /bookings/{bookingId} {
-      allow get, list: if isAdmin() || (isMember() && resource.data.ownerEmail == myEmail());
+      allow get, list: if isAdmin() || ownsCabin(resource.data.cabinId);
       allow create: if validNewBooking(bookingId);
       allow update: if canManageBooking() && validBookingUpdate(bookingId);
       allow delete: if isAdmin();
@@ -325,26 +337,25 @@ service cloud.firestore {
       allow update: if statusMatches(key)
         && request.resource.data.bookingId == resource.data.bookingId
         && request.resource.data.updatedAt == request.time
-        && (isAdmin() || (isMember() && get(bookingDoc(resource.data.bookingId)).data.ownerEmail == myEmail()));
+        && canManageCabin(resource.data.cabinId);
       allow delete: if isAdmin();
     }
 
     // ----- outbox: emails the owner sends by hand ---------------------------
 
-    function mailFor(ownerEmail) { return isAdmin() || (isMember() && ownerEmail == myEmail()); }
-
+    // Follows the cabin's current owner, like its bookings.
     match /outbox/{mailId} {
-      allow get, list: if mailFor(resource.data.ownerEmail);
-      allow create: if mailFor(request.resource.data.ownerEmail)
-        && request.resource.data.keys().hasOnly(['ownerEmail', 'to', 'subject', 'body', 'bookingId', 'lang', 'createdAt', 'sentAt'])
-        && isEmail(request.resource.data.ownerEmail) && isEmail(request.resource.data.to)
+      allow get, list: if canManageCabin(resource.data.cabinId);
+      allow create: if request.resource.data.cabinId is string && canManageCabin(request.resource.data.cabinId)
+        && request.resource.data.keys().hasOnly(['cabinId', 'to', 'subject', 'body', 'bookingId', 'lang', 'createdAt', 'sentAt'])
+        && isEmail(request.resource.data.to)
         && reqStr(request.resource.data.subject, 200) && reqStr(request.resource.data.body, 6000)
         && str(request.resource.data.bookingId, 40) && request.resource.data.lang in ['nb', 'en']
         && request.resource.data.createdAt == request.time && request.resource.data.sentAt == null;
-      allow update: if mailFor(resource.data.ownerEmail)
+      allow update: if canManageCabin(resource.data.cabinId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sentAt'])
         && (request.resource.data.sentAt == null || request.resource.data.sentAt == request.time);
-      allow delete: if mailFor(resource.data.ownerEmail);
+      allow delete: if canManageCabin(resource.data.cabinId);
     }
   }
 }

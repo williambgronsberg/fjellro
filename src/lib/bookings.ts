@@ -122,7 +122,6 @@ export async function createBooking(fs: Fs, db: Db, { cabin, checkIn, checkOut, 
 
   const booking = {
     cabinId: cabin.slug,
-    ownerEmail: cabin.ownerEmail,
     checkIn: inDay,
     checkOut: outDay,
     nights: price.nights,

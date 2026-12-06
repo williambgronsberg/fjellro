@@ -49,7 +49,6 @@ await env.withSecurityRulesDisabled(async (ctx) => {
   const cabins = [
     {
       slug: "fjellbu",
-      ownerEmail: OWNER,
       published: true,
       name: { nb: "Fjellbu", en: "Fjellbu" },
       location: { nb: "Jotunheimen, 1 100 moh.", en: "Jotunheimen, 1,100 m above sea level" },
@@ -66,7 +65,6 @@ await env.withSecurityRulesDisabled(async (ctx) => {
     },
     {
       slug: "sjohytta",
-      ownerEmail: OWNER,
       published: true,
       name: { nb: "Sjøhytta", en: "The Lake Cabin" },
       location: { nb: "Valdres, ved Vangsmjøse", en: "Valdres, by Lake Vangsmjøse" },
@@ -80,7 +78,6 @@ await env.withSecurityRulesDisabled(async (ctx) => {
     },
     {
       slug: "vinterstua",
-      ownerEmail: ADMIN,
       published: false,
       name: { nb: "Vinterstua", en: "" },
       location: { nb: "", en: "" }, summary: { nb: "", en: "" }, description: { nb: "", en: "" }, amenities: { nb: "", en: "" },
@@ -91,6 +88,9 @@ await env.withSecurityRulesDisabled(async (ctx) => {
     },
   ];
   for (const c of cabins) await setDoc(doc(db, "cabins", c.slug), c);
+  // Owners live in a private doc, not on the public cabin.
+  const owners: Record<string, string> = { fjellbu: OWNER, sjohytta: OWNER, vinterstua: ADMIN };
+  for (const [slug, ownerEmail] of Object.entries(owners)) await setDoc(doc(db, "cabinOwners", slug), { ownerEmail });
 
   // One pending request and one confirmed, paid stay at Fjellbu.
   const today = todayDay();
@@ -100,7 +100,7 @@ await env.withSecurityRulesDisabled(async (ctx) => {
     const nights = checkOut - checkIn;
     const total = nights * (fjellbu.priceNight as number) + (fjellbu.cleaningFee as number);
     await setDoc(doc(db, "bookings", id), {
-      cabinId: fjellbu.slug, ownerEmail: fjellbu.ownerEmail, checkIn, checkOut, nights, guests: 2,
+      cabinId: fjellbu.slug, checkIn, checkOut, nights, guests: 2,
       name: guest.name, email: guest.email, phone: "",
       message: status === "pending" ? "Vi gleder oss! Er det greit å ta med hund?" : "",
       lang: guest.lang, status, payment, priceNight: fjellbu.priceNight, cleaningFee: fjellbu.cleaningFee, total,

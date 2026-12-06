@@ -53,9 +53,13 @@ The rules check that the three agree, that the nights were free (or held by an e
 Two guests can't take the same night: the second transaction sees the first one's write and fails.
 A pending request holds its dates for 72 hours. Expiry is worked out when the data is read, since there is no server to run a timer.
 The guest's status page lives under its own random key, not the booking id: booking ids are visible in the public night documents.
+Who owns a cabin is kept in a private document (`cabinOwners/{slug}`), readable only by that owner and the admin, so owners' sign-in emails never appear on the public site.
+Access to a cabin's bookings, nights and outbox always follows its current owner: if the admin moves a cabin, the old owner loses access at once.
 The owner confirms or declines in the CMS. Payment happens outside the site: the guest sees the owner's payment instructions once the stay is confirmed, and the owner marks it paid.
 
 **Emails.** The free plan can't send email. Messages to guests are queued in the CMS **Utboks** (outbox). The owner opens each one in their own mail program, sends it and marks it sent.
+
+**App Check.** In the browser, the site starts [App Check](https://firebase.google.com/docs/app-check) with reCAPTCHA v3 before its first database request, so scripts that don't run the real site can be refused. It is off with the emulators.
 
 **Photos.** These are resized in the browser and stored in Firestore: a 640 px thumbnail plus a full-size copy under 1 MB. Cloud Storage needs the paid plan.
 
@@ -70,14 +74,24 @@ Do these once in the [Firebase console](https://console.firebase.google.com/), o
 5. Deploy the rules and indexes: `npx firebase deploy --only firestore --project <project-id>` (after `npx firebase login`).
 6. Make yourself admin: in **Firestore → Data**, create the document `members/<your-google-email-in-lowercase>` with fields `role: "admin"` and `name: "<your name>"`. After that, invite owners from **CMS → Eiere**.
 
-**Optional, recommended once live:** turn on [App Check](https://firebase.google.com/docs/app-check) with reCAPTCHA Enterprise to make scripted spam requests harder. It's free at this scale and needs no code beyond a few lines in `src/lib/firebase.ts`.
+### App Check (William decided to turn it on, 2026-12-06)
+
+7. Create a **reCAPTCHA v3** key at [google.com/recaptcha/admin](https://www.google.com/recaptcha/admin): type "Score based (v3)", domain `williambgronsberg.github.io` (plus the custom domain later). Copy the **site key** and the **secret key**.
+8. **Firebase console → App Check → Apps:** register the web app with the **reCAPTCHA** provider and paste the secret key.
+9. Set the site key as the repository variable `VITE_RECAPTCHA_SITE_KEY` (and in `.env.local` for local builds). It is public, like the other values. The publish workflow refuses to run without it.
+10. **For the prerender:** under **App Check → Apps → ⋮ → Manage debug tokens**, add a token named "GitHub Actions" and store it as the repository **secret** (not variable) `APPCHECK_DEBUG_TOKEN_CI`. The build uses it only while prerendering; it never ends up in the pages. Without it, once enforcement is on, pages are prerendered without cabin content (they still load it in the browser, but search engines see less).
+11. Publish, use the site for a few days, then check **App Check → APIs → Cloud Firestore**: the metrics should show nearly all requests as verified. **Only then** press **Enforce** for Cloud Firestore. Enforcing earlier would lock out real visitors if something is misconfigured.
+
+For local dev against the real project, reCAPTCHA doesn't work on localhost. Register a second debug token for yourself and put it in `.env.local` as `VITE_APPCHECK_DEBUG_TOKEN`. Only the dev server (`npm run dev`) uses it; production builds leave it out. Never put a debug token in a repository variable: anyone holding it passes App Check.
+
+The privacy notice must mention that reCAPTCHA (Google) runs on the site.
 
 ## Publishing
 
 Publishing is **manual** and needs William's go-ahead. The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) never runs on push.
 
 1. In the GitHub repo: **Settings → Pages → Source: GitHub Actions**.
-2. **Settings → Secrets and variables → Actions → Variables:** add `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` and `VITE_FIREBASE_APP_ID`. Optionally add `BASE_PATH`: it defaults to `/fjellro/`; use `/` with a custom domain.
+2. **Settings → Secrets and variables → Actions → Variables:** add `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` and `VITE_RECAPTCHA_SITE_KEY`. Under **Secrets**, add `APPCHECK_DEBUG_TOKEN_CI` (see App Check above). Optionally add `BASE_PATH`: it defaults to `/fjellro/`; use `/` with a custom domain.
 3. **Actions → Publish to GitHub Pages → Run workflow.**
 
 Run it again after publishing or renaming a cabin, so that cabin gets its own prerendered page. Until then the page still works: it loads in the browser.
@@ -95,10 +109,26 @@ Nothing in the current site. These would need it later:
 
 - A stay can be at most 28 nights: one booking touches at most 5 week documents, inside the rules' per-request limits.
 - A guest can't withdraw a request themselves. They ask the owner, or the request lapses after 72 hours.
-- Without App Check, a script could fill the calendar with fake requests. They lapse after 72 hours, and the owner can decline them.
-- If a cabin moves to another owner, its existing bookings stay with the old owner.
-- An owner's sign-in email is stored on their published cabins and is readable by anyone. Moving it to a private document is the recommended next change.
+- App Check makes scripted fake requests much harder, not impossible: reCAPTCHA v3 scores can be fooled. Fake requests still lapse after 72 hours, and the owner can decline them.
 - `robots.txt` only works at the root of a domain, so under `/fjellro/` it has no effect. The private pages (`/cms`, booking status) carry `noindex` instead.
+
+## Security review
+
+An independent review checked the rules, the booking flow and the CMS (2026-12-05), with a recheck after the fixes.
+
+| # | Finding | Status |
+|---|---|---|
+| 1 | Guest status link used the public booking id | Fixed: separate random status key |
+| 2 | Owner's sign-in email readable on published cabins | Fixed 2026-12-06: owner kept in private `cabinOwners/{slug}` |
+| 3 | Full-size photos could be listed in bulk | Fixed: get-only |
+| 4 | No App Check: scripted fake requests | Done 2026-12-06 in code (reCAPTCHA v3). Enforcement is switched on in the console, see App Check above |
+| 5 | Guests could choose any booking id | Fixed: auto-id shape only |
+| 6 | Mailto parameters in guest emails | Fixed: stricter email pattern, encoded links |
+| 7 | Photos of unpublished cabins were public | Fixed |
+| 8 | Old owner kept access to bookings after a cabin moved | Fixed 2026-12-06: access follows the cabin's current owner |
+| 9 | CMS could be framed (clickjacking) | Fixed |
+| 10 | Status key in the URL path; `robots.txt` has no effect under `/fjellro/` | Open (low): private pages carry `noindex` |
+| 11 | Wrong expiry shown to the guest | Fixed |
 
 ## Legal text still needed (William)
 
@@ -108,6 +138,7 @@ The site has marked placeholders. Nothing here is legal advice.
   - what is collected (name, email, phone, message, dates)
   - why (to handle the booking request)
   - that the data is stored with Google Firebase in the EU and shared with the cabin's owner
+  - that Google reCAPTCHA runs on the site (App Check) to keep out automated abuse
   - how long it's kept
   - how to get access or deletion
   - who the data controller is (the site or each owner)

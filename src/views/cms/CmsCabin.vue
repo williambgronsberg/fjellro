@@ -7,7 +7,7 @@ import { session } from "../../cms/session.ts";
 import { attempt, notify } from "../../cms/toast.ts";
 import { useLoad } from "../../cms/useLoad.ts";
 import { cabinPath } from "../../routes.ts";
-import type { Cabin, I18n, TermsText } from "../../lib/types.ts";
+import type { I18n, OwnedCabin, TermsText } from "../../lib/types.ts";
 import I18nInput from "./I18nInput.vue";
 import CmsPhotos from "./CmsPhotos.vue";
 import CmsCalendar from "./CmsCalendar.vue";
@@ -16,7 +16,7 @@ const route = useRoute();
 const slug = String(route.params.slug);
 
 type NumKey = "sleeps" | "bedrooms" | "bathrooms" | "areaM2" | "priceNight" | "cleaningFee" | "minNights";
-type Form = Omit<Cabin, NumKey> & Record<NumKey, string>;
+type Form = Omit<OwnedCabin, NumKey> & Record<NumKey, string>;
 const FACTS: { key: NumKey; label: string; lo: number; hi: number }[] = [
   { key: "sleeps", label: "Sengeplasser", lo: 1, hi: 30 },
   { key: "bedrooms", label: "Soverom", lo: 0, hi: 50 },
@@ -25,7 +25,7 @@ const FACTS: { key: NumKey; label: string; lo: number; hi: number }[] = [
 ];
 
 const form = ref<Form | null>(null);
-let saved: Cabin | null = null;
+let saved: OwnedCabin | null = null;
 const members = ref<MemberRow[]>([]);
 const saving = ref(false);
 const problems = ref<string[]>([]);
@@ -38,10 +38,13 @@ const { data, loading, error, reload } = useLoad(async () => {
 });
 
 const str = (n: number | null) => (n === null || n === undefined ? "" : String(n));
-function setForm(c: Cabin) {
+function setForm(c: OwnedCabin) {
   const { updatedAt: _ignored, ...rest } = c;
-  saved = structuredClone(rest) as Cabin;
-  const copy = structuredClone(rest) as Cabin;
+  // A JSON copy, not structuredClone: after a save, parts of the cabin are
+  // still the form's reactive proxies, which structuredClone refuses.
+  const clone = () => JSON.parse(JSON.stringify(rest)) as OwnedCabin;
+  saved = clone();
+  const copy = clone();
   form.value = reactive({
     ...copy,
     sleeps: str(c.sleeps), bedrooms: str(c.bedrooms), bathrooms: str(c.bathrooms), areaM2: str(c.areaM2),
@@ -56,7 +59,7 @@ function int(v: string): number | null {
   return /^\d+$/.test(s) ? Number(s) : NaN;
 }
 
-function toCabin(f: Form): { cabin: Cabin; errors: string[] } {
+function toCabin(f: Form): { cabin: OwnedCabin; errors: string[] } {
   const errors: string[] = [];
   const num = (key: NumKey, label: string, lo: number, hi: number, required = false) => {
     const n = int(f[key]);
@@ -69,7 +72,7 @@ function toCabin(f: Form): { cabin: Cabin; errors: string[] } {
   };
   const trimmed = (v: I18n): I18n => ({ nb: v.nb.trim(), en: v.en.trim() });
   if (!f.name.nb.trim()) errors.push("Navnet på norsk må fylles ut.");
-  const cabin: Cabin = {
+  const cabin: OwnedCabin = {
     slug: f.slug,
     ownerEmail: f.ownerEmail,
     published: f.published,

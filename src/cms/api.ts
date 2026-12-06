@@ -2,6 +2,10 @@
  * CMS reads and writes. Owners see only their own cabins, bookings and
  * outbox; the admin sees everything. firestore.rules enforces this; the
  * queries below are shaped so the rules can prove them.
+ *
+ * Who owns a cabin is kept in a private doc, cabinOwners/{slug}, not on
+ * the public cabin. Owners find their cabins there, and read bookings and
+ * outbox per cabin, so access always follows the cabin's current owner.
  */
 import {
   collection,
@@ -19,40 +23,54 @@ import {
 } from "firebase/firestore/lite";
 import { millis } from "../lib/core.ts";
 import { db } from "../lib/firebase.ts";
-import type { Booking, Cabin, Member, OutboxMail, PageKey, Photo, SitePage, Terms } from "../lib/types.ts";
+import type { Booking, Cabin, Member, OutboxMail, OwnedCabin, PageKey, Photo, SitePage, Terms } from "../lib/types.ts";
 import { session } from "./session.ts";
 
-const mine = (name: string) =>
-  session.isAdmin ? collection(db, name) : query(collection(db, name), where("ownerEmail", "==", session.email));
-
-export async function myCabins(): Promise<Cabin[]> {
-  const snap = await getDocs(mine("cabins"));
-  return snap.docs.map((d) => d.data() as Cabin).sort((a, b) => a.name.nb.localeCompare(b.name.nb, "nb"));
+/** slug -> owner email, for every cabin the signed-in member may manage. */
+async function owners(): Promise<Map<string, string>> {
+  const ref = collection(db, "cabinOwners");
+  const snap = await getDocs(session.isAdmin ? ref : query(ref, where("ownerEmail", "==", session.email)));
+  return new Map(snap.docs.map((d) => [d.id, (d.data() as { ownerEmail: string }).ownerEmail]));
 }
 
-export async function myBookings(): Promise<Booking[]> {
-  const snap = await getDocs(mine("bookings"));
-  return snap.docs
-    .map((d) => ({ ...(d.data() as Omit<Booking, "id">), id: d.id }))
-    .sort((a, b) => millis(b.createdAt) - millis(a.createdAt));
+export async function myCabins(): Promise<OwnedCabin[]> {
+  const own = await owners();
+  let cabins: Cabin[];
+  if (session.isAdmin) {
+    cabins = (await getDocs(collection(db, "cabins"))).docs.map((d) => d.data() as Cabin);
+  } else {
+    const snaps = await Promise.all([...own.keys()].map((slug) => getDoc(doc(db, "cabins", slug))));
+    cabins = snaps.filter((s) => s.exists()).map((s) => s.data() as Cabin);
+  }
+  return cabins
+    .map((c) => ({ ...c, ownerEmail: own.get(c.slug) || "" }))
+    .sort((a, b) => a.name.nb.localeCompare(b.name.nb, "nb"));
 }
 
-export async function myOutbox(): Promise<OutboxMail[]> {
-  const snap = await getDocs(mine("outbox"));
-  return snap.docs
-    .map((d) => ({ ...(d.data() as Omit<OutboxMail, "id">), id: d.id }))
-    .sort((a, b) => millis(b.createdAt) - millis(a.createdAt));
+/** All docs of a collection for the member's cabins (one query per cabin for owners). */
+async function perCabin<T>(name: string): Promise<(T & { id: string })[]> {
+  const ref = collection(db, name);
+  const snaps = session.isAdmin
+    ? [await getDocs(ref)]
+    : await Promise.all([...(await owners()).keys()].map((slug) => getDocs(query(ref, where("cabinId", "==", slug)))));
+  return snaps
+    .flatMap((s) => s.docs.map((d) => ({ ...(d.data() as T), id: d.id })))
+    .sort((a, b) => millis((b as { createdAt?: unknown }).createdAt as never) - millis((a as { createdAt?: unknown }).createdAt as never));
 }
+
+export const myBookings = () => perCabin<Omit<Booking, "id">>("bookings") as Promise<Booking[]>;
+export const myOutbox = () => perCabin<Omit<OutboxMail, "id">>("outbox") as Promise<OutboxMail[]>;
 
 export async function getBooking(id: string): Promise<Booking | null> {
   const snap = await getDoc(doc(db, "bookings", id));
   return snap.exists() ? { ...(snap.data() as Omit<Booking, "id">), id } : null;
 }
 
-/** A cabin the member may manage (published or not). */
-export async function getCabin(slug: string): Promise<Cabin | null> {
-  const snap = await getDoc(doc(db, "cabins", slug));
-  return snap.exists() ? (snap.data() as Cabin) : null;
+/** A cabin the member may manage (published or not), with its owner. */
+export async function getCabin(slug: string): Promise<OwnedCabin | null> {
+  const [snap, owner] = await Promise.all([getDoc(doc(db, "cabins", slug)), getDoc(doc(db, "cabinOwners", slug))]);
+  if (!snap.exists()) return null;
+  return { ...(snap.data() as Cabin), ownerEmail: owner.exists() ? (owner.data() as { ownerEmail: string }).ownerEmail : "" };
 }
 
 export const EMPTY_TERMS = (): Terms => {
@@ -60,20 +78,29 @@ export const EMPTY_TERMS = (): Terms => {
   return { version: 1, nb: { ...blank }, en: { ...blank } };
 };
 
-/** Save every field of a cabin. Changed terms text bumps the terms version. */
-export async function saveCabin(next: Cabin, before: Cabin): Promise<Cabin> {
+/**
+ * Save every field of a cabin. Changed terms text bumps the terms version.
+ * A new owner (admin only) is written to the private cabinOwners doc.
+ */
+export async function saveCabin(next: OwnedCabin, before: OwnedCabin): Promise<OwnedCabin> {
   const termsChanged = JSON.stringify([next.terms.nb, next.terms.en]) !== JSON.stringify([before.terms.nb, before.terms.en]);
   const terms = { ...next.terms, version: termsChanged ? before.terms.version + 1 : before.terms.version };
-  const { updatedAt: _ignored, ...fields } = next;
-  await setDoc(doc(db, "cabins", next.slug), { ...fields, terms, updatedAt: serverTimestamp() });
-  return { ...fields, terms };
+  const { updatedAt: _ignored, ownerEmail, ...fields } = next;
+  const batch = writeBatch(db);
+  batch.set(doc(db, "cabins", next.slug), { ...fields, terms, updatedAt: serverTimestamp() });
+  if (session.isAdmin && ownerEmail && ownerEmail !== before.ownerEmail) {
+    batch.set(doc(db, "cabinOwners", next.slug), { ownerEmail });
+  }
+  await batch.commit();
+  return { ...fields, terms, ownerEmail };
 }
 
 export async function createCabin(slug: string, nameNb: string, ownerEmail: string) {
   const blank = { nb: "", en: "" };
-  await setDoc(doc(db, "cabins", slug), {
+  const batch = writeBatch(db);
+  batch.set(doc(db, "cabinOwners", slug), { ownerEmail });
+  batch.set(doc(db, "cabins", slug), {
     slug,
-    ownerEmail,
     published: false,
     name: { nb: nameNb, en: "" },
     location: { ...blank },
@@ -90,6 +117,7 @@ export async function createCabin(slug: string, nameNb: string, ownerEmail: stri
     terms: EMPTY_TERMS(),
     updatedAt: serverTimestamp(),
   });
+  await batch.commit();
 }
 
 // ----- photos ----------------------------------------------------------------

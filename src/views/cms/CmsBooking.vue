@@ -61,7 +61,7 @@ async function act(action: BookingAction) {
   if (action === "confirm" || action === "decline" || action === "cancel") {
     const message = guestMail(action as MailKind, { ...booking, ...next }, data.value?.cabin || null, statusUrl.value, "");
     const queued = await attempt(
-      () => queueMail({ ownerEmail: booking.ownerEmail, to: booking.email, subject: message.subject, body: message.body, bookingId: booking.id, lang: booking.lang }),
+      () => queueMail({ cabinId: booking.cabinId, to: booking.email, subject: message.subject, body: message.body, bookingId: booking.id, lang: booking.lang }),
       null,
     );
     if (queued !== undefined) mail.value = { to: booking.email, ...message };

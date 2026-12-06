@@ -59,9 +59,10 @@ const terms = (v = 1) => ({
   nb: { cancellation: "Gratis avbestilling inntil 14 dager før.", deposit: "", payment: "Vipps til eier.", houseRules: "Ingen røyking." },
   en: { cancellation: "Free cancellation up to 14 days before.", deposit: "", payment: "Vipps to the owner.", houseRules: "No smoking." },
 });
-const cabinData = (slug, ownerEmail, extra = {}) => ({
+// The owner isn't on the cabin doc (it's in cabinOwners/{slug}); the second
+// argument only documents who owns the cabin in each test.
+const cabinData = (slug, _owner, extra = {}) => ({
   slug,
-  ownerEmail,
   published: true,
   name: { nb: `Hytte ${slug}`, en: `Cabin ${slug}` },
   location: { nb: "Jotunheimen", en: "Jotunheimen" },
@@ -81,7 +82,7 @@ const cabinData = (slug, ownerEmail, extra = {}) => ({
 });
 
 // A cabin object as the public page holds it (what createBooking needs).
-const pageCabin = (slug, ownerEmail, extra = {}) => ({ ...cabinData(slug, ownerEmail, extra) });
+const pageCabin = (slug, owner, extra = {}) => ({ ...cabinData(slug, owner, extra) });
 
 const today = todayDay();
 // A Monday about two months ahead, so stays never start in the past.
@@ -128,6 +129,9 @@ beforeEach(async () => {
     await setDoc(doc(db, "cabins", "hytte-a"), cabinData("hytte-a", OWNER_A, { updatedAt: Timestamp.now() }));
     await setDoc(doc(db, "cabins", "hytte-b"), cabinData("hytte-b", OWNER_B, { updatedAt: Timestamp.now() }));
     await setDoc(doc(db, "cabins", "skjult"), cabinData("skjult", OWNER_A, { published: false, updatedAt: Timestamp.now() }));
+    await setDoc(doc(db, "cabinOwners", "hytte-a"), { ownerEmail: OWNER_A });
+    await setDoc(doc(db, "cabinOwners", "hytte-b"), { ownerEmail: OWNER_B });
+    await setDoc(doc(db, "cabinOwners", "skjult"), { ownerEmail: OWNER_A });
     await setDoc(doc(db, "pages", "about"), { title: { nb: "Om", en: "About" }, lead: { nb: "", en: "" }, body: { nb: "", en: "" }, updatedAt: Timestamp.now() });
   });
 });
@@ -171,7 +175,6 @@ describe("cabins", () => {
     await assertFails(getDoc(doc(ctx.guest(), "cabins", "skjult")));
     await assertFails(getDoc(doc(ctx.ownerB(), "cabins", "skjult")));
     await assertSucceeds(getDoc(doc(ctx.ownerA(), "cabins", "skjult")));
-    await assertSucceeds(getDocs(query(collection(ctx.ownerA(), "cabins"), where("ownerEmail", "==", OWNER_A))));
     await assertSucceeds(getDoc(doc(ctx.admin(), "cabins", "skjult")));
   });
   test("an owner edits their own cabin, never another owner's", async () => {
@@ -181,15 +184,47 @@ describe("cabins", () => {
     await assertFails(setDoc(doc(ctx.stranger(), "cabins", "hytte-a"), cabinData("hytte-a", OWNER_A)));
     await assertFails(setDoc(doc(ctx.guest(), "cabins", "hytte-a"), cabinData("hytte-a", OWNER_A)));
   });
+  const newCabin = (db, slug, owner) => {
+    const batch = writeBatch(db);
+    batch.set(doc(db, "cabins", slug), cabinData(slug, owner));
+    batch.set(doc(db, "cabinOwners", slug), { ownerEmail: owner });
+    return batch.commit();
+  };
   test("an owner can't hand their cabin to someone else or create cabins", async () => {
-    await assertFails(setDoc(doc(ctx.ownerA(), "cabins", "hytte-a"), cabinData("hytte-a", OWNER_B)));
-    await assertFails(setDoc(doc(ctx.ownerA(), "cabins", "ny-hytte"), cabinData("ny-hytte", OWNER_A)));
-    await assertSucceeds(setDoc(doc(ctx.admin(), "cabins", "ny-hytte"), cabinData("ny-hytte", OWNER_A)));
-    await assertSucceeds(setDoc(doc(ctx.admin(), "cabins", "hytte-a"), cabinData("hytte-a", OWNER_B)));
+    await assertFails(setDoc(doc(ctx.ownerA(), "cabinOwners", "hytte-a"), { ownerEmail: OWNER_B }));
+    await assertFails(newCabin(ctx.ownerA(), "ny-hytte", OWNER_A));
+    await assertSucceeds(newCabin(ctx.admin(), "ny-hytte", OWNER_A));
+    await assertSucceeds(setDoc(doc(ctx.admin(), "cabinOwners", "hytte-a"), { ownerEmail: OWNER_B }));
   });
-  test("the admin can only assign invited owners, and slugs must be clean", async () => {
-    await assertFails(setDoc(doc(ctx.admin(), "cabins", "ny-hytte"), cabinData("ny-hytte", "ukjent@example.com")));
-    await assertFails(setDoc(doc(ctx.admin(), "cabins", "Ny Hytte"), cabinData("Ny Hytte", OWNER_A)));
+  test("the admin can only assign invited owners, cabins need an owner, and slugs must be clean", async () => {
+    await assertFails(newCabin(ctx.admin(), "ny-hytte", "ukjent@example.com"));
+    await assertFails(setDoc(doc(ctx.admin(), "cabins", "ny-hytte"), cabinData("ny-hytte", OWNER_A)));
+    await assertFails(newCabin(ctx.admin(), "Ny Hytte", OWNER_A));
+    await assertFails(setDoc(doc(ctx.admin(), "cabinOwners", "finnes-ikke"), { ownerEmail: OWNER_A }));
+  });
+  test("a cabin is deleted only together with its owner doc", async () => {
+    await assertFails(deleteDoc(doc(ctx.admin(), "cabins", "skjult")));
+    await assertFails(deleteDoc(doc(ctx.admin(), "cabinOwners", "skjult")));
+    await assertFails(deleteDoc(doc(ctx.ownerA(), "cabins", "skjult")));
+    const both = (db) => { const b = writeBatch(db); b.delete(doc(db, "cabins", "skjult")); b.delete(doc(db, "cabinOwners", "skjult")); return b.commit(); };
+    await assertFails(both(ctx.ownerA()));
+    await assertSucceeds(both(ctx.admin()));
+  });
+  test("an owner's email is private: not on the cabin, and its owner doc is readable only by them and the admin", async () => {
+    const pub = (await getDoc(doc(ctx.guest(), "cabins", "hytte-a"))).data();
+    assert.equal("ownerEmail" in pub, false);
+    await assertFails(setDoc(doc(ctx.ownerA(), "cabins", "hytte-a"), { ...cabinData("hytte-a", OWNER_A), ownerEmail: OWNER_A }));
+    await assertFails(getDoc(doc(ctx.guest(), "cabinOwners", "hytte-a")));
+    await assertFails(getDoc(doc(ctx.stranger(), "cabinOwners", "hytte-a")));
+    await assertFails(getDoc(doc(ctx.ownerB(), "cabinOwners", "hytte-a")));
+    await assertFails(getDocs(collection(ctx.guest(), "cabinOwners")));
+    await assertFails(getDocs(collection(ctx.ownerA(), "cabinOwners")));
+    const own = await assertSucceeds(getDoc(doc(ctx.ownerA(), "cabinOwners", "hytte-a")));
+    assert.equal(own.data().ownerEmail, OWNER_A);
+    const mine = await assertSucceeds(getDocs(query(collection(ctx.ownerA(), "cabinOwners"), where("ownerEmail", "==", OWNER_A))));
+    assert.deepEqual(mine.docs.map((d) => d.id).sort(), ["hytte-a", "skjult"]);
+    await assertSucceeds(getDoc(doc(ctx.admin(), "cabinOwners", "hytte-a")));
+    assert.equal((await assertSucceeds(getDocs(collection(ctx.admin(), "cabinOwners")))).size, 3);
   });
   test("cabin fields are validated", async () => {
     const write = (extra) => setDoc(doc(ctx.ownerA(), "cabins", "hytte-a"), cabinData("hytte-a", OWNER_A, extra));
@@ -323,7 +358,6 @@ describe("guest bookings", () => {
     await assert.rejects(book(g, { ...A, sleeps: 30 }, MONDAY, MONDAY + 3, { guests: 20 }), (e) => e.code === "unavailable");
     await assert.rejects(book(g, { ...A, terms: terms(2) }, MONDAY, MONDAY + 3), (e) => e.code === "unavailable");
     await assert.rejects(book(g, pageCabin("skjult", OWNER_A), MONDAY, MONDAY + 3), (e) => e.code === "unavailable");
-    await assert.rejects(book(g, { ...A, ownerEmail: OWNER_B }, MONDAY, MONDAY + 3), (e) => e.code === "unavailable");
   });
 });
 
@@ -331,7 +365,7 @@ describe("tampered guest writes (bypassing the site's code)", () => {
   // Build the raw writes createBooking would make, then break one thing.
   function rawBooking(id, checkIn, checkOut, extra = {}) {
     return {
-      cabinId: "hytte-a", ownerEmail: OWNER_A, checkIn, checkOut, nights: checkOut - checkIn, guests: 2,
+      cabinId: "hytte-a", checkIn, checkOut, nights: checkOut - checkIn, guests: 2,
       name: "Kari", email: "kari@example.com", phone: "", message: "", lang: "nb",
       status: "pending", payment: "unpaid", priceNight: 1500, cleaningFee: 500,
       total: (checkOut - checkIn) * 1500 + 500, terms: terms(1), termsAccepted: true, ownerNote: "",
@@ -441,7 +475,7 @@ describe("holds expire after 72 hours", () => {
     const old = Timestamp.fromMillis(Date.now() - HOLD_MS - 60000);
     await seed(async (db) => {
       const b = {
-        cabinId: "hytte-a", ownerEmail: OWNER_A, checkIn, checkOut, nights: checkOut - checkIn, guests: 2,
+        cabinId: "hytte-a", checkIn, checkOut, nights: checkOut - checkIn, guests: 2,
         name: "Ola", email: "ola@example.com", phone: "", message: "", lang: "nb", status: "pending", payment: "unpaid",
         priceNight: 1500, cleaningFee: 500, total: (checkOut - checkIn) * 1500 + 500, terms: terms(1), termsAccepted: true,
         ownerNote: "", statusKey: id + "oldholdkey", createdAt: old, updatedAt: old,
@@ -490,8 +524,9 @@ describe("owners manage bookings", () => {
   test("owners see and manage only their own cabins' bookings", async () => {
     const id = await book(ctx.guest(), A, MONDAY, MONDAY + 3);
     const b = { id, ...(await getDoc(doc(ctx.ownerA(), "bookings", id))).data() };
-    await assertSucceeds(getDocs(query(collection(ctx.ownerA(), "bookings"), where("ownerEmail", "==", OWNER_A))));
-    await assertFails(getDocs(query(collection(ctx.ownerB(), "bookings"), where("ownerEmail", "==", OWNER_A))));
+    await assertSucceeds(getDocs(query(collection(ctx.ownerA(), "bookings"), where("cabinId", "==", "hytte-a"))));
+    await assertFails(getDocs(query(collection(ctx.ownerB(), "bookings"), where("cabinId", "==", "hytte-a"))));
+    await assertSucceeds(getDocs(query(collection(ctx.ownerB(), "bookings"), where("cabinId", "==", "hytte-b"))));
     await assertFails(getDocs(collection(ctx.ownerB(), "bookings")));
     await assert.rejects(changeBooking(fs, ctx.ownerB(), b, "confirm"));
     await assert.rejects(changeBooking(fs, ctx.ownerB(), b, "decline"));
@@ -512,7 +547,7 @@ describe("owners manage bookings", () => {
     await assert.rejects(changeBooking(fs, ctx.ownerA(), b, "cancel"));
     await assertFails(updateDoc(ref, { total: 1, updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(ref, { email: "x@example.com", updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(ref, { ownerEmail: OWNER_B, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { cabinId: "hytte-b", updatedAt: serverTimestamp() }));
     await changeBooking(fs, ctx.ownerA(), b, "decline");
     await assert.rejects(changeBooking(fs, ctx.ownerA(), { ...b, status: "declined" }, "confirm"));
   });
@@ -538,15 +573,42 @@ describe("owner-blocked nights", () => {
 });
 
 describe("outbox", () => {
-  const mail = (ownerEmail) => ({ ownerEmail, to: "kari@example.com", subject: "Bekreftet", body: "Hei Kari", bookingId: "x", lang: "nb", createdAt: serverTimestamp(), sentAt: null });
+  const mail = (cabinId) => ({ cabinId, to: "kari@example.com", subject: "Bekreftet", body: "Hei Kari", bookingId: "x", lang: "nb", createdAt: serverTimestamp(), sentAt: null });
   test("owners write and read only their own outbox", async () => {
-    await assertSucceeds(setDoc(doc(ctx.ownerA(), "outbox", "m1"), mail(OWNER_A)));
-    await assertFails(setDoc(doc(ctx.ownerA(), "outbox", "m2"), mail(OWNER_B)));
-    await assertFails(setDoc(doc(ctx.guest(), "outbox", "m3"), mail(OWNER_A)));
+    await assertSucceeds(setDoc(doc(ctx.ownerA(), "outbox", "m1"), mail("hytte-a")));
+    await assertFails(setDoc(doc(ctx.ownerA(), "outbox", "m2"), mail("hytte-b")));
+    await assertFails(setDoc(doc(ctx.guest(), "outbox", "m3"), mail("hytte-a")));
+    await assertSucceeds(getDocs(query(collection(ctx.ownerA(), "outbox"), where("cabinId", "==", "hytte-a"))));
+    await assertFails(getDocs(query(collection(ctx.ownerB(), "outbox"), where("cabinId", "==", "hytte-a"))));
     await assertSucceeds(getDoc(doc(ctx.ownerA(), "outbox", "m1")));
     await assertFails(getDoc(doc(ctx.ownerB(), "outbox", "m1")));
     await assertSucceeds(getDoc(doc(ctx.admin(), "outbox", "m1")));
     await assertSucceeds(updateDoc(doc(ctx.ownerA(), "outbox", "m1"), { sentAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(ctx.ownerA(), "outbox", "m1"), { to: "evil@example.com" }));
+  });
+});
+
+describe("a cabin moves to another owner", () => {
+  test("the old owner loses its bookings, nights and outbox at once; the new owner gets them", async () => {
+    const id = await book(ctx.guest(), A, MONDAY, MONDAY + 3);
+    await assertSucceeds(setDoc(doc(ctx.ownerA(), "outbox", "m1"), { cabinId: "hytte-a", to: "kari@example.com", subject: "Hei", body: "Hei Kari", bookingId: id, lang: "nb", createdAt: serverTimestamp(), sentAt: null }));
+    await assertSucceeds(setDoc(doc(ctx.admin(), "cabinOwners", "hytte-a"), { ownerEmail: OWNER_B }));
+    // old owner: denied everywhere
+    await assertFails(getDoc(doc(ctx.ownerA(), "bookings", id)));
+    await assertFails(getDocs(query(collection(ctx.ownerA(), "bookings"), where("cabinId", "==", "hytte-a"))));
+    await assertFails(getDoc(doc(ctx.ownerA(), "outbox", "m1")));
+    await assertFails(getDoc(doc(ctx.ownerA(), "cabinOwners", "hytte-a")));
+    let b = { id, ...(await getDoc(doc(ctx.admin(), "bookings", id))).data() };
+    await assert.rejects(changeBooking(fs, ctx.ownerA(), b, "decline"));
+    await assert.rejects(setBlockedNights(fs, ctx.ownerA(), "hytte-a", [MONDAY + 7], true));
+    await assertFails(setDoc(doc(ctx.ownerA(), "cabins", "hytte-a"), cabinData("hytte-a", OWNER_A, { priceNight: 1 })));
+    // new owner: allowed
+    await assertSucceeds(getDoc(doc(ctx.ownerB(), "bookings", id)));
+    await assertSucceeds(getDocs(query(collection(ctx.ownerB(), "bookings"), where("cabinId", "==", "hytte-a"))));
+    await assertSucceeds(getDoc(doc(ctx.ownerB(), "outbox", "m1")));
+    await changeBooking(fs, ctx.ownerB(), b, "confirm");
+    b = { id, ...(await getDoc(doc(ctx.ownerB(), "bookings", id))).data() };
+    assert.equal(b.status, "confirmed");
+    assert.equal((await getDoc(doc(ctx.guest(), "bookingStatus", await keyOf(id)))).data().status, "confirmed");
   });
 });
