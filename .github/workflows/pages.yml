@@ -9,7 +9,9 @@
 # Needs these repository variables (Settings → Secrets and variables →
 # Actions → Variables). They are public web config, not secrets:
 #   VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID,
-#   VITE_FIREBASE_APP_ID, VITE_RECAPTCHA_SITE_KEY (App Check)
+#   VITE_FIREBASE_APP_ID
+# Optional: VITE_RECAPTCHA_SITE_KEY (App Check stays off until it is set;
+# William, 2026-12-06: publish first, add reCAPTCHA later).
 # Optional: BASE_PATH (default /fjellro/; use / with a custom domain).
 # Optional secret: APPCHECK_DEBUG_TOKEN_CI (see README, App Check).
 name: Publish to GitHub Pages
@@ -35,8 +37,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Refuse to publish a build without Firebase and App Check config
-        run: test -n "${{ vars.VITE_FIREBASE_PROJECT_ID }}" && test -n "${{ vars.VITE_RECAPTCHA_SITE_KEY }}"
+      - name: Refuse to publish a build without Firebase config
+        run: test -n "${{ vars.VITE_FIREBASE_PROJECT_ID }}"
+      - name: Warn when App Check is off
+        if: ${{ vars.VITE_RECAPTCHA_SITE_KEY == '' }}
+        run: echo "::warning::VITE_RECAPTCHA_SITE_KEY is not set, so App Check is off in this build."
       - run: npm ci
       - run: npm run test:unit
       - name: Build and prerender

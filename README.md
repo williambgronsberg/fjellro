@@ -78,7 +78,7 @@ Do these once in the [Firebase console](https://console.firebase.google.com/), o
 
 7. Create a **reCAPTCHA v3** key at [google.com/recaptcha/admin](https://www.google.com/recaptcha/admin): type "Score based (v3)", domain `williambgronsberg.github.io` (plus the custom domain later). Copy the **site key** and the **secret key**.
 8. **Firebase console → App Check → Apps:** register the web app with the **reCAPTCHA** provider and paste the secret key.
-9. Set the site key as the repository variable `VITE_RECAPTCHA_SITE_KEY` (and in `.env.local` for local builds). It is public, like the other values. The publish workflow refuses to run without it.
+9. Set the site key as the repository variable `VITE_RECAPTCHA_SITE_KEY` (and in `.env.local` for local builds). It is public, like the other values. Optional: without it the workflow still publishes, with App Check off (and a warning in the run).
 10. **For the prerender:** under **App Check → Apps → ⋮ → Manage debug tokens**, add a token named "GitHub Actions" and store it as the repository **secret** (not variable) `APPCHECK_DEBUG_TOKEN_CI`. The build uses it only while prerendering; it never ends up in the pages. Without it, once enforcement is on, pages are prerendered without cabin content (they still load it in the browser, but search engines see less).
 11. Publish, use the site for a few days, then check **App Check → APIs → Cloud Firestore**: the metrics should show nearly all requests as verified. **Only then** press **Enforce** for Cloud Firestore. Enforcing earlier would lock out real visitors if something is misconfigured.
 
