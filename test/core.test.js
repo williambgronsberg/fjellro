@@ -1,4 +1,4 @@
-// Unit tests for the pure booking logic in js/core.js.  npm run test:unit
+// Unit tests for the pure booking logic in src/lib/core.ts.  npm run test:unit
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -21,7 +21,7 @@ import {
   weekOf,
   weekStart,
   weeksForStay,
-} from "../js/core.js";
+} from "../src/lib/core.ts";
 
 test("day numbers round-trip and reject impossible dates", () => {
   assert.equal(dayFromIso("1970-01-01"), 0);

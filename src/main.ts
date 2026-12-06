@@ -1,0 +1,37 @@
+/*
+ * App entry for both the build's prerender (vite-ssg) and the browser.
+ * Public pages are prerendered to static HTML; the CMS and the guest's
+ * booking status render in the browser only.
+ */
+import { ViteSSG } from "vite-ssg";
+import App from "./App.vue";
+import { routes, cabinPath } from "./routes.ts";
+import { STATE, publishedSlugs } from "./lib/data.ts";
+import { usingEmulator } from "./lib/firebase.ts";
+import "./styles/tokens.css";
+import "./styles/site.css";
+
+export const createApp = ViteSSG(
+  App,
+  {
+    routes,
+    base: import.meta.env.BASE_URL,
+    scrollBehavior: (to, _from, saved) => saved || (to.hash ? { el: to.hash } : { top: 0 }),
+  },
+  ({ app, initialState }) => {
+    app.provide(STATE, initialState);
+  },
+);
+
+/** Pages to prerender: every static route, plus each published cabin. */
+export async function includedRoutes(paths: string[]): Promise<string[]> {
+  const out = paths.filter((p) => !p.includes(":") && !p.startsWith("/:") && !p.startsWith("/cms/"));
+  if (usingEmulator) return out;
+  try {
+    const slugs = await publishedSlugs();
+    for (const slug of slugs) out.push(cabinPath("nb", slug), cabinPath("en", slug));
+  } catch (err) {
+    console.warn("[prerender] could not list cabins, cabin pages will render in the browser:", err);
+  }
+  return out;
+}

@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /cms
+Disallow: /bestilling/
+Disallow: /en/booking/

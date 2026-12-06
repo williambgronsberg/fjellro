@@ -3,7 +3,7 @@
  *   npm run test:rules
  * (starts the Firestore emulator, runs this file, stops it)
  *
- * The booking writes go through js/bookings.js, the same code the site
+ * The booking writes go through src/lib/bookings.ts, the same code the site
  * runs, so these tests exercise the real client path as well as the rules.
  */
 import { after, before, beforeEach, describe, test } from "node:test";
@@ -29,8 +29,8 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
-import { BookingError, changeBooking, createBooking, setBlockedNights } from "../js/bookings.js";
-import { HOLD_MS, availabilityId, claimSlots, slotKey, todayDay, weekOf, weekStart, weeksForStay } from "../js/core.js";
+import { BookingError, changeBooking, createBooking, setBlockedNights } from "../src/lib/bookings.ts";
+import { HOLD_MS, availabilityId, claimSlots, slotKey, todayDay, weekOf, weekStart, weeksForStay } from "../src/lib/core.ts";
 
 const fs = { doc, collection, runTransaction, writeBatch, serverTimestamp, getDoc };
 const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8085").split(":");

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Generates the 8 hero layers as transparent SVGs in hero/layers/.
+ * Generates the 8 hero layers as transparent SVGs in public/hero/layers/.
  * Run: node hero/generate-layers.mjs
  *
  * No dependencies. A fixed seed makes the output reproducible, so the
@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 const SEED = 20261205;
 const W = 1600;
 const H = 1000;
-const OUT = join(dirname(fileURLToPath(import.meta.url)), "layers");
+const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "hero", "layers");
 
 // Palette: mirrors styles/tokens.css (SVG images can't read CSS variables).
 const C = {

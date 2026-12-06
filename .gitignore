@@ -28,7 +28,7 @@ firestore-debug.log
 ui-debug.log
 .firebase/
 
-# Firebase web config for a real project (see js/firebase-config.example.js)
-js/firebase-config.js
+# Vite build output (the Pages workflow builds it)
+dist/
 # Local emulator data
 emulator-data/
