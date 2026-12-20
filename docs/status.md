@@ -8,7 +8,7 @@
 - `firestore.rules` with 41 emulator tests; 9 unit tests; manual-only Pages workflow; README with setup steps
 - Security review: 10 of 11 findings closed (#2 owner email private, #8 access follows current owner, #4 App Check in code, all 2026-12-06); #10 open (low)
 
-**In progress:** nothing
+**In progress:** branch `catalog-150-cabins` (local, not committed): categories, regions and map position per cabin (rules + CMS + 44 rules tests), cabins page with filters, search, sort and a Norway map, editorial front page (featured, categories, regions), cabin page with photo credits, locator map and related cabins; 150 demo cabins + 431 openly licensed photos for the emulator only (`node scripts/demo-photos/fetch.mjs`, then `npm run seed`)
 
 **Next:** William creates the reCAPTCHA v3 key and registers App Check (App Check is off until then); after a few days of traffic he switches on App Check enforcement for Firestore; real cabin texts and photos; privacy notice; `hreflang`/canonical once the domain is known
 

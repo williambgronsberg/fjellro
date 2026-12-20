@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* Edit one cabin: content, facts, prices, the owner's terms, photos, calendar. */
+/* Edit one cabin: content, facts, category and map position, prices, the owner's terms, photos, calendar. */
 import { computed, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import { cabinPhotos, getCabin, listMembers, saveCabin, type MemberRow } from "../../cms/api.ts";
@@ -7,7 +7,8 @@ import { session } from "../../cms/session.ts";
 import { attempt, notify } from "../../cms/toast.ts";
 import { useLoad } from "../../cms/useLoad.ts";
 import { cabinPath } from "../../routes.ts";
-import type { I18n, OwnedCabin, TermsText } from "../../lib/types.ts";
+import { CATEGORIES, GEO_BOUNDS, REGIONS } from "../../lib/catalog.ts";
+import type { GeoPoint, I18n, OwnedCabin, TermsText } from "../../lib/types.ts";
 import I18nInput from "./I18nInput.vue";
 import CmsPhotos from "./CmsPhotos.vue";
 import CmsCalendar from "./CmsCalendar.vue";
@@ -16,7 +17,7 @@ const route = useRoute();
 const slug = String(route.params.slug);
 
 type NumKey = "sleeps" | "bedrooms" | "bathrooms" | "areaM2" | "priceNight" | "cleaningFee" | "minNights";
-type Form = Omit<OwnedCabin, NumKey> & Record<NumKey, string>;
+type Form = Omit<OwnedCabin, NumKey | "geo"> & Record<NumKey, string> & { lat: string; lng: string };
 const FACTS: { key: NumKey; label: string; lo: number; hi: number }[] = [
   { key: "sleeps", label: "Sengeplasser", lo: 1, hi: 30 },
   { key: "bedrooms", label: "Soverom", lo: 0, hi: 50 },
@@ -39,17 +40,50 @@ const { data, loading, error, reload } = useLoad(async () => {
 
 const str = (n: number | null) => (n === null || n === undefined ? "" : String(n));
 function setForm(c: OwnedCabin) {
-  const { updatedAt: _ignored, ...rest } = c;
+  const { updatedAt: _ignored, geo: _geo, ...rest } = c;
   // A JSON copy, not structuredClone: after a save, parts of the cabin are
   // still the form's reactive proxies, which structuredClone refuses.
-  const clone = () => JSON.parse(JSON.stringify(rest)) as OwnedCabin;
+  const clone = () => JSON.parse(JSON.stringify({ ...rest, geo: c.geo ?? null })) as OwnedCabin;
   saved = clone();
-  const copy = clone();
+  const { geo: _g, ...copy } = clone();
   form.value = reactive({
     ...copy,
     sleeps: str(c.sleeps), bedrooms: str(c.bedrooms), bathrooms: str(c.bathrooms), areaM2: str(c.areaM2),
     priceNight: str(c.priceNight), cleaningFee: str(c.cleaningFee), minNights: str(c.minNights),
+    lat: c.geo ? String(c.geo.lat) : "", lng: c.geo ? String(c.geo.lng) : "",
   }) as Form;
+}
+
+/** Decimal number from a field ("61,63" or "61.63"): null when empty, NaN when not a number. */
+function decimal(v: string): number | null {
+  const s = v.trim().replace(",", ".");
+  if (s === "") return null;
+  return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+}
+
+/** Map position from the two fields: both empty = no position. */
+function toGeo(f: Form, errors: string[]): GeoPoint | null {
+  const lat = decimal(f.lat);
+  const lng = decimal(f.lng);
+  if (lat === null && lng === null) return null;
+  if (lat === null || lng === null) {
+    errors.push("Fyll ut både breddegrad og lengdegrad, eller la begge stå tomme.");
+    return null;
+  }
+  const { minLat, maxLat, minLng, maxLng } = GEO_BOUNDS;
+  if (Number.isNaN(lat) || lat < minLat || lat > maxLat) errors.push(`Breddegrad må være et tall fra ${minLat} til ${maxLat} (Norge).`);
+  if (Number.isNaN(lng) || lng < minLng || lng > maxLng) errors.push(`Lengdegrad må være et tall fra ${minLng} til ${maxLng} (Norge).`);
+  const round = (n: number) => Math.round(n * 1e5) / 1e5;
+  return { lat: round(lat), lng: round(lng) };
+}
+
+/** Pasting "61.63453, 8.31234" (as copied from Google Maps) into either field fills both. */
+function pasteCoords(e: ClipboardEvent) {
+  const m = (e.clipboardData?.getData("text") || "").match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if (!m || !form.value) return;
+  e.preventDefault();
+  form.value.lat = m[1];
+  form.value.lng = m[2];
 }
 
 /** Whole number from a field: null when empty, NaN when not a whole number. */
@@ -89,6 +123,9 @@ function toCabin(f: Form): { cabin: OwnedCabin; errors: string[] } {
     cleaningFee: num("cleaningFee", "Vask", 0, 1_000_000),
     minNights: num("minNights", "Minste antall netter", 1, 28, true) ?? 1,
     terms: f.terms,
+    category: f.category,
+    region: f.region,
+    geo: toGeo(f, errors),
   };
   if (f.published && cabin.priceNight === null) errors.push("Sett en pris per natt før hytta publiseres, ellers kan den ikke bookes.");
   return { cabin, errors };
@@ -172,6 +209,7 @@ const publicUrl = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, "")}
     </p>
     <nav class="cms-subnav" aria-label="Deler av hytta">
       <a href="#innhold">Innhold</a>
+      <a href="#plassering">Kategori og kart</a>
       <a href="#priser">Priser</a>
       <a href="#vilkar">Vilkår</a>
       <a href="#bilder">Bilder</a>
@@ -198,6 +236,39 @@ const publicUrl = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, "")}
             <p :id="`n-${f.key}-hint`" class="cms-hint">{{ f.lo }}–{{ f.hi }}, valgfritt</p>
           </div>
         </div>
+      </section>
+
+      <section id="plassering" class="cms-card">
+        <h2 class="cms-card__title">Kategori og plassering</h2>
+        <p>Brukes til filtrene og kartet på nettstedet.</p>
+        <div class="cms-grid">
+          <div class="cms-field">
+            <label for="c-category">Kategori</label>
+            <select id="c-category" v-model="form.category">
+              <option value="">Ikke valgt</option>
+              <option v-for="c in CATEGORIES" :key="c.key" :value="c.key">{{ c.name.nb }}</option>
+            </select>
+          </div>
+          <div class="cms-field">
+            <label for="c-region">Område</label>
+            <select id="c-region" v-model="form.region">
+              <option value="">Ikke valgt</option>
+              <option v-for="r in REGIONS" :key="r.key" :value="r.key">{{ r.name.nb }}</option>
+            </select>
+          </div>
+        </div>
+        <fieldset class="cms-pair">
+          <legend>Plassering på kartet (valgfritt)</legend>
+          <div class="cms-field">
+            <label for="g-lat">Breddegrad</label>
+            <input id="g-lat" v-model="form.lat" type="text" inputmode="decimal" placeholder="61.6345" aria-describedby="g-hint" @paste="pasteCoords">
+          </div>
+          <div class="cms-field">
+            <label for="g-lng">Lengdegrad</label>
+            <input id="g-lng" v-model="form.lng" type="text" inputmode="decimal" placeholder="8.3123" aria-describedby="g-hint" @paste="pasteCoords">
+          </div>
+          <p id="g-hint" class="cms-hint">Høyreklikk på hytta i Google Maps eller norgeskart.no og kopier koordinatene. Limer du inn begge tallene i ett felt, fordeles de automatisk. La begge stå tomme for å ikke vise hytta på kartet.</p>
+        </fieldset>
       </section>
 
       <section id="priser" class="cms-card">

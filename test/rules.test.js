@@ -77,6 +77,9 @@ const cabinData = (slug, _owner, extra = {}) => ({
   cleaningFee: 500,
   minNights: 2,
   terms: terms(1),
+  category: "mountain",
+  region: "jotunheimen",
+  geo: { lat: 61.64, lng: 8.31 },
   updatedAt: serverTimestamp(),
   ...extra,
 });
@@ -243,6 +246,47 @@ describe("cabins", () => {
     changed.nb.cancellation = "Ingen refusjon.";
     await assertFails(setDoc(doc(ctx.ownerA(), "cabins", "hytte-a"), cabinData("hytte-a", OWNER_A, { terms: changed })));
     await assertSucceeds(setDoc(doc(ctx.ownerA(), "cabins", "hytte-a"), cabinData("hytte-a", OWNER_A, { terms: { ...changed, version: 2 } })));
+  });
+  test("catalogue fields: category, region and map position", async () => {
+    const write = (extra) => setDoc(doc(ctx.ownerA(), "cabins", "hytte-a"), cabinData("hytte-a", OWNER_A, extra));
+    await assertSucceeds(write({ category: "coast", region: "lofoten", geo: { lat: 68.23, lng: 13.6 } }));
+    await assertSucceeds(write({ category: "", region: "", geo: null }));
+    await assertSucceeds(write({ geo: { lat: 70, lng: 25 } }));
+    await assertFails(write({ category: "castle" }));
+    await assertFails(write({ category: null }));
+    await assertFails(write({ region: "stockholm" }));
+    await assertFails(write({ region: 3 }));
+    await assertFails(write({ geo: { lat: 55.7, lng: 12.6 } })); // Copenhagen
+    await assertFails(write({ geo: { lat: 61.6, lng: 3.5 } })); // in the North Sea, west of the box
+    await assertFails(write({ geo: { lat: 61.6, lng: 8.3, alt: 1200 } }));
+    await assertFails(write({ geo: { lat: 61.6 } }));
+    await assertFails(write({ geo: { lat: "61.6", lng: "8.3" } }));
+    await assertFails(write({ geo: "61.6,8.3" }));
+    // The new fields are required on every write, like the others.
+    const { category, region, geo, ...legacy } = cabinData("hytte-a", OWNER_A);
+    await assertFails(setDoc(doc(ctx.ownerA(), "cabins", "hytte-a"), legacy));
+  });
+  test("cabins saved before the catalogue fields stay readable, bookable and editable", async () => {
+    const { category, region, geo, ...legacy } = cabinData("gammel", OWNER_A, { updatedAt: Timestamp.now() });
+    await seed(async (db) => {
+      await setDoc(doc(db, "cabins", "gammel"), legacy);
+      await setDoc(doc(db, "cabinOwners", "gammel"), { ownerEmail: OWNER_A });
+    });
+    await assertSucceeds(getDoc(doc(ctx.guest(), "cabins", "gammel")));
+    await assertSucceeds(getDocs(query(collection(ctx.guest(), "cabins"), where("published", "==", true))));
+    await book(ctx.guest(), pageCabin("gammel", OWNER_A), MONDAY, MONDAY + 3);
+    // The CMS writes the full doc, so the first save adds the fields.
+    await assertSucceeds(setDoc(doc(ctx.ownerA(), "cabins", "gammel"), cabinData("gammel", OWNER_A, { category: "", region: "", geo: null })));
+  });
+  test("photo credit is optional and short", async () => {
+    const photo = { mime: "image/webp", thumb: "AAAA", width: 1600, height: 1000, alt: { nb: "Stue", en: "Living room" }, sort: 0 };
+    const put = (id, extra) => setDoc(doc(ctx.ownerA(), "cabins", "hytte-a", "photos", id), { ...photo, ...extra });
+    await assertSucceeds(put("c1", { credit: "Foto: Kari Nordmann, CC BY 4.0" }));
+    await assertSucceeds(put("c2", { credit: "" }));
+    await assertSucceeds(put("c3", { credit: "x".repeat(300) }));
+    await assertFails(put("c4", { credit: "x".repeat(301) }));
+    await assertFails(put("c5", { credit: 42 }));
+    await assertFails(put("c6", { photographer: "Kari" }));
   });
   test("photos: owners write to their own cabins only", async () => {
     const photo = { mime: "image/webp", thumb: "AAAA", width: 1600, height: 1000, alt: { nb: "Stue", en: "Living room" }, sort: 0 };

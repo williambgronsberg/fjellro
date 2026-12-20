@@ -22,7 +22,9 @@ import {
   writeBatch,
 } from "firebase/firestore/lite";
 import { millis } from "../lib/core.ts";
+import { normalizeCabin } from "../lib/data.ts";
 import { db } from "../lib/firebase.ts";
+import type { CategoryKey, RegionKey } from "../lib/catalog.ts";
 import type { Booking, Cabin, Member, OutboxMail, OwnedCabin, PageKey, Photo, SitePage, Terms } from "../lib/types.ts";
 import { session } from "./session.ts";
 
@@ -37,10 +39,10 @@ export async function myCabins(): Promise<OwnedCabin[]> {
   const own = await owners();
   let cabins: Cabin[];
   if (session.isAdmin) {
-    cabins = (await getDocs(collection(db, "cabins"))).docs.map((d) => d.data() as Cabin);
+    cabins = (await getDocs(collection(db, "cabins"))).docs.map((d) => normalizeCabin(d.data() as Cabin));
   } else {
     const snaps = await Promise.all([...own.keys()].map((slug) => getDoc(doc(db, "cabins", slug))));
-    cabins = snaps.filter((s) => s.exists()).map((s) => s.data() as Cabin);
+    cabins = snaps.filter((s) => s.exists()).map((s) => normalizeCabin(s.data() as Cabin));
   }
   return cabins
     .map((c) => ({ ...c, ownerEmail: own.get(c.slug) || "" }))
@@ -66,11 +68,15 @@ export async function getBooking(id: string): Promise<Booking | null> {
   return snap.exists() ? { ...(snap.data() as Omit<Booking, "id">), id } : null;
 }
 
-/** A cabin the member may manage (published or not), with its owner. */
+/**
+ * A cabin the member may manage (published or not), with its owner.
+ * Cabins saved before the catalogue fields get category "", region "" and
+ * geo null here, so the next save writes them (the rules require them).
+ */
 export async function getCabin(slug: string): Promise<OwnedCabin | null> {
   const [snap, owner] = await Promise.all([getDoc(doc(db, "cabins", slug)), getDoc(doc(db, "cabinOwners", slug))]);
   if (!snap.exists()) return null;
-  return { ...(snap.data() as Cabin), ownerEmail: owner.exists() ? (owner.data() as { ownerEmail: string }).ownerEmail : "" };
+  return { ...normalizeCabin(snap.data() as Cabin), ownerEmail: owner.exists() ? (owner.data() as { ownerEmail: string }).ownerEmail : "" };
 }
 
 export const EMPTY_TERMS = (): Terms => {
@@ -85,7 +91,9 @@ export const EMPTY_TERMS = (): Terms => {
 export async function saveCabin(next: OwnedCabin, before: OwnedCabin): Promise<OwnedCabin> {
   const termsChanged = JSON.stringify([next.terms.nb, next.terms.en]) !== JSON.stringify([before.terms.nb, before.terms.en]);
   const terms = { ...next.terms, version: termsChanged ? before.terms.version + 1 : before.terms.version };
-  const { updatedAt: _ignored, ownerEmail, ...fields } = next;
+  const { updatedAt: _ignored, ownerEmail, ...rest } = next;
+  // Always write the catalogue fields, also for cabins saved before them.
+  const fields = normalizeCabin(rest);
   const batch = writeBatch(db);
   batch.set(doc(db, "cabins", next.slug), { ...fields, terms, updatedAt: serverTimestamp() });
   if (session.isAdmin && ownerEmail && ownerEmail !== before.ownerEmail) {
@@ -95,7 +103,12 @@ export async function saveCabin(next: OwnedCabin, before: OwnedCabin): Promise<O
   return { ...fields, terms, ownerEmail };
 }
 
-export async function createCabin(slug: string, nameNb: string, ownerEmail: string) {
+export async function createCabin(
+  slug: string,
+  nameNb: string,
+  ownerEmail: string,
+  catalog: { category: CategoryKey | ""; region: RegionKey | "" } = { category: "", region: "" },
+) {
   const blank = { nb: "", en: "" };
   const batch = writeBatch(db);
   batch.set(doc(db, "cabinOwners", slug), { ownerEmail });
@@ -115,6 +128,9 @@ export async function createCabin(slug: string, nameNb: string, ownerEmail: stri
     cleaningFee: null,
     minNights: 1,
     terms: EMPTY_TERMS(),
+    category: catalog.category,
+    region: catalog.region,
+    geo: null,
     updatedAt: serverTimestamp(),
   });
   await batch.commit();
@@ -136,8 +152,9 @@ export async function addPhoto(slug: string, photo: Omit<Photo, "id">, full: { m
   return ref.id;
 }
 
-export async function updatePhotoAlt(slug: string, id: string, alt: Photo["alt"]) {
-  await updateDoc(doc(db, "cabins", slug, "photos", id), { alt });
+/** Save a photo's alt text and credit line (an empty credit is stored as ""). */
+export async function updatePhotoText(slug: string, id: string, alt: Photo["alt"], credit: string) {
+  await updateDoc(doc(db, "cabins", slug, "photos", id), { alt, credit });
 }
 
 export async function swapPhotoOrder(slug: string, a: Photo, b: Photo) {

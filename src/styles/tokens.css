@@ -31,6 +31,30 @@
   --color-focus-on-light: var(--color-ink);   /* ember is under 3:1 on light */
   --color-focus-on-dark: var(--color-ember);
 
+  /* Colour: category accents, all derived from the palette above */
+  --cat-mountain: var(--color-slate);
+  --cat-coast: var(--color-fjord);
+  --cat-lake: color-mix(in srgb, var(--color-ice) 60%, var(--color-fjord));
+  --cat-forest: var(--color-pine);
+  --cat-farm: color-mix(in srgb, var(--color-ember) 55%, var(--color-night));
+  --cat-modern: var(--color-ink);
+  --cat-wilderness: color-mix(in srgb, var(--color-sun) 40%, var(--color-pine));
+
+  /* Colour: hairlines, map and loading */
+  --color-line: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  --color-line-on-dark: color-mix(in srgb, var(--color-snow) 16%, transparent);
+  --color-surface-deep: var(--color-pine);
+  --color-map-land: var(--color-mist);
+  --color-map-land-dark: color-mix(in srgb, var(--color-slate) 55%, var(--color-night));
+  --color-map-neighbour: color-mix(in srgb, var(--color-mist) 55%, var(--color-snow));
+  --color-skeleton: var(--color-mist);
+  --color-skeleton-glint: color-mix(in srgb, var(--color-snow) 70%, var(--color-mist));
+  --scrim-on-dark: color-mix(in srgb, var(--color-night) 90%, transparent);
+
+  /* Elevation */
+  --shadow-card: 0 1px 0 var(--color-mist), 0 14px 30px -22px var(--color-night);
+  --shadow-lift: 0 1px 0 var(--color-mist), 0 26px 44px -26px var(--color-night);
+
   /* Type: system stacks only, no web-font downloads */
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

@@ -16,7 +16,7 @@ const isCms = computed(() => Boolean(route.meta.cms));
   <RouterView v-if="isCms" />
   <SiteLayout v-else>
     <RouterView v-slot="{ Component }">
-      <component :is="Component" :key="route.fullPath" />
+      <component :is="Component" :key="route.path" />
     </RouterView>
   </SiteLayout>
 </template>

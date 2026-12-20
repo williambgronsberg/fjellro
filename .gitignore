@@ -32,3 +32,4 @@ ui-debug.log
 dist/
 # Local emulator data
 emulator-data/
+scripts/demo-photos/cache/

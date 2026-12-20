@@ -3,6 +3,7 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useLang } from "../composables/useLang.ts";
+import { translateQuery } from "../lib/browse.ts";
 import { routeName } from "../lib/i18n.ts";
 
 const route = useRoute();
@@ -12,7 +13,7 @@ const onHero = computed(() => route.meta.page === "home");
 const twin = computed(() => {
   const page = route.meta.page;
   return page
-    ? { name: routeName(page, other.value), params: route.params, hash: route.hash }
+    ? { name: routeName(page, other.value), params: route.params, hash: route.hash, query: page === "cabins" ? translateQuery(route.query, lang.value, other.value) : undefined }
     : { name: routeName("home", other.value) };
 });
 const to = (page: "home" | "cabins" | "about" | "contact" | "privacy") => ({ name: routeName(page, lang.value) });

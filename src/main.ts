@@ -10,13 +10,14 @@ import { STATE, publishedSlugs } from "./lib/data.ts";
 import { usingEmulator } from "./lib/firebase.ts";
 import "./styles/tokens.css";
 import "./styles/site.css";
+import "./styles/catalog.css";
 
 export const createApp = ViteSSG(
   App,
   {
     routes,
     base: import.meta.env.BASE_URL,
-    scrollBehavior: (to, _from, saved) => saved || (to.hash ? { el: to.hash } : { top: 0 }),
+    scrollBehavior: (to, from, saved) => saved || (to.hash ? { el: to.hash } : to.path === from.path ? false : { top: 0 }),
   },
   ({ app, initialState }) => {
     app.provide(STATE, initialState);

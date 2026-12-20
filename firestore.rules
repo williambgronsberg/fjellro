@@ -86,7 +86,21 @@ service cloud.firestore {
     function cabinKeys() {
       return ['slug', 'published', 'name', 'location', 'summary', 'description',
         'amenities', 'sleeps', 'bedrooms', 'bathrooms', 'areaM2', 'priceNight', 'cleaningFee',
-        'minNights', 'terms', 'updatedAt'];
+        'minNights', 'terms', 'category', 'region', 'geo', 'updatedAt'];
+    }
+    // Catalogue vocabulary: keep in sync with src/lib/catalog.ts.
+    function categoryKeys() {
+      return ['mountain', 'coast', 'lake', 'forest', 'farm', 'modern', 'wilderness'];
+    }
+    function regionKeys() {
+      return ['sorlandet', 'oslofjord', 'telemark', 'hardangervidda', 'valdres', 'jotunheimen',
+        'rondane', 'trysil', 'fjords', 'sunnmore', 'trondelag', 'helgeland', 'lofoten', 'lyngen', 'finnmark'];
+    }
+    // Map position inside mainland Norway's box (GEO_BOUNDS in catalog.ts), or null.
+    function validGeo(g) {
+      return g == null || (g is map && g.keys().hasOnly(['lat', 'lng']) && g.keys().hasAll(['lat', 'lng'])
+        && g.lat is number && g.lng is number
+        && g.lat >= 57.5 && g.lat <= 71.5 && g.lng >= 4.0 && g.lng <= 31.5);
     }
     function validCabin(d, id) {
       return d.keys().hasOnly(cabinKeys()) && d.keys().hasAll(cabinKeys())
@@ -100,6 +114,9 @@ service cloud.firestore {
         && optInt(d.priceNight, 0, 1000000) && optInt(d.cleaningFee, 0, 1000000)
         && d.minNights is int && d.minNights >= 1 && d.minNights <= 28
         && validTerms(d.terms)
+        && (d.category == '' || d.category in categoryKeys())
+        && (d.region == '' || d.region in regionKeys())
+        && validGeo(d.geo)
         && d.updatedAt == request.time;
     }
     // Changing the terms text must bump the version, so bookings can tell
@@ -139,13 +156,14 @@ service cloud.firestore {
       match /photos/{photoId} {
         allow read: if get(cabinDoc(cabinId)).data.published == true || canManageCabin(cabinId);
         allow create, update: if canManageCabin(cabinId)
-          && request.resource.data.keys().hasOnly(['mime', 'thumb', 'width', 'height', 'alt', 'sort'])
+          && request.resource.data.keys().hasOnly(['mime', 'thumb', 'width', 'height', 'alt', 'sort', 'credit'])
           && request.resource.data.mime in ['image/webp', 'image/jpeg']
           && str(request.resource.data.thumb, 150000)
           && request.resource.data.width is int && request.resource.data.width > 0 && request.resource.data.width <= 12000
           && request.resource.data.height is int && request.resource.data.height > 0 && request.resource.data.height <= 12000
           && i18n(request.resource.data.alt, 200)
-          && request.resource.data.sort is int;
+          && request.resource.data.sort is int
+          && str(request.resource.data.get('credit', ''), 300);
         allow delete: if canManageCabin(cabinId);
       }
 

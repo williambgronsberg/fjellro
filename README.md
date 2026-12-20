@@ -15,12 +15,23 @@ You need Node 24 and Java 21 or newer (for the Firebase emulators; on macOS: `br
 ```sh
 npm install
 npm run emulators   # terminal 1: Firestore + Auth emulators, UI on http://127.0.0.1:4000
-npm run seed        # terminal 2: demo cabins, an admin, an owner and two bookings
+npm run seed        # terminal 2: ~150 demo cabins with photos, an admin, owners and bookings
 npm run dev         # terminal 2: the site on http://127.0.0.1:5173
 ```
 
 With no Firebase config, the app runs in **test mode** against the local emulators, and the CMS shows a yellow banner.
-To sign in, go to `/cms` and choose "Add new account" in the emulator's Google popup. Use `admin@fjellro.test` (administrator) or `eier@fjellro.test` (cabin owner).
+To sign in, go to `/cms` and choose "Add new account" in the emulator's Google popup. Use `admin@fjellro.test` (administrator) or `eier@fjellro.test` (cabin owner; `eier2@`, `eier3@` and `eier4@fjellro.test` own the rest of the demo catalogue).
+
+### Demo data
+
+`scripts/seed-emulator.ts` clears the emulator and writes:
+
+- the hand-written cabins `fjellbu`, `sjohytta` and the unpublished draft `vinterstua`
+- the demo catalogue from `scripts/demo-cabins/part-1.json` … `part-3.json` (50 cabins each), spread over the four demo owners
+- up to 5 photos per published cabin from `scripts/demo-photos/` (openly licensed; `node scripts/demo-photos/fetch.mjs` downloads them into `cache/`). The cover matches the cabin's category, then come more exteriors and 1–2 interiors. The choice is fixed per slug, and each photo is used as a cover as rarely as the pool allows. Each photo carries its credit ("Foto: name, licence").
+- a few bookings and owner-blocked nights on about 15 cabins
+
+Every record is checked against the same limits as `firestore.rules` before anything is written; a bad record stops the seed and names its slug. Missing cabin or photo files are skipped with a warning, so the seed always runs. `SEED_DEMO_DIR=/some/dir npm run seed` reads `demo-cabins/` and `demo-photos/` from another folder.
 
 | Command | What it does |
 |---|---|
@@ -61,7 +72,9 @@ The owner confirms or declines in the CMS. Payment happens outside the site: the
 
 **App Check.** In the browser, the site starts [App Check](https://firebase.google.com/docs/app-check) with reCAPTCHA v3 before its first database request, so scripts that don't run the real site can be refused. It is off with the emulators.
 
-**Photos.** These are resized in the browser and stored in Firestore: a 640 px thumbnail plus a full-size copy under 1 MB. Cloud Storage needs the paid plan.
+**Catalogue.** Each cabin has a `category` (7 keys) and a `region` (15 keys), from the fixed lists in [`src/lib/catalog.ts`](src/lib/catalog.ts), and a map position `geo: {lat, lng}` inside mainland Norway (`GEO_BOUNDS`). `""` and `null` mean "not set". The rules check the same lists and box, so a new key goes into both files. Cabins saved before these fields existed are still read and booked as before (`normalizeCabin()` fills the blanks); the CMS writes all three on the next save.
+
+**Photos.** These are resized in the browser and stored in Firestore: a 640 px thumbnail plus a full-size copy under 1 MB. Cloud Storage needs the paid plan. Each photo has alt text in both languages and an optional credit line (up to 300 characters).
 
 ## Setting up the real Firebase project
 

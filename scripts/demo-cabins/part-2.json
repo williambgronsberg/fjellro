@@ -1,0 +1,2002 @@
+[
+  {
+    "slug": "gjende-steinbu",
+    "name": {
+      "nb": "Steinbu ved Gjende",
+      "en": "Steinbu by Gjende"
+    },
+    "location": {
+      "nb": "Gjendesheim, Vågå · 995 moh.",
+      "en": "Gjendesheim, Vågå · 995 m"
+    },
+    "summary": {
+      "nb": "Grunnmurt fjellhytte ti minutter fra båten over Gjende og starten på Besseggen.",
+      "en": "A stone-walled mountain cabin ten minutes from the Gjende boat and the start of the Besseggen ridge."
+    },
+    "description": {
+      "nb": "Steinbu er bygd av stein fra stedet og tømmer fraktet over fjellet på femtitallet. Fra stuevinduet ser du det grønne vannet i Gjende og Veslfjellet som reiser seg rett opp på andre siden.\n\nOm sommeren går båten til Memurubu og Gjendebu fra kaia nedenfor. Mange tar båten innover og går Besseggen tilbake. Riksvei 51 over Valdresflye er stengt om vinteren, så hytta leies bare fra juni til oktober.\n\nInne er det åpen peis, et langbord til åtte og køyer i tre små soverom. Strøm kommer fra et lite aggregat og solcellepanel på taket.",
+      "en": "Steinbu was built from local stone and timber carried over the mountain in the fifties. From the living room window you see the green water of Gjende and Veslfjellet rising straight up on the far side.\n\nIn summer the boat to Memurubu and Gjendebu leaves from the quay just below. Many people ride in and walk Besseggen back. Road 51 over Valdresflye is closed in winter, so the cabin is only let from June to October.\n\nInside there is an open fireplace, a long table for eight and bunks in three small bedrooms. Power comes from a small generator and solar panels on the roof."
+    },
+    "amenities": {
+      "nb": "Åpen peis\nSolcellestrøm og aggregat\nInnlagt vann om sommeren\nDusj og toalett\nGassovn og kjøleskap\nGåavstand til båten på Gjende\nParkering ved hytta",
+      "en": "Open fireplace\nSolar power and generator\nRunning water in summer\nShower and toilet\nGas cooker and fridge\nWalking distance to the Gjende boat\nParking at the cabin"
+    },
+    "category": "mountain",
+    "region": "jotunheimen",
+    "geo": {
+      "lat": 61.498,
+      "lng": 8.825
+    },
+    "sleeps": 8,
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "areaM2": 78,
+    "priceNight": 2100,
+    "cleaningFee": 800,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "sjodalen-naustet",
+    "name": {
+      "nb": "Naustet i Sjodalen",
+      "en": "The Sjodalen Boathouse"
+    },
+    "location": {
+      "nb": "Ved Sjodalsvatnet, Vågå · 940 moh.",
+      "en": "By Sjodalsvatnet, Vågå · 940 m"
+    },
+    "summary": {
+      "nb": "Ombygd naust ved Sjodalsvatnet, med robåt, garn og sol på brygga til langt på kveld.",
+      "en": "A converted boathouse on Sjodalsvatnet, with a rowing boat, a fishing net and evening sun on the jetty."
+    },
+    "description": {
+      "nb": "Naustet ble bygd for å oppbevare båter og garn. I dag er første etasje stue og kjøkken, og loftet er sovesal med fire senger under skråtaket.\n\nVannet ligger to skritt fra døra. Ørreten går tett langs land i juni, og fiskekort kjøper du på nett før du drar. Den nærmeste naboen er en seter ved enden av vika.\n\nOm kvelden går sola ned bak Jotunheimen i vest, og lyset blir liggende på vannet lenge. Bilen parkerer du ved riksveien, hundre meter unna.",
+      "en": "The boathouse was built to store boats and nets. Today the ground floor is living room and kitchen, and the loft is a dormitory with four beds under the sloping roof.\n\nThe lake is two steps from the door. Trout feed close to the shore in June, and you can buy a fishing licence online before you go. The nearest neighbour is a summer farm at the end of the bay.\n\nIn the evening the sun sets behind Jotunheimen to the west, and the light lingers on the water for a long time. You park by the main road, a hundred metres away."
+    },
+    "amenities": {
+      "nb": "Robåt med årer\nBrygge\nStrøm\nVedovn\nInnlagt kaldtvann\nUtedo\nFiskeutstyr til låns",
+      "en": "Rowing boat with oars\nJetty\nElectricity\nWood stove\nCold running water\nOuthouse\nFishing gear to borrow"
+    },
+    "category": "lake",
+    "region": "jotunheimen",
+    "geo": {
+      "lat": 61.56,
+      "lng": 8.96
+    },
+    "sleeps": 4,
+    "bedrooms": 1,
+    "bathrooms": 0,
+    "areaM2": 36,
+    "priceNight": 1250,
+    "cleaningFee": null,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "veodalen-koia",
+    "name": {
+      "nb": "Veodalskoia",
+      "en": "Veodal Hut"
+    },
+    "location": {
+      "nb": "Veodalen, Lom · 1 100 moh.",
+      "en": "Veodalen, Lom · 1,100 m"
+    },
+    "summary": {
+      "nb": "En liten torvkoie for to, tre timers gange fra nærmeste vei, med Veo som brusende nabo.",
+      "en": "A small turf hut for two, a three-hour walk from the nearest road, with the Veo river as a noisy neighbour."
+    },
+    "description": {
+      "nb": "Koia ble satt opp av reinsjegere og står på en grusterrasse over elva. Her er det ingen strøm, ingen mobildekning nede i dalen og ingen vei. Du går inn fra Sjodalen langs elva, og sekken bør være lett.\n\nInne er det en vedovn, et bord under vinduet og to brisker med saueskinn. Vann henter du i bekken bak koia, og doen er et lite skur et steinkast unna.\n\nOm morgenen kan du se rein trekke over moene mot Glittertinden. Om kvelden hører du bare elva.",
+      "en": "The hut was put up by reindeer hunters and stands on a gravel terrace above the river. There is no power, no mobile signal down in the valley and no road. You walk in from Sjodalen along the river, so pack light.\n\nInside there is a wood stove, a table under the window and two bunks with sheepskins. You fetch water from the stream behind the hut, and the toilet is a small shed a stone's throw away.\n\nIn the morning you may see reindeer crossing the heath towards Glittertinden. In the evening you only hear the river."
+    },
+    "amenities": {
+      "nb": "Vedovn og ved\nParafinlampe\nVann fra bekken\nUtedo\nSaueskinn og ulltepper\nGryter og kaffekjel",
+      "en": "Wood stove and firewood\nOil lamp\nStream water\nOuthouse\nSheepskins and wool blankets\nPots and a coffee kettle"
+    },
+    "category": "wilderness",
+    "region": "jotunheimen",
+    "geo": {
+      "lat": 61.674,
+      "lng": 8.79
+    },
+    "sleeps": 2,
+    "bedrooms": 0,
+    "bathrooms": 0,
+    "areaM2": 14,
+    "priceNight": 700,
+    "cleaningFee": null,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps ved bestilling. Nøkkelen henter du på gården i Sjodalen.",
+      "en": "Vipps when you book. You collect the key at the farm in Sjodalen."
+    }
+  },
+  {
+    "slug": "leirungen-steinbui",
+    "name": {
+      "nb": "Knutshøbua",
+      "en": "Knutshø Hut"
+    },
+    "location": {
+      "nb": "Leirungsdalen, Vågå · 1 050 moh.",
+      "en": "Leirungsdalen, Vågå · 1,050 m"
+    },
+    "summary": {
+      "nb": "Steinbu uten strøm i Leirungsdalen, med Knutshøe rett over og ski helt til døra i mai.",
+      "en": "An unpowered stone hut in Leirungsdalen, facing Knutshøe, with skiing right to the door in May."
+    },
+    "description": {
+      "nb": "Bua ligger på sørsida av Leirungsdalen, mellom de to Leirungs-vatna, en times gange fra riksveien. Knutshøe reiser seg rett over på andre siden. Veggene er murt av flate steiner, og taket er tekket med torv som blomstrer i juli.\n\nOm våren går du inn på ski så snart veien over Valdresflye har åpnet. Da ligger snøen helt opp til vinduskarmen, og ovnen må fyres godt før kvelden. Om sommeren er stien tørr og lett.\n\nDet er plass til fire i to køyer. Vann henter du i elva, og alt du bærer inn, bærer du ut igjen.",
+      "en": "The hut stands on the south side of Leirungsdalen, between the two Leirungen lakes, an hour's walk from the main road. Knutshøe rises straight up on the far side. The walls are laid from flat stones, and the turf roof flowers in July.\n\nIn spring you ski in as soon as the road over Valdresflye has opened. Snow then reaches the window sill, and the stove needs a good fire before evening. In summer the path is dry and easy.\n\nThere is room for four in two bunks. You fetch water from the river, and everything you carry in, you carry out again."
+    },
+    "amenities": {
+      "nb": "Vedovn\nParafinlamper\nVann fra elva\nUtedo\nDyner og puter\nSkiløyper i påsken",
+      "en": "Wood stove\nOil lamps\nRiver water\nOuthouse\nDuvets and pillows\nSki tracks at Easter"
+    },
+    "category": "wilderness",
+    "region": "jotunheimen",
+    "geo": {
+      "lat": 61.469,
+      "lng": 8.765
+    },
+    "sleeps": 4,
+    "bedrooms": 1,
+    "bathrooms": 0,
+    "areaM2": 22,
+    "priceNight": 850,
+    "cleaningFee": null,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "galdesand-stolen",
+    "name": {
+      "nb": "Galdestølen",
+      "en": "Galde Summer Farm"
+    },
+    "location": {
+      "nb": "Bøverdalen, Lom · 620 moh.",
+      "en": "Bøverdalen, Lom · 620 m"
+    },
+    "summary": {
+      "nb": "Tømret seterbu og stabbur på en gammel gard i Bøverdalen, ved foten av Galdhøpiggen.",
+      "en": "A log farmhouse and storehouse on an old farm in Bøverdalen, at the foot of Galdhøpiggen."
+    },
+    "description": {
+      "nb": "Seterbua står på et tun med fire hus, der det eldste er fra 1700-tallet. Stabburet på stolper er innredet som soverom for to, med smale vinduer og lukt av gammelt tre.\n\nFra Galdesanden går veien opp til Juvasshytta, og derfra er det en dags tur til toppen av Galdhøpiggen med fører over breen. I dalen går Bøvra grønn og rask forbi, og butikken i Bøverdalen ligger fem minutter unna med bil.\n\nVerten bor på garden ved siden av og selger egg og spekemat om du spør.",
+      "en": "The farmhouse stands in a yard of four buildings, the oldest from the 1700s. The storehouse on stilts is fitted out as a bedroom for two, with narrow windows and the smell of old wood.\n\nFrom Galdesanden the road climbs to Juvasshytta, and from there it is a day's trip to the top of Galdhøpiggen with a guide across the glacier. Down in the valley the Bøvra river runs green and fast, and the shop in Bøverdalen is five minutes away by car.\n\nThe host lives on the neighbouring farm and sells eggs and cured meat if you ask."
+    },
+    "amenities": {
+      "nb": "Strøm\nVedovn og bakerovn\nBad med dusj\nStabbur med dobbeltseng\nFullt utstyrt kjøkken\nWifi\nParkering på tunet",
+      "en": "Electricity\nWood stove and baking oven\nBathroom with shower\nStorehouse with double bed\nFully equipped kitchen\nWi-Fi\nParking in the yard"
+    },
+    "category": "farm",
+    "region": "jotunheimen",
+    "geo": {
+      "lat": 61.723,
+      "lng": 8.34
+    },
+    "sleeps": 6,
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "areaM2": 84,
+    "priceNight": 1650,
+    "cleaningFee": 700,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "turtagro-glasshuset",
+    "name": {
+      "nb": "Glasshuset under Skagastøl",
+      "en": "The Glass House below Skagastøl"
+    },
+    "location": {
+      "nb": "Ved Turtagrø, Luster · 880 moh.",
+      "en": "Near Turtagrø, Luster · 880 m"
+    },
+    "summary": {
+      "nb": "Arkitekttegnet hytte med en hel glassvegg mot Skagastølstindane og Hurrungane.",
+      "en": "An architect-designed cabin with a full glass wall facing the Skagastøl peaks and Hurrungane."
+    },
+    "description": {
+      "nb": "Hytta er bygd i svart, oljet furu og ligger lavt i terrenget, med en glassvegg på ni meter mot vest. Fra sofaen ser du Store Skagastølstind, og om kvelden blir isen på breene rosa.\n\nTurtagrø er utgangspunkt for klatring og tinderangling i Hurrungane, og om vinteren for topptur på ski. Sognefjellsvegen er åpen fra mai til oktober. Om vinteren kjører du opp fra Fortun, og de siste fem hundre metrene går du på ski.\n\nTo bad, badstue med utsikt og en stor kjøkkenøy gjør at åtte personer får god plass.",
+      "en": "The cabin is clad in black oiled pine and sits low in the terrain, with a nine-metre glass wall facing west. From the sofa you see Store Skagastølstind, and in the evening the glacier ice turns pink.\n\nTurtagrø is a base for climbing and ridge scrambles in Hurrungane, and in winter for ski touring. The Sognefjell road is open from May to October. In winter you drive up from Fortun and ski the last five hundred metres.\n\nTwo bathrooms, a sauna with a view and a large kitchen island give eight people plenty of room."
+    },
+    "amenities": {
+      "nb": "Panoramavindu mot vest\nBadstue\nTo bad\nPeis\nGulvvarme\nFiber og wifi\nSkirom og tørkeskap\nOppvaskmaskin",
+      "en": "Panoramic west-facing window\nSauna\nTwo bathrooms\nFireplace\nUnderfloor heating\nFibre broadband and Wi-Fi\nSki room and drying cabinet\nDishwasher"
+    },
+    "category": "modern",
+    "region": "jotunheimen",
+    "geo": {
+      "lat": 61.495,
+      "lng": 7.82
+    },
+    "sleeps": 8,
+    "bedrooms": 4,
+    "bathrooms": 2,
+    "areaM2": 145,
+    "priceNight": 5200,
+    "cleaningFee": 1800,
+    "minNights": 4,
+    "payment": {
+      "nb": "Bankoverføring. Halvparten ved bekreftelse, resten før ankomst. Detaljer kommer i bekreftelsen.",
+      "en": "Bank transfer. Half on confirmation, the rest before arrival. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "sognefjell-breutsikta",
+    "name": {
+      "nb": "Breutsikta",
+      "en": "Breutsikta"
+    },
+    "location": {
+      "nb": "Sognefjellsvegen, Lom · 1 250 moh.",
+      "en": "Sognefjell Road, Lom · 1,250 m"
+    },
+    "summary": {
+      "nb": "Fjellhytte over tregrensen langs Sognefjellsvegen, med Smørstabbreen i vinduet og skiføre til midtsommer.",
+      "en": "A mountain cabin above the tree line on the Sognefjell road, with the Smørstabb glacier in the window and snow until midsummer."
+    },
+    "description": {
+      "nb": "Det er ingen trær her oppe, bare stein, lav og snøfonner som ligger til langt ut i juli. Hytta har tre små soverom og en stue med vinduer på tre kanter.\n\nMange kommer hit i juni for å gå på ski om formiddagen og sykle nedover mot Bøverdalen om ettermiddagen. Fra hytta går det merket sti mot Krossbu og videre innover mot breene.\n\nVeien over fjellet er stengt fra midten av oktober til mai, og hytta leies bare i sommerhalvåret. Ta med varme klær også i august.",
+      "en": "There are no trees up here, only stone, lichen and snowdrifts that last well into July. The cabin has three small bedrooms and a living room with windows on three sides.\n\nMany come in June to ski in the morning and cycle down towards Bøverdalen in the afternoon. A marked path leads from the cabin to Krossbu and on towards the glaciers.\n\nThe mountain road is closed from mid-October to May, so the cabin is only let in the summer half of the year. Bring warm clothes even in August."
+    },
+    "amenities": {
+      "nb": "Solcellestrøm\nGasskomfyr\nVedovn\nInnlagt vann\nToalett og vaskeservant\nParkering ved veien\nKart og turbøker",
+      "en": "Solar power\nGas cooker\nWood stove\nRunning water\nToilet and washbasin\nParking by the road\nMaps and guidebooks"
+    },
+    "category": "mountain",
+    "region": "jotunheimen",
+    "geo": {
+      "lat": 61.587,
+      "lng": 8.036
+    },
+    "sleeps": 6,
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "areaM2": 58,
+    "priceNight": 1550,
+    "cleaningFee": 600,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "vagavatnet-sommarstugu",
+    "name": {
+      "nb": "Sommarstugu",
+      "en": "Sommarstugu"
+    },
+    "location": {
+      "nb": "Nordherad ved Vågåvatnet, Vågå",
+      "en": "Nordherad by Lake Vågåvatnet, Vågå"
+    },
+    "summary": {
+      "nb": "Gammel sommerstue på nordsida av Vågåvatnet, med egen strandlinje og kano i naustet.",
+      "en": "An old summer house on the north side of Vågåvatnet, with its own shoreline and a canoe in the boathouse."
+    },
+    "description": {
+      "nb": "Nordsida av Vågåvatnet er den tørreste delen av Norge, og sola står på fra morgen til kveld. Stua ligger i en åkerkant med bjørk og furu ned mot vannet, og du går over enga for å bade.\n\nKanoen tar deg langs land forbi gamle gardstun og ut til sandbankene der elva renner inn. Vågåmo med butikker og stavkirke ligger en kvarters kjøretur unna.\n\nHuset har to soverom, et lite bad og en veranda med plass til middag for seks. Om høsten lukter det høy og regn fra jordene rundt.",
+      "en": "The north side of Vågåvatnet is the driest part of Norway, and the sun shines from morning to evening. The house sits at the edge of a field, with birch and pine running down to the water, and you cross the meadow to swim.\n\nThe canoe takes you along the shore past old farmyards and out to the sandbanks where the river flows in. Vågåmo, with shops and a stave church, is a quarter of an hour away by car.\n\nThere are two bedrooms, a small bathroom and a veranda with room for dinner for six. In autumn the fields around smell of hay and rain."
+    },
+    "amenities": {
+      "nb": "Kano og redningsvester\nEgen strand\nStrøm\nBad med dusj\nVeranda med grill\nVedovn\nWifi",
+      "en": "Canoe and life jackets\nPrivate shoreline\nElectricity\nBathroom with shower\nVeranda with barbecue\nWood stove\nWi-Fi"
+    },
+    "category": "lake",
+    "region": "jotunheimen",
+    "geo": {
+      "lat": 61.861,
+      "lng": 9.002
+    },
+    "sleeps": 6,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "areaM2": 70,
+    "priceNight": 1500,
+    "cleaningFee": 600,
+    "minNights": 3,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "skjak-furulia",
+    "name": {
+      "nb": "Furulia",
+      "en": "Furulia"
+    },
+    "location": {
+      "nb": "I furuskogen ved Bismo, Skjåk",
+      "en": "In the pine forest near Bismo, Skjåk"
+    },
+    "summary": {
+      "nb": "Tømmerhytte i den tørre furuskogen i Skjåk, med stier, sopp og Otta-elva rett nedenfor.",
+      "en": "A log cabin in the dry pine forest of Skjåk, with paths, mushrooms and the Otta river just below."
+    },
+    "description": {
+      "nb": "Skjåk ligger i regnskyggen av Jotunheimen, og furua her vokser sakte og blir rød og tett. Bakken er dekt av reinlav som knaser under støvlene i august.\n\nHytta har store vinduer mot skogen og en terrasse som fanger ettermiddagssola. Fra døra går det stier oppover lia, og i september er det rikelig med steinsopp og kantarell. Ned til elva er det ti minutter, og der finner du sandbanker å bade fra.\n\nBismo har butikk og bensinstasjon, og Lom ligger en halvtimes kjøretur østover.",
+      "en": "Skjåk lies in the rain shadow of Jotunheimen, and the pines grow slowly here, turning red and dense. The ground is covered in reindeer lichen that crunches underfoot in August.\n\nThe cabin has large windows onto the forest and a terrace that catches the afternoon sun. Paths lead up the hillside from the door, and in September there are plenty of ceps and chanterelles. The river is ten minutes down, with sandbanks to swim from.\n\nBismo has a shop and a petrol station, and Lom is half an hour's drive to the east."
+    },
+    "amenities": {
+      "nb": "Strøm\nVedovn\nBad med dusj\nTerrasse\nOppvaskmaskin\nSykler til låns\nBålplass",
+      "en": "Electricity\nWood stove\nBathroom with shower\nTerrace\nDishwasher\nBikes to borrow\nFire pit"
+    },
+    "category": "forest",
+    "region": "jotunheimen",
+    "geo": {
+      "lat": 61.87,
+      "lng": 8.3
+    },
+    "sleeps": 5,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "areaM2": 62,
+    "priceNight": 1350,
+    "cleaningFee": 500,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "leirdalen-tindebu",
+    "name": {
+      "nb": "Tindebu",
+      "en": "Tindebu"
+    },
+    "location": {
+      "nb": "Leirdalen, Lom · 900 moh.",
+      "en": "Leirdalen, Lom · 900 m"
+    },
+    "summary": {
+      "nb": "Romslig fjellhytte i Leirdalen, kort vei fra Leirvassbu og de høyeste toppene i landet.",
+      "en": "A roomy mountain cabin in Leirdalen, a short drive from Leirvassbu and the highest peaks in the country."
+    },
+    "description": {
+      "nb": "Leirdalen går rett inn i hjertet av Jotunheimen. Hytta ligger på en kolle like over bjørkeskogen, med utsikt både ned dalen og opp mot Kyrkja og breene innerst i dalen.\n\nDette er en hytte for folk som vil gå. Herfra når du Leirvassbu på en morgen, og videre ligger Storebjørn, Kyrkja og Smørstabbtindane. Om høsten jakter folk rype i liene rundt.\n\nHytta har fire soverom, et stort bad med badstue og en gang med plass til våte støvler og sekker. Vinterstid er bomveien stengt, så hytta leies fra juni til september.",
+      "en": "Leirdalen runs straight into the heart of Jotunheimen. The cabin stands on a knoll just above the birch woods, looking both down the valley and up towards Kyrkja and the glaciers at the head of the valley.\n\nThis is a cabin for people who want to walk. From here you reach Leirvassbu in a morning, and beyond lie Storebjørn, Kyrkja and the Smørstabb peaks. In autumn people hunt ptarmigan on the slopes around.\n\nThere are four bedrooms, a large bathroom with a sauna and a hallway with room for wet boots and rucksacks. The toll road is closed in winter, so the cabin is let from June to September."
+    },
+    "amenities": {
+      "nb": "Strøm\nBadstue\nBad med dusj\nVedovn\nTørkerom\nKart og turbøker\nParkering ved hytta\nOppvaskmaskin",
+      "en": "Electricity\nSauna\nBathroom with shower\nWood stove\nDrying room\nMaps and guidebooks\nParking at the cabin\nDishwasher"
+    },
+    "category": "mountain",
+    "region": "jotunheimen",
+    "geo": {
+      "lat": 61.681,
+      "lng": 8.243
+    },
+    "sleeps": 10,
+    "bedrooms": 4,
+    "bathrooms": 1,
+    "areaM2": 110,
+    "priceNight": 2600,
+    "cleaningFee": 1000,
+    "minNights": 3,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "mysuseter-lyngbu",
+    "name": {
+      "nb": "Lyngbu",
+      "en": "Lyngbu"
+    },
+    "location": {
+      "nb": "Mysuseter, Sel · 900 moh.",
+      "en": "Mysuseter, Sel · 900 m"
+    },
+    "summary": {
+      "nb": "Tømmerhytte på Mysuseter med Rondane rett i nord og skiløypene inn mot Rondvassbu utenfor døra.",
+      "en": "A log cabin at Mysuseter with Rondane straight to the north and the ski trails towards Rondvassbu outside the door."
+    },
+    "description": {
+      "nb": "Lyngbu ligger i overgangen mellom fjellbjørk og snaufjell, der lyngen blir rød i september. Fra trappa ser du Rondane-toppene som grå, runde kupler bak hverandre.\n\nOm vinteren går de preparerte løypene forbi hytta, og du kan gå helt inn til Rondvassbu og tilbake på en dag. Om sommeren tar du bussen eller sykler til Spranget og går derfra.\n\nHytta er enkel og varm, med vedovn i stua, tre soverom og et lite bad. Nærmeste dagligvarebutikk ligger i Otta, en snau halvtime unna.",
+      "en": "Lyngbu sits where the mountain birch gives way to open fell, and the heather turns red in September. From the steps you see the Rondane peaks as grey, rounded domes one behind the other.\n\nIn winter the groomed trails pass the cabin, and you can ski all the way to Rondvassbu and back in a day. In summer you take the bus or cycle to Spranget and walk from there.\n\nThe cabin is simple and warm, with a wood stove in the living room, three bedrooms and a small bathroom. The nearest supermarket is in Otta, just under half an hour away."
+    },
+    "amenities": {
+      "nb": "Strøm\nVedovn\nBad med dusj\nSkiløyper ved hytta\nTørkeskap\nParkering hele året\nWifi",
+      "en": "Electricity\nWood stove\nBathroom with shower\nSki trails by the cabin\nDrying cabinet\nYear-round parking\nWi-Fi"
+    },
+    "category": "mountain",
+    "region": "rondane",
+    "geo": {
+      "lat": 61.818,
+      "lng": 9.69
+    },
+    "sleeps": 6,
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "areaM2": 68,
+    "priceNight": 1700,
+    "cleaningFee": 700,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "hovringen-reinsbu",
+    "name": {
+      "nb": "Reinsbu",
+      "en": "Reinsbu"
+    },
+    "location": {
+      "nb": "Høvringen, Sel · 1 000 moh.",
+      "en": "Høvringen, Sel · 1,000 m"
+    },
+    "summary": {
+      "nb": "Fjellhytte på Høvringen der villreinen trekker forbi om høsten og Rondane ligger rett over dalen.",
+      "en": "A mountain cabin at Høvringen, where wild reindeer pass in autumn and Rondane lies just across the valley."
+    },
+    "description": {
+      "nb": "Høvringen er en gammel seterbygd på vestsida av Rondane, og hytta står på en av de øverste tomtene. Ovenfor er det bare snaufjell og lav.\n\nSeint i september trekker villreinen ofte over vidda rett øst for setrene. Ta med kikkert og sett deg på en stein en tidlig morgen. Om vinteren går skiløypene videre innover mot Rondvassbu.\n\nHytta har fire soverom, en stor stue med åpen peis og en kjøkkenkrok med vindu mot fjellet. Ned til Otta tar det tjue minutter med bil.",
+      "en": "Høvringen is an old summer-farm settlement on the west side of Rondane, and the cabin stands on one of the highest plots. Above it there is only open fell and lichen.\n\nIn late September wild reindeer often cross the plateau just east of the summer farms. Bring binoculars and sit on a rock early in the morning. In winter the ski trails continue towards Rondvassbu.\n\nThe cabin has four bedrooms, a large living room with an open fireplace and a kitchen nook with a window onto the mountains. Otta is a twenty-minute drive below."
+    },
+    "amenities": {
+      "nb": "Strøm\nÅpen peis\nBad med dusj og badekar\nFullt utstyrt kjøkken\nKikkert og kart\nSkiløyper fra døra\nParkering",
+      "en": "Electricity\nOpen fireplace\nBathroom with shower and bath\nFully equipped kitchen\nBinoculars and maps\nSki trails from the door\nParking"
+    },
+    "category": "mountain",
+    "region": "rondane",
+    "geo": {
+      "lat": 61.893,
+      "lng": 9.478
+    },
+    "sleeps": 9,
+    "bedrooms": 4,
+    "bathrooms": 1,
+    "areaM2": 96,
+    "priceNight": 2300,
+    "cleaningFee": 900,
+    "minNights": 3,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "gala-solsetra",
+    "name": {
+      "nb": "Solsetra",
+      "en": "Solsetra"
+    },
+    "location": {
+      "nb": "Gålå, Sør-Fron · 880 moh.",
+      "en": "Gålå, Sør-Fron · 880 m"
+    },
+    "summary": {
+      "nb": "Gammel setervoll ved Gålå, med tre tømmerhus på tunet og Jotunheimen i horisonten i vest.",
+      "en": "An old summer farm at Gålå, with three log buildings in the yard and Jotunheimen on the western horizon."
+    },
+    "description": {
+      "nb": "Det var drift på Solsetra til tidlig på syttitallet. Selebua, fjøset og stabburet står fortsatt, og selebua er nå hytta, med lave dører og et peisrom der kyrne en gang ble melket.\n\nGålå ligger høyt over Gudbrandsdalen, og fra tunet ser du helt til Jotunheimen en klar dag. Om vinteren er det over 200 kilometer skiløyper i området, og om sommeren går Peer Gynt-vegen like ovenfor.\n\nVollen rundt blir slått hver sommer. I juli står den full av engsoleie og hvitkløver.",
+      "en": "Solsetra was farmed until the early seventies. The dwelling house, the cowshed and the storehouse still stand, and the dwelling is now the cabin, with low doors and a fireplace room where the cows were once milked.\n\nGålå lies high above Gudbrandsdalen, and on a clear day you can see all the way to Jotunheimen from the yard. In winter there are more than 200 kilometres of ski trails in the area, and in summer the Peer Gynt road runs just above.\n\nThe meadow around is mown every summer. By July it is full of buttercups and white clover."
+    },
+    "amenities": {
+      "nb": "Strøm\nPeisrom\nVedovn i kjøkkenet\nBad med dusj\nStabbur med to senger\nSkiløyper i nærheten\nGrill og bålplass",
+      "en": "Electricity\nFireplace room\nWood stove in the kitchen\nBathroom with shower\nStorehouse with two beds\nSki trails nearby\nBarbecue and fire pit"
+    },
+    "category": "farm",
+    "region": "rondane",
+    "geo": {
+      "lat": 61.506,
+      "lng": 9.785
+    },
+    "sleeps": 7,
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "areaM2": 88,
+    "priceNight": 1900,
+    "cleaningFee": 750,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "heidal-tunet",
+    "name": {
+      "nb": "Nordre tun i Heidal",
+      "en": "The North Yard in Heidal"
+    },
+    "location": {
+      "nb": "Heidal, Sel",
+      "en": "Heidal, Sel"
+    },
+    "summary": {
+      "nb": "Laftet hovedhus fra 1800-tallet på et gardstun i Heidal, med stabbur, eldhus og utsikt over Sjoa.",
+      "en": "A nineteenth-century log farmhouse in a Heidal farmyard, with a storehouse, a bake house and a view over the Sjoa river."
+    },
+    "description": {
+      "nb": "Heidal er kjent for de gamle gardstunene sine, med grå tømmerhus som står i firkant rundt et gårdsplass. Dette tunet har seks bygninger, og du leier hovedhuset med fire soverom og en storstue med åpen peis.\n\nVeggene har aldri vært malt innvendig, og gulvplankene er brede og slitt blanke. Kjøkkenet er nytt, og badet ligger i et tilbygg som ikke synes fra tunet.\n\nSjoa renner i dalen nedenfor. Om sommeren kan du padle eller rafte med de lokale guidene, og om vinteren går skiløypene oppover mot Heidalsmuen.",
+      "en": "Heidal is known for its old farmyards, where grey log buildings stand in a square around a courtyard. This yard has six buildings, and you rent the main house, with four bedrooms and a large living room with an open fireplace.\n\nThe walls have never been painted on the inside, and the floorboards are wide and worn smooth. The kitchen is new, and the bathroom sits in an extension you cannot see from the yard.\n\nThe Sjoa river runs in the valley below. In summer you can paddle or go rafting with local guides, and in winter the ski trails climb towards Heidalsmuen."
+    },
+    "amenities": {
+      "nb": "Strøm\nÅpen peis\nTo bad\nFullt utstyrt kjøkken\nVaskemaskin\nStabbur og eldhus\nWifi\nHund velkommen",
+      "en": "Electricity\nOpen fireplace\nTwo bathrooms\nFully equipped kitchen\nWashing machine\nStorehouse and bake house\nWi-Fi\nDogs welcome"
+    },
+    "category": "farm",
+    "region": "rondane",
+    "geo": {
+      "lat": 61.752,
+      "lng": 9.345
+    },
+    "sleeps": 10,
+    "bedrooms": 4,
+    "bathrooms": 2,
+    "areaM2": 160,
+    "priceNight": 3100,
+    "cleaningFee": 1200,
+    "minNights": 3,
+    "payment": {
+      "nb": "Bankoverføring innen sju dager etter bekreftelsen. Kontoinformasjon står i bekreftelsen.",
+      "en": "Bank transfer within seven days of confirmation. Account details are in the confirmation."
+    }
+  },
+  {
+    "slug": "grimsdalen-seterbu",
+    "name": {
+      "nb": "Seterbua i Grimsdalen",
+      "en": "The Grimsdalen Farmhouse"
+    },
+    "location": {
+      "nb": "Grimsdalen, Dovre · 1 000 moh.",
+      "en": "Grimsdalen, Dovre · 1,000 m"
+    },
+    "summary": {
+      "nb": "Seterbu med torvtak i Grimsdalen, mellom Rondane og Dovrefjell, langt fra asfalt og mobildekning.",
+      "en": "A turf-roofed summer-farm house in Grimsdalen, between Rondane and Dovrefjell, far from tarmac and mobile signal."
+    },
+    "description": {
+      "nb": "Grimsdalen er en av de best bevarte seterdalene i landet. Hus av stein og tømmer ligger spredt langs elva, og flere av dem er fortsatt i bruk om sommeren.\n\nBua har to rom: et kjøkken med vedkomfyr og et kammers med to brede senger. Det er solcellelys og et lite kjøleskap på gass, men ikke innlagt vann. Vannet henter du i bekken ved siden av.\n\nGrusveien inn i dalen er bomvei og åpen fra juni til oktober. Herfra går du til fots inn i Rondane, og om høsten kan du være heldig og se villrein på vidda.",
+      "en": "Grimsdalen is one of the best-preserved summer-farm valleys in the country. Stone and log houses are scattered along the river, and several are still used in summer.\n\nThe house has two rooms: a kitchen with a wood-fired range and a bedroom with two wide beds. There is solar lighting and a small gas fridge, but no running water. You fetch water from the stream beside the house.\n\nThe gravel road into the valley is a toll road open from June to October. From here you walk into Rondane, and in autumn, with some luck, you may see wild reindeer on the plateau."
+    },
+    "amenities": {
+      "nb": "Vedkomfyr\nSolcellelys\nGasskjøleskap\nVann fra bekken\nUtedo\nDyner og puter",
+      "en": "Wood-fired range\nSolar lighting\nGas fridge\nStream water\nOuthouse\nDuvets and pillows"
+    },
+    "category": "farm",
+    "region": "rondane",
+    "geo": {
+      "lat": 62.069,
+      "lng": 9.624
+    },
+    "sleeps": 4,
+    "bedrooms": 1,
+    "bathrooms": 0,
+    "areaM2": 32,
+    "priceNight": 1100,
+    "cleaningFee": null,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "haverdalen-koia",
+    "name": {
+      "nb": "Haverdalskoia",
+      "en": "Haverdal Hut"
+    },
+    "location": {
+      "nb": "Haverdalen, Dovre · 1 100 moh.",
+      "en": "Haverdalen, Dovre · 1,100 m"
+    },
+    "summary": {
+      "nb": "Avsidesliggende jaktkoie i Haverdalen, to timers gange fra veien, med fjellet helt for deg selv.",
+      "en": "A remote hunting hut in Haverdalen, two hours' walk from the road, with the mountains all to yourself."
+    },
+    "description": {
+      "nb": "Haverdalen er en sidedal til Grimsdalen, og hit kommer få. Koia ble bygd av en jaktlag for over seksti år siden og står ved en bekk under en skrent med einer og vier.\n\nDet er én seng for to og en benk som kan bli til en ekstra køye. Vedovnen varmer opp rommet på en halvtime, og det er alltid tørr ved under skjulet. Ingen strøm, ingen vei og vann fra bekken.\n\nFra koia ser du Rondanes nordside. Rypene trykker i lyngen rundt, og om natta er det helt stille.",
+      "en": "Haverdalen is a side valley of Grimsdalen, and few people come here. A hunting party built the hut more than sixty years ago, and it stands by a stream below a slope of juniper and willow.\n\nThere is one bed for two and a bench that can become an extra bunk. The wood stove heats the room in half an hour, and there is always dry wood in the shed. No power, no road and water from the stream.\n\nFrom the hut you see the north side of Rondane. Ptarmigan hide in the heather around, and at night it is completely quiet."
+    },
+    "amenities": {
+      "nb": "Vedovn\nTørr ved i skjulet\nParafinlampe\nVann fra bekken\nUtedo\nKaffekjel og stekepanne",
+      "en": "Wood stove\nDry wood in the shed\nOil lamp\nStream water\nOuthouse\nCoffee kettle and frying pan"
+    },
+    "category": "wilderness",
+    "region": "rondane",
+    "geo": {
+      "lat": 62.037,
+      "lng": 9.733
+    },
+    "sleeps": 3,
+    "bedrooms": 0,
+    "bathrooms": 0,
+    "areaM2": 15,
+    "priceNight": 750,
+    "cleaningFee": null,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps ved bestilling. Veibeskrivelse og nøkkelboks følger med bekreftelsen.",
+      "en": "Vipps when you book. Directions and the key box code come with the confirmation."
+    }
+  },
+  {
+    "slug": "sjoa-granlia",
+    "name": {
+      "nb": "Granlia",
+      "en": "Granlia"
+    },
+    "location": {
+      "nb": "Ved Sjoa, Sel",
+      "en": "Near Sjoa, Sel"
+    },
+    "summary": {
+      "nb": "Skogshytte i granlia over Sjoa-elva, med stier, elvebad og raftingturer i gangavstand.",
+      "en": "A forest cabin on the spruce slope above the Sjoa river, with trails, river swimming and rafting trips within walking distance."
+    },
+    "description": {
+      "nb": "Hytta står i en bratt granli med mose på hver stein. Det lukter kvae og fuktig skog, og om morgenen hører du elva lenge før du ser den.\n\nSjoa er en av de mest kjente raftingelvene i Europa, og flere selskaper starter turene sine noen minutter unna. Vil du ha det roligere, finnes det kulper med kaldt, grønt vann der du kan bade fra svabergene.\n\nInne er det panel i lys furu, to soverom og en stue med vedovn. Togstasjonen på Otta ligger tjue minutter unna.",
+      "en": "The cabin stands on a steep spruce slope with moss on every stone. It smells of resin and damp forest, and in the morning you hear the river long before you see it.\n\nThe Sjoa is one of the best-known rafting rivers in Europe, and several operators start their trips a few minutes away. If you want something calmer, there are pools of cold green water where you can swim from the smooth rocks.\n\nInside there is pale pine panelling, two bedrooms and a living room with a wood stove. Otta railway station is twenty minutes away."
+    },
+    "amenities": {
+      "nb": "Strøm\nVedovn\nBad med dusj\nTerrasse\nBålplass\nStier fra døra\nParkering",
+      "en": "Electricity\nWood stove\nBathroom with shower\nTerrace\nFire pit\nTrails from the door\nParking"
+    },
+    "category": "forest",
+    "region": "rondane",
+    "geo": {
+      "lat": 61.685,
+      "lng": 9.53
+    },
+    "sleeps": 5,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "areaM2": 55,
+    "priceNight": 1300,
+    "cleaningFee": 500,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "atndalen-furumoen",
+    "name": {
+      "nb": "Furumoen",
+      "en": "Furumoen"
+    },
+    "location": {
+      "nb": "Atndalen, Stor-Elvdal",
+      "en": "Atndalen, Stor-Elvdal"
+    },
+    "summary": {
+      "nb": "Lyst tømmerhus på furumoen i Atndalen, med elva, sandstrender og Rondane i nord.",
+      "en": "A bright log house on the pine heath of Atndalen, with the river, sandy beaches and Rondane to the north."
+    },
+    "description": {
+      "nb": "Atndalen er tørr og åpen, med glissen furuskog og hvit reinlav på bakken. Hytta ligger på en mo et par hundre meter fra Atna, som er en av de reneste elvene i landet.\n\nOm sommeren kan du bade fra sandbankene og fiske ørret og harr. Om vinteren er det stille her, og skiløypene går gjennom skogen mot fjellet. Elg og rådyr er vanlige gjester i hagen.\n\nHytta har tre soverom, en badstue i uthuset og en lang benk på terrassen der du kan sitte i kveldssola.",
+      "en": "Atndalen is dry and open, with thin pine forest and white reindeer lichen on the ground. The cabin stands on a sandy heath a couple of hundred metres from the Atna, one of the cleanest rivers in the country.\n\nIn summer you can swim from the sandbanks and fish for trout and grayling. In winter it is quiet here, and the ski trails run through the forest towards the mountains. Elk and roe deer are regular visitors in the garden.\n\nThe cabin has three bedrooms, a sauna in the outbuilding and a long bench on the terrace where you can sit in the evening sun."
+    },
+    "amenities": {
+      "nb": "Strøm\nBadstue i uthuset\nVedovn\nBad med dusj\nFiskeutstyr\nBålplass\nParkering",
+      "en": "Electricity\nSauna in the outbuilding\nWood stove\nBathroom with shower\nFishing gear\nFire pit\nParking"
+    },
+    "category": "forest",
+    "region": "rondane",
+    "geo": {
+      "lat": 61.8,
+      "lng": 10.6
+    },
+    "sleeps": 6,
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "areaM2": 74,
+    "priceNight": 1450,
+    "cleaningFee": 600,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "atnsjoen-brygga",
+    "name": {
+      "nb": "Atnsjøbrygga",
+      "en": "Atnsjø Jetty"
+    },
+    "location": {
+      "nb": "Ved Atnsjøen, Stor-Elvdal · 700 moh.",
+      "en": "By Lake Atnsjøen, Stor-Elvdal · 700 m"
+    },
+    "summary": {
+      "nb": "Hytte med egen brygge ved Atnsjøen, med utsikt over vannet til Rondane-toppene.",
+      "en": "A cabin with its own jetty on Atnsjøen, looking across the water to the Rondane peaks."
+    },
+    "description": {
+      "nb": "Fra brygga ser du Rondane speile seg i vannet en stille morgen. Det er den samme utsikten som har prydet postkort og kalendere i hundre år.\n\nHytta har robåt og to kajakker, og vannet er grunt og varmt nok til bad fra midten av juli. Om vinteren islegges sjøen, og du kan gå på ski rett over isen når den er trygg.\n\nTo soverom, en sovealkove og en stue med store vinduer mot vannet. Butikken ligger på Atna, en halvtime unna med bil.",
+      "en": "From the jetty you can watch Rondane reflected in the water on a still morning. It is the same view that has filled postcards and calendars for a hundred years.\n\nThe cabin has a rowing boat and two kayaks, and the lake is shallow and warm enough for swimming from mid-July. In winter it freezes, and when the ice is safe you can ski straight across.\n\nTwo bedrooms, a sleeping alcove and a living room with large windows facing the water. The nearest shop is at Atna, half an hour away by car."
+    },
+    "amenities": {
+      "nb": "Egen brygge\nRobåt og to kajakker\nStrøm\nVedovn\nBad med dusj\nBadstue\nGrill",
+      "en": "Private jetty\nRowing boat and two kayaks\nElectricity\nWood stove\nBathroom with shower\nSauna\nBarbecue"
+    },
+    "category": "lake",
+    "region": "rondane",
+    "geo": {
+      "lat": 61.876,
+      "lng": 10.185
+    },
+    "sleeps": 6,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "areaM2": 64,
+    "priceNight": 1800,
+    "cleaningFee": 700,
+    "minNights": 3,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "kvitfjell-skrent",
+    "name": {
+      "nb": "Skrenten",
+      "en": "Skrenten"
+    },
+    "location": {
+      "nb": "Kvitfjell, Ringebu · 950 moh.",
+      "en": "Kvitfjell, Ringebu · 950 m"
+    },
+    "summary": {
+      "nb": "Moderne hytte med ski inn og ut på Kvitfjell, og et langt vindu mot Gudbrandsdalen og Rondane.",
+      "en": "A modern ski-in, ski-out cabin at Kvitfjell, with a long window facing Gudbrandsdalen and Rondane."
+    },
+    "description": {
+      "nb": "Skrenten er tegnet som tre forskjøvne volumer i terrenget, kledd med ubehandlet lerk som har blitt sølvgrå. Den lange stuen har et vindu på tolv meter, og om kvelden ligger lysene fra dalen langt der nede.\n\nFra døra glir du ned til heisene på Kvitfjell, der utforløypa fra OL i 1994 fortsatt brukes i verdenscupen. Langrennsløypene på fjellet går i alle retninger, og om sommeren er det stier og sykkelveier.\n\nHytta har fem soverom, tre bad, badstue og en utendørs stamp på terrassen.",
+      "en": "Skrenten is drawn as three offset volumes set into the slope, clad in untreated larch that has turned silver grey. The long living room has a twelve-metre window, and at night the lights of the valley lie far below.\n\nFrom the door you ski down to the Kvitfjell lifts, where the downhill course from the 1994 Olympics is still used in the World Cup. Cross-country trails on the mountain run in every direction, and in summer there are paths and bike routes.\n\nThe cabin has five bedrooms, three bathrooms, a sauna and an outdoor hot tub on the terrace."
+    },
+    "amenities": {
+      "nb": "Ski inn og ut\nBadstue\nUtendørs stamp\nTre bad\nPeis\nGulvvarme\nLadepunkt for elbil\nFiber og wifi",
+      "en": "Ski-in, ski-out\nSauna\nOutdoor hot tub\nThree bathrooms\nFireplace\nUnderfloor heating\nEV charger\nFibre broadband and Wi-Fi"
+    },
+    "category": "modern",
+    "region": "rondane",
+    "geo": {
+      "lat": 61.474,
+      "lng": 10.13
+    },
+    "sleeps": 12,
+    "bedrooms": 5,
+    "bathrooms": 3,
+    "areaM2": 195,
+    "priceNight": 6500,
+    "cleaningFee": 2500,
+    "minNights": 4,
+    "payment": {
+      "nb": "Bankoverføring innen sju dager etter bekreftelsen. Kontoinformasjon står i bekreftelsen.",
+      "en": "Bank transfer within seven days of confirmation. Account details are in the confirmation."
+    }
+  },
+  {
+    "slug": "solen-fjellstue",
+    "name": {
+      "nb": "Sølenbua",
+      "en": "Sølen Lodge"
+    },
+    "location": {
+      "nb": "Under Sølen, Rendalen · 850 moh.",
+      "en": "Below Sølen, Rendalen · 850 m"
+    },
+    "summary": {
+      "nb": "Fjellhytte på kanten av Sølen landskapsvernområde, med den takkete Sølen-ryggen i stuevinduet.",
+      "en": "A mountain cabin on the edge of the Sølen protected landscape, with the jagged Sølen ridge in the living room window."
+    },
+    "description": {
+      "nb": "Sølen stikker opp av det flate skoglandskapet som en grå sagtann, og fra hytta ser du hele ryggen. Stien opp er bratt og steinete, men turen tar ikke mer enn en halv dag.\n\nHytta ligger der furuskogen tynnes ut og fjellbjørka tar over. Om vinteren er det ofte mye snø og lite folk, og du går på ski rett ut i terrenget.\n\nDet er tre soverom, en stue med vedovn og et kjøkken med gasskomfyr. Strømmen kommer fra solcellepaneler, så kaffetrakteren må vente til sola er oppe.",
+      "en": "Sølen rises from the flat forest country like a grey saw blade, and from the cabin you see the whole ridge. The path up is steep and stony, but the walk takes no more than half a day.\n\nThe cabin stands where the pine forest thins out and the mountain birch takes over. Winters often bring plenty of snow and few people, and you ski straight out into the terrain.\n\nThere are three bedrooms, a living room with a wood stove and a kitchen with a gas cooker. Power comes from solar panels, so the coffee machine has to wait until the sun is up."
+    },
+    "amenities": {
+      "nb": "Solcellestrøm\nVedovn\nGasskomfyr\nInnlagt kaldtvann\nUtedo og vaskerom\nSkiløype i nærheten\nParkering ved hytta",
+      "en": "Solar power\nWood stove\nGas cooker\nCold running water\nOuthouse and washroom\nSki track nearby\nParking at the cabin"
+    },
+    "category": "mountain",
+    "region": "trysil",
+    "geo": {
+      "lat": 61.887,
+      "lng": 11.399
+    },
+    "sleeps": 6,
+    "bedrooms": 3,
+    "bathrooms": 0,
+    "areaM2": 56,
+    "priceNight": 1250,
+    "cleaningFee": 500,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "trysilfjellet-hogtopp",
+    "name": {
+      "nb": "Høgtoppen",
+      "en": "Høgtoppen"
+    },
+    "location": {
+      "nb": "Fageråsen, Trysilfjellet · 750 moh.",
+      "en": "Fageråsen, Trysilfjellet · 750 m"
+    },
+    "summary": {
+      "nb": "Arkitekttegnet familiehytte med ski inn og ut på vestsida av Trysilfjellet, og kveldssol over skogene.",
+      "en": "An architect-designed family cabin with ski-in, ski-out on the west side of Trysilfjellet, and evening sun over the forests."
+    },
+    "description": {
+      "nb": "Høgtoppen er bygd i to etasjer rundt en åpen trapp, med mørk kledning ute og lyst eiketre inne. Stuen ligger øverst, slik at du ser over tretoppene mot vest og sola som går ned bak åsene.\n\nTrysil er Norges største skidestinasjon, og fra Fageråsen kommer du rett inn i heissystemet. Om sommeren blir bakkene til sykkelstier, og det er kort vei ned til Trysilelva for padling.\n\nFem soverom, tre bad, badstue og en egen kjellerstue til barna. Skirommet har varmekabler og støvletørkere.",
+      "en": "Høgtoppen is built on two floors around an open staircase, with dark cladding outside and pale oak inside. The living room is on the top floor, so you look over the treetops to the west and watch the sun set behind the ridges.\n\nTrysil is Norway's largest ski destination, and from Fageråsen you go straight into the lift system. In summer the slopes become bike trails, and it is a short way down to the Trysil river for paddling.\n\nFive bedrooms, three bathrooms, a sauna and a separate downstairs den for the children. The ski room has heated floors and boot dryers."
+    },
+    "amenities": {
+      "nb": "Ski inn og ut\nBadstue\nTre bad\nPeis\nLadepunkt for elbil\nSkirom med støvletørker\nOppvaskmaskin\nFiber og wifi",
+      "en": "Ski-in, ski-out\nSauna\nThree bathrooms\nFireplace\nEV charger\nSki room with boot dryers\nDishwasher\nFibre broadband and Wi-Fi"
+    },
+    "category": "modern",
+    "region": "trysil",
+    "geo": {
+      "lat": 61.327,
+      "lng": 12.144
+    },
+    "sleeps": 12,
+    "bedrooms": 5,
+    "bathrooms": 3,
+    "areaM2": 180,
+    "priceNight": 5800,
+    "cleaningFee": 2200,
+    "minNights": 4,
+    "payment": {
+      "nb": "Bankoverføring. Halvparten ved bekreftelse, resten senest fire uker før ankomst.",
+      "en": "Bank transfer. Half on confirmation, the rest no later than four weeks before arrival."
+    }
+  },
+  {
+    "slug": "savalen-isvinduet",
+    "name": {
+      "nb": "Isvinduet",
+      "en": "The Ice Window"
+    },
+    "location": {
+      "nb": "Savalen, Tynset · 710 moh.",
+      "en": "Savalen, Tynset · 710 m"
+    },
+    "summary": {
+      "nb": "Stram arkitekthytte ved Savalen, kjent for skøyteisen, med glassfront mot vannet og Rondane i vest.",
+      "en": "A spare architect-designed cabin at Savalen, known for its skating ice, with a glass front facing the lake and Rondane to the west."
+    },
+    "description": {
+      "nb": "Savalen fryser tidlig og blankt, og her har skøyteløpere trent på naturis i generasjoner. Hytta har et lavt saltak og en glassfront mot vannet, slik at du ser isen og fjellene fra spisebordet.\n\nOm vinteren er det brøytet bane på isen og hundrevis av kilometer langrennsløyper rundt. Om sommeren padler du ut fra stranda nedenfor og ser Rondane-toppene stige opp i sørvest.\n\nInnvendig er alt i lys gran, med betonggulv med varme og en frittstående peis i midten av rommet. Det er tre soverom og to bad.",
+      "en": "Savalen freezes early and clear, and skaters have trained on its natural ice for generations. The cabin has a low pitched roof and a glass front towards the lake, so you see the ice and the mountains from the dining table.\n\nIn winter a track is ploughed on the ice, and there are hundreds of kilometres of cross-country trails around. In summer you paddle out from the beach below and watch the Rondane peaks rise to the south-west.\n\nInside everything is in pale spruce, with heated concrete floors and a freestanding fireplace in the middle of the room. There are three bedrooms and two bathrooms."
+    },
+    "amenities": {
+      "nb": "Glassfront mot vannet\nFrittstående peis\nGulvvarme\nTo bad\nKano\nSkøyter i flere størrelser\nWifi",
+      "en": "Glass front facing the lake\nFreestanding fireplace\nUnderfloor heating\nTwo bathrooms\nCanoe\nSkates in several sizes\nWi-Fi"
+    },
+    "category": "modern",
+    "region": "trysil",
+    "geo": {
+      "lat": 62.3,
+      "lng": 10.532
+    },
+    "sleeps": 6,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "areaM2": 115,
+    "priceNight": 3600,
+    "cleaningFee": 1200,
+    "minNights": 3,
+    "payment": {
+      "nb": "Bankoverføring. Halvparten ved bekreftelse, resten senest fire uker før ankomst.",
+      "en": "Bank transfer. Half on confirmation, the rest no later than four weeks before arrival."
+    }
+  },
+  {
+    "slug": "femundsenden-sjobu",
+    "name": {
+      "nb": "Sjøbua ved Femunden",
+      "en": "The Femunden Lake House"
+    },
+    "location": {
+      "nb": "Femundsenden, Engerdal · 665 moh.",
+      "en": "Femundsenden, Engerdal · 665 m"
+    },
+    "summary": {
+      "nb": "Tømmerhytte ved sørenden av Femunden, med båt, sandstrand og Norges tredje største innsjø foran deg.",
+      "en": "A log cabin at the south end of Femunden, with a boat, a sandy beach and Norway's third-largest lake in front of you."
+    },
+    "description": {
+      "nb": "Femunden er seksti kilometer lang og kald og klar som drikkevann. Hytta ligger like ved Femundsenden, der vannet ender i en lang, grunn vik med sandbunn.\n\nHer fisker du sik, harr og ørret fra båten, og om kvelden steker du fangsten på bålpanna ved stranda. Om sommeren går den gamle rutebåten på Femunden nordover mot Elgå.\n\nHytta er gammel og godt holdt, med to soverom, et lite bad og en glassveranda der du kan sitte i ly når vinden står på fra nord.",
+      "en": "Femunden is sixty kilometres long and as cold and clear as drinking water. The cabin stands near Femundsenden, where the lake ends in a long, shallow bay with a sandy bottom.\n\nHere you fish for whitefish, grayling and trout from the boat, and in the evening you fry the catch on the fire pan by the beach. In summer the old lake steamer route runs north towards Elgå.\n\nThe cabin is old and well kept, with two bedrooms, a small bathroom and a glazed veranda where you can sit sheltered when the wind blows from the north."
+    },
+    "amenities": {
+      "nb": "Båt med påhengsmotor\nSandstrand\nStrøm\nVedovn\nBad med dusj\nGlassveranda\nBålpanne",
+      "en": "Boat with outboard motor\nSandy beach\nElectricity\nWood stove\nBathroom with shower\nGlazed veranda\nFire pan"
+    },
+    "category": "lake",
+    "region": "trysil",
+    "geo": {
+      "lat": 61.923,
+      "lng": 11.917
+    },
+    "sleeps": 5,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "areaM2": 58,
+    "priceNight": 1400,
+    "cleaningFee": 500,
+    "minNights": 3,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "osensjoen-nesset",
+    "name": {
+      "nb": "Nesset",
+      "en": "Nesset"
+    },
+    "location": {
+      "nb": "Ved Osensjøen, Åmot",
+      "en": "By Lake Osensjøen, Åmot"
+    },
+    "summary": {
+      "nb": "Hytte på et lite nes i Osensjøen, med vann på tre kanter, kano og egen badeplass.",
+      "en": "A cabin on a small headland in Osensjøen, with water on three sides, a canoe and its own swimming spot."
+    },
+    "description": {
+      "nb": "Osensjøen er stor og grunn, og om sommeren blir vannet overraskende varmt. Hytta ligger ytterst på et nes med furu, og du har vann både foran og bak.\n\nOm morgenen ligger tåka lavt over vannet, og lommen roper fra vika. Kanoen ligger klar i fjæra, og det er fint å padle langs land mot de mange småholmene.\n\nTo soverom, en stue med panoramavindu og en terrasse som går helt rundt huset. Til Rena er det rundt førti minutter med bil.",
+      "en": "Osensjøen is large and shallow, and in summer the water gets surprisingly warm. The cabin stands at the tip of a small pine headland, with water both in front and behind.\n\nIn the morning mist lies low over the lake, and a loon calls from the bay. The canoe waits on the shore, and it is lovely to paddle along the edge towards the many small islets.\n\nTwo bedrooms, a living room with a panoramic window and a terrace that runs all the way round the house. Rena is about forty minutes away by car."
+    },
+    "amenities": {
+      "nb": "Kano og redningsvester\nEgen badeplass\nStrøm\nVedovn\nBad med dusj\nTerrasse rundt huset\nGrill",
+      "en": "Canoe and life jackets\nPrivate swimming spot\nElectricity\nWood stove\nBathroom with shower\nWrap-around terrace\nBarbecue"
+    },
+    "category": "lake",
+    "region": "trysil",
+    "geo": {
+      "lat": 61.253,
+      "lng": 11.85
+    },
+    "sleeps": 4,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "areaM2": 52,
+    "priceNight": 1350,
+    "cleaningFee": 500,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "gutulia-koia",
+    "name": {
+      "nb": "Gutuliskoia",
+      "en": "Gutulia Hut"
+    },
+    "location": {
+      "nb": "Ved Gutulia nasjonalpark, Engerdal",
+      "en": "By Gutulia National Park, Engerdal"
+    },
+    "summary": {
+      "nb": "Tømmerkoie uten strøm i kanten av Gutulia, med urskog, myr og stillhet rundt deg.",
+      "en": "An unpowered log hut on the edge of Gutulia, surrounded by old-growth forest, bog and silence."
+    },
+    "description": {
+      "nb": "Gutulia er en av de minste nasjonalparkene i landet, men furuene her er flere hundre år gamle. Mange står døde og sølvgrå, med barken borte og veden blank.\n\nKoia ligger en halvtimes gange fra parkeringen, langs en sti over myra. Inne er det to køyer, et bord, en vedovn og et vindu mot skogen. Vann henter du i bekken, og doen står bak vedskjulet.\n\nOm kvelden kan du høre tiuren i skogen, og om natta er det helt mørkt. Ta med hodelykt.",
+      "en": "Gutulia is one of the smallest national parks in the country, but the pines here are several hundred years old. Many stand dead and silver grey, the bark gone and the wood polished.\n\nThe hut is half an hour's walk from the car park, along a path across the bog. Inside there are two bunks, a table, a wood stove and a window onto the forest. You fetch water from the stream, and the toilet stands behind the woodshed.\n\nIn the evening you may hear capercaillie in the forest, and at night it is completely dark. Bring a head torch."
+    },
+    "amenities": {
+      "nb": "Vedovn og ved\nParafinlampe\nVann fra bekken\nUtedo\nUllpledd\nGryter og kaffekjel",
+      "en": "Wood stove and firewood\nOil lamp\nStream water\nOuthouse\nWool blankets\nPots and a coffee kettle"
+    },
+    "category": "wilderness",
+    "region": "trysil",
+    "geo": {
+      "lat": 62.015,
+      "lng": 12.17
+    },
+    "sleeps": 2,
+    "bedrooms": 0,
+    "bathrooms": 0,
+    "areaM2": 14,
+    "priceNight": 650,
+    "cleaningFee": null,
+    "minNights": 1,
+    "payment": {
+      "nb": "Vipps ved bestilling. Nøkkelboks og veibeskrivelse kommer i bekreftelsen.",
+      "en": "Vipps when you book. The key box code and directions come in the confirmation."
+    }
+  },
+  {
+    "slug": "ljordalen-skogstua",
+    "name": {
+      "nb": "Skogstua",
+      "en": "Skogstua"
+    },
+    "location": {
+      "nb": "Ljørdalen, Trysil",
+      "en": "Ljørdalen, Trysil"
+    },
+    "summary": {
+      "nb": "Rødmalt skogstue i Ljørdalen, nær svenskegrensen, med elg i skogen og Ljøra nedenfor.",
+      "en": "A red-painted forest house in Ljørdalen, close to the Swedish border, with elk in the woods and the Ljøra river below."
+    },
+    "description": {
+      "nb": "Ljørdalen er en lang, stille dal øst i Trysil, med furuskog på begge sider og bare noen få gårder. Svenskegrensen ligger like over åsen.\n\nStua er rødmalt med hvite vinduer og står i en glenne med blåbærlyng. Herfra går skogsbilveier og stier innover i skogen, og om høsten er det multer på myrene. Om vinteren er det sikker snø og preparerte løyper fra bygda.\n\nHuset har tre soverom, en stue med grue og et kjøkken med vedkomfyr. Den nærmeste butikken ligger i bygda, fem minutter unna.",
+      "en": "Ljørdalen is a long, quiet valley in eastern Trysil, with pine forest on both sides and only a handful of farms. The Swedish border is just over the ridge.\n\nThe house is painted red with white windows and stands in a clearing of blueberry bushes. Forest roads and paths lead into the woods from here, and in autumn there are cloudberries on the bogs. Winters bring reliable snow and groomed trails from the village.\n\nThere are three bedrooms, a living room with a hearth and a kitchen with a wood-fired range. The nearest shop is in the village, five minutes away."
+    },
+    "amenities": {
+      "nb": "Strøm\nGrue\nVedkomfyr\nBad med dusj\nVaskemaskin\nBålplass\nHund velkommen",
+      "en": "Electricity\nHearth\nWood-fired range\nBathroom with shower\nWashing machine\nFire pit\nDogs welcome"
+    },
+    "category": "forest",
+    "region": "trysil",
+    "geo": {
+      "lat": 61.4,
+      "lng": 12.65
+    },
+    "sleeps": 6,
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "areaM2": 76,
+    "priceNight": 1250,
+    "cleaningFee": 500,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "rena-tiurleiken",
+    "name": {
+      "nb": "Tiurleiken",
+      "en": "Tiurleiken"
+    },
+    "location": {
+      "nb": "I Åmotskogen ved Rena",
+      "en": "In the Åmot forest near Rena"
+    },
+    "summary": {
+      "nb": "Liten skogshytte i Åmotskogen, kort vei fra Rena og starten på Birkebeinerrennet.",
+      "en": "A small forest cabin in the Åmot woods, a short drive from Rena and the start of the Birkebeiner ski race."
+    },
+    "description": {
+      "nb": "Hytta har navnet sitt fra tiurleiken på åsen ovenfor, der fuglene spiller i aprilnettene. Skogen rundt er tett og mørk, med furu og gran om hverandre og stier som går i alle retninger.\n\nRena ligger tjue minutter unna, med butikker og tog. Herfra starter Birkebeinerrennet hvert år, og løypa over fjellet til Lillehammer er åpen for alle når rennet ikke går.\n\nHytta er liten og praktisk, med to soverom, et lite bad og en stue med vedovn. På terrassen står en grill og to solstoler.",
+      "en": "The cabin takes its name from the capercaillie lek on the ridge above, where the birds display on April nights. The forest around is dense and dark, with pine and spruce mixed together and paths in every direction.\n\nRena is twenty minutes away, with shops and trains. The Birkebeiner ski race starts here every year, and the trail over the mountain to Lillehammer is open to all when the race is not on.\n\nThe cabin is small and practical, with two bedrooms, a small bathroom and a living room with a wood stove. On the terrace there is a barbecue and two sun loungers."
+    },
+    "amenities": {
+      "nb": "Strøm\nVedovn\nBad med dusj\nTerrasse med grill\nSkiløyper i nærheten\nParkering",
+      "en": "Electricity\nWood stove\nBathroom with shower\nTerrace with barbecue\nSki trails nearby\nParking"
+    },
+    "category": "forest",
+    "region": "trysil",
+    "geo": {
+      "lat": 61.16,
+      "lng": 11.43
+    },
+    "sleeps": 4,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "areaM2": 44,
+    "priceNight": 1150,
+    "cleaningFee": 400,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "koppang-elvelia",
+    "name": {
+      "nb": "Elvelia",
+      "en": "Elvelia"
+    },
+    "location": {
+      "nb": "Over Glomma ved Koppang, Stor-Elvdal",
+      "en": "Above the Glomma near Koppang, Stor-Elvdal"
+    },
+    "summary": {
+      "nb": "Tømmerhytte i furulia over Glomma, med utsikt over Østerdalen og elgtråkk rett forbi huset.",
+      "en": "A log cabin on the pine slope above the Glomma, with views over Østerdalen and elk tracks right past the house."
+    },
+    "description": {
+      "nb": "Glomma er Norges lengste elv, og ved Koppang renner den bred og rolig gjennom dalen. Hytta står i lia på vestsida, med furuskog rundt og en åpning i trærne mot elva.\n\nØsterdalen er en av de beste elgdalene i landet. Om vinteren ser du sporene i snøen hver morgen, og i skumringen kommer dyrene ofte ned mot elva. Om høsten er det tyttebær i lyngen rundt hytta.\n\nTre soverom, ett bad, en stue med peis og et lite anneks med to ekstra senger. Togstasjonen på Koppang ligger ti minutter unna.",
+      "en": "The Glomma is Norway's longest river, and at Koppang it flows wide and calm through the valley. The cabin stands on the slope on the west side, with pine forest around and a gap in the trees towards the river.\n\nØsterdalen is one of the best valleys in the country for elk. In winter you see fresh tracks in the snow every morning, and at dusk the animals often come down towards the river. In autumn there are lingonberries in the heather around the cabin.\n\nThree bedrooms, one bathroom, a living room with a fireplace and a small annexe with two extra beds. Koppang railway station is ten minutes away."
+    },
+    "amenities": {
+      "nb": "Strøm\nPeis\nBad med dusj\nAnneks med to senger\nTerrasse\nBålplass\nWifi",
+      "en": "Electricity\nFireplace\nBathroom with shower\nAnnexe with two beds\nTerrace\nFire pit\nWi-Fi"
+    },
+    "category": "forest",
+    "region": "trysil",
+    "geo": {
+      "lat": 61.585,
+      "lng": 11.02
+    },
+    "sleeps": 8,
+    "bedrooms": 4,
+    "bathrooms": 1,
+    "areaM2": 92,
+    "priceNight": 1600,
+    "cleaningFee": 650,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "tylldalen-stabburet",
+    "name": {
+      "nb": "Stabburet i Tylldalen",
+      "en": "The Tylldalen Storehouse"
+    },
+    "location": {
+      "nb": "Tylldalen, Tynset",
+      "en": "Tylldalen, Tynset"
+    },
+    "summary": {
+      "nb": "Restaurert stabbur og bryggerhus på en gammel gard i Tylldalen, med Tronfjellet over dalen.",
+      "en": "A restored storehouse and brewhouse on an old farm in Tylldalen, with Tronfjellet rising over the valley."
+    },
+    "description": {
+      "nb": "Garden har vært i samme slekt i over tre hundre år, og stabburet og bryggerhuset er nå satt i stand for gjester. I bryggerhuset er det kjøkken og stue med åpen grue. Stabburet har to soverom i andre etasje, opp en smal trapp.\n\nTylldalen er en grønn, åpen dal med åkre og gamle gårder. Tronfjellet ruver i vest, og om sommeren kan du kjøre nesten helt til toppen og se over halve Østerdalen.\n\nVerten driver med sau, og i mai er det lam på jordet rett utenfor vinduet.",
+      "en": "The farm has been in the same family for more than three hundred years, and the storehouse and brewhouse have now been restored for guests. The brewhouse holds the kitchen and a living room with an open hearth. The storehouse has two bedrooms upstairs, up a narrow stair.\n\nTylldalen is a green, open valley of fields and old farms. Tronfjellet looms to the west, and in summer you can drive almost to the top and look out over half of Østerdalen.\n\nThe host keeps sheep, and in May there are lambs in the field right outside the window."
+    },
+    "amenities": {
+      "nb": "Strøm\nÅpen grue\nBad med dusj\nFullt utstyrt kjøkken\nEgg og lammekjøtt fra garden\nWifi\nParkering på tunet",
+      "en": "Electricity\nOpen hearth\nBathroom with shower\nFully equipped kitchen\nEggs and lamb from the farm\nWi-Fi\nParking in the yard"
+    },
+    "category": "farm",
+    "region": "trysil",
+    "geo": {
+      "lat": 62.118,
+      "lng": 10.8
+    },
+    "sleeps": 4,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "areaM2": 60,
+    "priceNight": 1350,
+    "cleaningFee": 500,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "ulvik-sjobua",
+    "name": {
+      "nb": "Sjøbua i Ulvik",
+      "en": "The Ulvik Sea House"
+    },
+    "location": {
+      "nb": "Ved Ulvikafjorden, Ulvik",
+      "en": "On the Ulvikafjord, Ulvik"
+    },
+    "summary": {
+      "nb": "Ombygd sjøbu på ei brygge i Ulvik, med eplehager i lia bak og fjorden rett under golvet.",
+      "en": "A converted sea house on a jetty in Ulvik, with apple orchards on the slope behind and the fjord right under the floor."
+    },
+    "description": {
+      "nb": "Sjøbua står på steinmur og stolper ut i fjorden, og når det er flo, hører du vannet slå mot muren under stua. Fra vinduene ser du innerst i Ulvikafjorden, der fjellsidene er så bratte at sola forsvinner tidlig om vinteren.\n\nI mai blomstrer frukttrærne i lia bak bua, og i september kan du kjøpe eple og sider fra gardene. Robåten ligger fortøyd ved trappa, og makrellen går inn i fjorden utpå sommeren.\n\nBua har to soverom på loftet, et lite bad og en stue med vedovn. Sentrum av Ulvik ligger ti minutter unna til fots.",
+      "en": "The sea house stands on a stone wall and posts out in the fjord, and at high tide you hear the water against the wall beneath the living room. From the windows you look up the inner Ulvikafjord, where the mountainsides are so steep the sun disappears early in winter.\n\nIn May the fruit trees on the slope behind blossom, and in September you can buy apples and cider from the farms. The rowing boat is moored by the steps, and mackerel come into the fjord in late summer.\n\nThere are two bedrooms in the loft, a small bathroom and a living room with a wood stove. Ulvik village is a ten-minute walk away."
+    },
+    "amenities": {
+      "nb": "Robåt\nBrygge\nStrøm\nVedovn\nBad med dusj\nFiskestenger\nWifi",
+      "en": "Rowing boat\nJetty\nElectricity\nWood stove\nBathroom with shower\nFishing rods\nWi-Fi"
+    },
+    "category": "coast",
+    "region": "fjords",
+    "geo": {
+      "lat": 60.572,
+      "lng": 6.93
+    },
+    "sleeps": 4,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "areaM2": 48,
+    "priceNight": 1650,
+    "cleaningFee": 600,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "lofthus-fruktgarden",
+    "name": {
+      "nb": "Fruktgarden i Lofthus",
+      "en": "The Lofthus Fruit Farm"
+    },
+    "location": {
+      "nb": "Lofthus, Ullensvang",
+      "en": "Lofthus, Ullensvang"
+    },
+    "summary": {
+      "nb": "Hvitt sveitserhus på en fruktgard i Lofthus, med morelltrær rundt huset og Folgefonna over Sørfjorden.",
+      "en": "A white Swiss-style house on a fruit farm in Lofthus, with cherry trees around it and the Folgefonna glacier across the Sørfjord."
+    },
+    "description": {
+      "nb": "Lofthus er kjent for frukthagene sine, som går i bratte terrasser ned mot Sørfjorden. Huset ligger midt i hagen, og i juli kan du plukke moreller rett fra trærne utenfor kjøkkenvinduet.\n\nPå andre siden av fjorden ligger Folgefonna, og om kvelden blir breen rosa i det siste lyset. Fra garden går den gamle Munketrappa opp fjellsida mot Hardangervidda, med over seks hundre steintrinn.\n\nHuset har fire soverom fordelt på to etasjer, et nytt bad og en stor veranda med utsikt over fjorden. Verten bor i nabohuset og selger saft og sider.",
+      "en": "Lofthus is known for its orchards, which climb in steep terraces above the Sørfjord. The house sits in the middle of the orchard, and in July you can pick cherries straight from the trees outside the kitchen window.\n\nAcross the fjord lies Folgefonna, and in the evening the glacier turns pink in the last light. From the farm the old Monks' Stairway climbs the mountainside towards Hardangervidda, with more than six hundred stone steps.\n\nThe house has four bedrooms over two floors, a new bathroom and a large veranda overlooking the fjord. The host lives next door and sells juice and cider."
+    },
+    "amenities": {
+      "nb": "Strøm\nStor veranda\nBad med dusj og badekar\nFullt utstyrt kjøkken\nVaskemaskin\nFrukt fra hagen i sesong\nWifi",
+      "en": "Electricity\nLarge veranda\nBathroom with shower and bath\nFully equipped kitchen\nWashing machine\nFruit from the orchard in season\nWi-Fi"
+    },
+    "category": "farm",
+    "region": "fjords",
+    "geo": {
+      "lat": 60.326,
+      "lng": 6.66
+    },
+    "sleeps": 8,
+    "bedrooms": 4,
+    "bathrooms": 1,
+    "areaM2": 130,
+    "priceNight": 2400,
+    "cleaningFee": 900,
+    "minNights": 3,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "balestrand-badehuset",
+    "name": {
+      "nb": "Badehuset",
+      "en": "The Bathing House"
+    },
+    "location": {
+      "nb": "Ved Sognefjorden, Balestrand",
+      "en": "On the Sognefjord, Balestrand"
+    },
+    "summary": {
+      "nb": "Lite trehus i dragestil rett ved Sognefjorden i Balestrand, med egen badetrapp og kajakk.",
+      "en": "A small dragon-style wooden house right on the Sognefjord in Balestrand, with its own swimming ladder and a kayak."
+    },
+    "description": {
+      "nb": "Balestrand ble et feriested for over hundre år siden, og bygda er full av trehus med dragehoder og utskjæringer. Badehuset er bygd i samme stil, på svaberget like over sjøen.\n\nSognefjorden er over tusen meter dyp her, og vannet er klart og kaldt. Om morgenen kan du ta et kort bad fra trappa, og om ettermiddagen padle kajakk inn i Fjærlandsfjorden. Ferja og ekspressbåten går fra kaia i sentrum.\n\nHuset har ett soverom med dobbeltseng, en sovesofa i stua og et lite bad. Fra sengen ser du rett ut på fjorden.",
+      "en": "Balestrand became a holiday resort more than a hundred years ago, and the village is full of wooden houses with dragon heads and carvings. The bathing house is built in the same style, on the smooth rock just above the sea.\n\nThe Sognefjord is more than a thousand metres deep here, and the water is clear and cold. In the morning you can take a quick dip from the steps, and in the afternoon paddle a kayak towards the Fjærlandsfjord. The ferry and the express boat leave from the quay in the village.\n\nThe house has one bedroom with a double bed, a sofa bed in the living room and a small bathroom. From the bed you look straight out over the fjord."
+    },
+    "amenities": {
+      "nb": "Badetrapp til sjøen\nKajakk\nStrøm\nVarmepumpe\nBad med dusj\nGrill\nWifi",
+      "en": "Swimming ladder into the sea\nKayak\nElectricity\nHeat pump\nBathroom with shower\nBarbecue\nWi-Fi"
+    },
+    "category": "coast",
+    "region": "fjords",
+    "geo": {
+      "lat": 61.204,
+      "lng": 6.533
+    },
+    "sleeps": 3,
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "areaM2": 34,
+    "priceNight": 1500,
+    "cleaningFee": 500,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "undredal-naustloftet",
+    "name": {
+      "nb": "Naustloftet",
+      "en": "The Boathouse Loft"
+    },
+    "location": {
+      "nb": "Undredal, Aurland",
+      "en": "Undredal, Aurland"
+    },
+    "summary": {
+      "nb": "Loft over et naust i Undredal, den lille geitostbygda ved Aurlandsfjorden.",
+      "en": "A loft above a boathouse in Undredal, the small goat-cheese village on the Aurlandsfjord."
+    },
+    "description": {
+      "nb": "Undredal har en av de minste stavkirkene i landet, flere geiter enn folk og en ost som er kjent langt utenfor fjorden. Naustet står nede ved sjøen, og loftet er innredet med furupanel, skråtak og ett stort vindu mot vannet.\n\nHerfra ser du båtene som går mellom Flåm og Gudvangen, og om kvelden blir fjorden blank og stille. Det er kort vei til ysteriet, og om sommeren kan du gå opp til stølene i dalen ovenfor bygda.\n\nLoftet har en dobbeltseng og en køye, et lite kjøkken og eget bad i første etasje.",
+      "en": "Undredal has one of the smallest stave churches in the country, more goats than people and a cheese known far beyond the fjord. The boathouse stands down by the water, and the loft is fitted out with pine panelling, a sloping ceiling and one large window facing the fjord.\n\nFrom here you watch the boats travelling between Flåm and Gudvangen, and in the evening the fjord turns smooth and still. The dairy is close by, and in summer you can walk up to the summer farms in the valley above the village.\n\nThe loft has a double bed and a bunk, a small kitchen and its own bathroom on the ground floor."
+    },
+    "amenities": {
+      "nb": "Utsikt over fjorden\nStrøm\nPanelovner\nBad med dusj\nKjøkkenkrok\nKajakkutleie i nærheten",
+      "en": "Fjord view\nElectricity\nPanel heaters\nBathroom with shower\nKitchenette\nKayak hire nearby"
+    },
+    "category": "coast",
+    "region": "fjords",
+    "geo": {
+      "lat": 60.952,
+      "lng": 7.104
+    },
+    "sleeps": 4,
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "areaM2": 30,
+    "priceNight": 1350,
+    "cleaningFee": 450,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "rosendal-bryggehuset",
+    "name": {
+      "nb": "Bryggehuset",
+      "en": "The Wharf House"
+    },
+    "location": {
+      "nb": "Ved Hardangerfjorden, Rosendal",
+      "en": "On the Hardangerfjord, Rosendal"
+    },
+    "summary": {
+      "nb": "Stort bryggehus i Rosendal med båt, brygge og Folgefonna-halvøya rett bak.",
+      "en": "A large wharf house in Rosendal with a boat, a jetty and the Folgefonna peninsula rising behind."
+    },
+    "description": {
+      "nb": "Bryggehuset ligger ytterst i bukta ved Rosendal, med Hardangerfjorden foran og bratte fjell bak. Første etasje var en gang lager for sild og salt, og bjelkene i taket er fortsatt mørke av tjære.\n\nMed båten kan du kjøre ut til holmene i fjorden og fiske torsk og makrell. Til fots går du på ti minutter inn til baroniet og rosehagen, og stien opp mot fjellet starter nesten fra døra.\n\nHuset har fem soverom, to bad og en lang stue med vindu mot sjøen. Det passer godt for to familier.",
+      "en": "The wharf house stands at the outer edge of the bay at Rosendal, with the Hardangerfjord in front and steep mountains behind. The ground floor was once a store for herring and salt, and the ceiling beams are still dark with tar.\n\nWith the boat you can head out to the islets in the fjord and fish for cod and mackerel. On foot you reach the barony and its rose garden in ten minutes, and the path up into the mountains starts almost at the door.\n\nThe house has five bedrooms, two bathrooms and a long living room with windows facing the sea. It suits two families well."
+    },
+    "amenities": {
+      "nb": "Båt med motor\nBrygge\nStrøm\nTo bad\nPeis\nFiskeutstyr\nVaskemaskin\nWifi",
+      "en": "Motor boat\nJetty\nElectricity\nTwo bathrooms\nFireplace\nFishing gear\nWashing machine\nWi-Fi"
+    },
+    "category": "coast",
+    "region": "fjords",
+    "geo": {
+      "lat": 59.988,
+      "lng": 6.001
+    },
+    "sleeps": 11,
+    "bedrooms": 5,
+    "bathrooms": 2,
+    "areaM2": 170,
+    "priceNight": 3400,
+    "cleaningFee": 1300,
+    "minNights": 3,
+    "payment": {
+      "nb": "Bankoverføring. Et depositum ved bekreftelse og resten før ankomst. Detaljer kommer i bekreftelsen.",
+      "en": "Bank transfer. A deposit on confirmation and the rest before arrival. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "solvorn-tunet",
+    "name": {
+      "nb": "Tunet over Solvorn",
+      "en": "The Yard above Solvorn"
+    },
+    "location": {
+      "nb": "Solvorn, Luster",
+      "en": "Solvorn, Luster"
+    },
+    "summary": {
+      "nb": "Gammel gard over Solvorn, med eldhus, låve og utsikt over Lustrafjorden til Urnes.",
+      "en": "An old farm above Solvorn, with a bake house, a barn and a view over the Lustrafjord to Urnes."
+    },
+    "description": {
+      "nb": "Garden ligger i den bratte bakken over Solvorn, der de hvite husene står tett ned mot fjorden. Fra tunet ser du rett over til Urnes og den eldste stavkirka i landet. Ferja går over på et kvarter.\n\nDu leier våningshuset fra 1880-åra, med tre soverom, en stue med vedovn og et kjøkken med utsikt. I eldhuset står en bakerovn som fortsatt kan fyres.\n\nUnder tunet går en sti ned til sjøen og en liten badeplass. Om høsten henger det plommer og eple i hagen.",
+      "en": "The farm lies on the steep slope above Solvorn, where the white houses crowd down to the fjord. From the yard you look straight across to Urnes and the oldest stave church in the country. The ferry crosses in a quarter of an hour.\n\nYou rent the farmhouse from the 1880s, with three bedrooms, a living room with a wood stove and a kitchen with a view. In the bake house there is an oven that can still be fired.\n\nBelow the yard a path leads down to the sea and a small swimming spot. In autumn there are plums and apples in the garden."
+    },
+    "amenities": {
+      "nb": "Strøm\nVedovn\nBakerovn i eldhuset\nBad med dusj\nHage med frukttrær\nSti til badeplass\nWifi",
+      "en": "Electricity\nWood stove\nBaking oven in the bake house\nBathroom with shower\nGarden with fruit trees\nPath to a swimming spot\nWi-Fi"
+    },
+    "category": "farm",
+    "region": "fjords",
+    "geo": {
+      "lat": 61.305,
+      "lng": 7.245
+    },
+    "sleeps": 6,
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "areaM2": 90,
+    "priceNight": 1950,
+    "cleaningFee": 700,
+    "minNights": 3,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "leikanger-skrahuset",
+    "name": {
+      "nb": "Skråhuset",
+      "en": "The Slope House"
+    },
+    "location": {
+      "nb": "Leikanger, Sogndal",
+      "en": "Leikanger, Sogndal"
+    },
+    "summary": {
+      "nb": "Arkitekttegnet hytte i fruktliene over Leikanger, med glass mot Sognefjorden og sol fra morgen til kveld.",
+      "en": "An architect-designed cabin on the orchard slopes above Leikanger, with glass facing the Sognefjord and sun from morning to night."
+    },
+    "description": {
+      "nb": "Leikanger ligger på solsida av Sognefjorden, og fruktliene her får mer sol enn nesten noe annet sted på Vestlandet. Hytta følger terrenget i tre trinn, med en stor glassvegg mot fjorden på hvert nivå.\n\nFra sofaen ser du rett over Sognefjorden, og om kvelden går båtene forbi som små lys langt der nede. Utenfor står epletrærne helt inntil terrassen.\n\nInne er det betong, eik og hvite vegger, en peis med glass på tre sider og fire soverom. Det er fem minutter til butikk og kai, og kort vei til Sogndal.",
+      "en": "Leikanger is on the sunny side of the Sognefjord, and the orchard slopes here get more sun than almost anywhere else in western Norway. The cabin follows the terrain in three steps, with a large glass wall facing the fjord on each level.\n\nFrom the sofa you look straight across the Sognefjord, and at night the boats pass like small lights far below. Outside, the apple trees grow right up to the terrace.\n\nInside there is concrete, oak and white walls, a fireplace glazed on three sides and four bedrooms. It is five minutes to the shop and the quay, and a short drive to Sogndal."
+    },
+    "amenities": {
+      "nb": "Glassvegg mot fjorden\nPeis\nTo bad\nBadstue\nGulvvarme\nOppvaskmaskin\nLadepunkt for elbil\nFiber og wifi",
+      "en": "Glass wall facing the fjord\nFireplace\nTwo bathrooms\nSauna\nUnderfloor heating\nDishwasher\nEV charger\nFibre broadband and Wi-Fi"
+    },
+    "category": "modern",
+    "region": "fjords",
+    "geo": {
+      "lat": 61.19,
+      "lng": 6.83
+    },
+    "sleeps": 8,
+    "bedrooms": 4,
+    "bathrooms": 2,
+    "areaM2": 160,
+    "priceNight": 4600,
+    "cleaningFee": 1600,
+    "minNights": 3,
+    "payment": {
+      "nb": "Bankoverføring. Et depositum ved bekreftelse og resten før ankomst. Detaljer kommer i bekreftelsen.",
+      "en": "Bank transfer. A deposit on confirmation and the rest before arrival. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "oystese-fjordkuben",
+    "name": {
+      "nb": "Fjordkuben",
+      "en": "The Fjord Cube"
+    },
+    "location": {
+      "nb": "Over Øystese, Kvam",
+      "en": "Above Øystese, Kvam"
+    },
+    "summary": {
+      "nb": "Liten arkitektkube i lia over Øystese, med ett stort vindu mot Hardangerfjorden og Folgefonna.",
+      "en": "A small architect-designed cube on the slope above Øystese, with one large window facing the Hardangerfjord and Folgefonna."
+    },
+    "description": {
+      "nb": "Kuben er bygd for to, med alt samlet i ett rom: seng, kjøkken og en lav benk langs vinduet. Hele fronten er ett glassfelt, og fra sengen ser du over Hardangerfjorden til Folgefonna.\n\nUtsiden er kledd med kortenstål som har rustet til en varm, brun farge. Taket er dekket med sedum som blomstrer gult om sommeren.\n\nDet er et lite bad med dusj bak kjøkkenveggen og en utedusj på terrassen. Til Øystese og fjorden er det fem minutter med bil, og Bergen ligger halvannen time unna.",
+      "en": "The cube is built for two, with everything in one room: bed, kitchen and a low bench along the window. The whole front is a single pane of glass, and from the bed you look over the Hardangerfjord to Folgefonna.\n\nThe outside is clad in weathering steel that has rusted to a warm brown. The roof is covered in sedum, which flowers yellow in summer.\n\nThere is a small shower room behind the kitchen wall and an outdoor shower on the terrace. Øystese and the fjord are five minutes away by car, and Bergen is an hour and a half away."
+    },
+    "amenities": {
+      "nb": "Panoramavindu\nStrøm\nGulvvarme\nBad med dusj\nUtedusj\nKjøkkenkrok\nWifi",
+      "en": "Panoramic window\nElectricity\nUnderfloor heating\nShower room\nOutdoor shower\nKitchenette\nWi-Fi"
+    },
+    "category": "modern",
+    "region": "fjords",
+    "geo": {
+      "lat": 60.395,
+      "lng": 6.215
+    },
+    "sleeps": 2,
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "areaM2": 26,
+    "priceNight": 2700,
+    "cleaningFee": 700,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "hodlekve-fjellstua",
+    "name": {
+      "nb": "Fjellstua på Hodlekve",
+      "en": "The Hodlekve Mountain Lodge"
+    },
+    "location": {
+      "nb": "Hodlekve, Sogndal · 750 moh.",
+      "en": "Hodlekve, Sogndal · 750 m"
+    },
+    "summary": {
+      "nb": "Fjellhytte ved skisenteret på Hodlekve, med toppturer i alle retninger og Sogndal tjue minutter unna.",
+      "en": "A mountain cabin by the Hodlekve ski centre, with ski touring in every direction and Sogndal twenty minutes away."
+    },
+    "description": {
+      "nb": "Hodlekve er et lite skisenter med lange bakker og mye snø, og her starter mange av de beste toppturene i Sogn. Hytta ligger like ved parkeringen, med fjellene rett utenfor døra.\n\nOm vinteren går du opp på feller om morgenen og kjører ned i løssnø før lunsj. Om sommeren er det stier mot toppene rundt, og om høsten ser du utover Sognefjorden og breene langt inne.\n\nHytta har fire soverom, en stor gang med tørkeskap og en stue med vedovn og vinduer mot fjellet.",
+      "en": "Hodlekve is a small ski centre with long runs and lots of snow, and many of the best ski tours in Sogn start here. The cabin is close to the car park, with the mountains right outside the door.\n\nIn winter you skin up in the morning and ski powder before lunch. In summer paths lead up to the surrounding peaks, and in autumn you can see out over the Sognefjord and the glaciers far inland.\n\nThe cabin has four bedrooms, a large hallway with a drying cabinet and a living room with a wood stove and windows facing the mountains."
+    },
+    "amenities": {
+      "nb": "Strøm\nVedovn\nTørkeskap\nBad med dusj\nSkirom\nNær skiheis\nParkering",
+      "en": "Electricity\nWood stove\nDrying cabinet\nBathroom with shower\nSki room\nClose to the ski lift\nParking"
+    },
+    "category": "mountain",
+    "region": "fjords",
+    "geo": {
+      "lat": 61.292,
+      "lng": 6.993
+    },
+    "sleeps": 8,
+    "bedrooms": 4,
+    "bathrooms": 1,
+    "areaM2": 82,
+    "priceNight": 2000,
+    "cleaningFee": 800,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "eidfjordvatnet-strandbu",
+    "name": {
+      "nb": "Strandbua",
+      "en": "Strandbua"
+    },
+    "location": {
+      "nb": "Ved Eidfjordvatnet, Eidfjord",
+      "en": "By Lake Eidfjordvatnet, Eidfjord"
+    },
+    "summary": {
+      "nb": "Hytte ved Eidfjordvatnet, med robåt, sandstrand og Måbødalen og Vøringsfossen like innenfor.",
+      "en": "A cabin by Lake Eidfjordvatnet, with a rowing boat, a sandy beach and the Måbø valley and Vøringsfossen just beyond."
+    },
+    "description": {
+      "nb": "Eidfjordvatnet ligger mellom Eidfjord og Øvre Eidfjord, omringet av bratte fjellvegger med fossefall. Vannet er grønt av breslam, og stranda nedenfor hytta har fin, grå sand.\n\nMed robåten ror du langs land og fisker ørret. På bilen tar det et kvarter opp gjennom Måbødalen til Vøringsfossen, og derfra fortsetter veien opp på Hardangervidda.\n\nHytta er enkel og lys, med to soverom, et lite bad og en terrasse som får sol langt utover ettermiddagen. Til butikken i Eidfjord er det sju minutter.",
+      "en": "Eidfjordvatnet lies between Eidfjord and Øvre Eidfjord, surrounded by steep rock walls and waterfalls. The water is green with glacial silt, and the beach below the cabin has fine grey sand.\n\nWith the rowing boat you can follow the shore and fish for trout. By car it is a quarter of an hour up through the Måbø valley to Vøringsfossen, and from there the road continues up onto Hardangervidda.\n\nThe cabin is simple and bright, with two bedrooms, a small bathroom and a terrace that gets sun well into the afternoon. The shop in Eidfjord is seven minutes away."
+    },
+    "amenities": {
+      "nb": "Robåt\nSandstrand\nStrøm\nVarmepumpe\nBad med dusj\nTerrasse\nGrill",
+      "en": "Rowing boat\nSandy beach\nElectricity\nHeat pump\nBathroom with shower\nTerrace\nBarbecue"
+    },
+    "category": "lake",
+    "region": "fjords",
+    "geo": {
+      "lat": 60.444,
+      "lng": 7.104
+    },
+    "sleeps": 4,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "areaM2": 46,
+    "priceNight": 1300,
+    "cleaningFee": 500,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "urke-naustet",
+    "name": {
+      "nb": "Naustet på Urke",
+      "en": "The Urke Boathouse"
+    },
+    "location": {
+      "nb": "Urke ved Hjørundfjorden, Ørsta",
+      "en": "Urke on the Hjørundfjord, Ørsta"
+    },
+    "summary": {
+      "nb": "Ombygd naust i Urke, med Sunnmørsalpene rett opp fra fjorden og toppene på rekke i vinduet.",
+      "en": "A converted boathouse in Urke, with the Sunnmøre Alps rising straight from the fjord and a row of peaks in the window."
+    },
+    "description": {
+      "nb": "I Hjørundfjorden går fjellene rett opp fra sjøen, og fra naustet ser du toppene stå i rekke på andre siden. Stien til Saksa starter like bak bygda, og om våren kommer folk fra hele Europa for å gå toppturer på ski.\n\nNaustet har stue og kjøkken i første etasje, med doble dører som kan åpnes rett mot fjorden. Oppe på loftet er det to soverom under skråtaket. Robåten ligger på slippen, og det er fisk å få rett utenfor.\n\nFerja over fjorden går fra Lekneset like ved bygda. Butikken ligger i Sæbø på andre siden.",
+      "en": "In the Hjørundfjord the mountains climb straight out of the sea, and from the boathouse you see the peaks lined up on the far side. The path up Saksa starts just behind the village, and in spring people come from all over Europe for ski touring.\n\nThe boathouse has a living room and kitchen on the ground floor, with double doors that open straight onto the fjord. Up in the loft there are two bedrooms under the sloping roof. The rowing boat sits on the slipway, and there are fish to be had just outside.\n\nThe ferry across the fjord leaves from Lekneset, just outside the village. The nearest shop is in Sæbø on the other side."
+    },
+    "amenities": {
+      "nb": "Robåt\nSlipp og brygge\nStrøm\nVedovn\nBad med dusj\nFiskeutstyr\nWifi",
+      "en": "Rowing boat\nSlipway and jetty\nElectricity\nWood stove\nBathroom with shower\nFishing gear\nWi-Fi"
+    },
+    "category": "coast",
+    "region": "sunnmore",
+    "geo": {
+      "lat": 62.212,
+      "lng": 6.578
+    },
+    "sleeps": 5,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "areaM2": 54,
+    "priceNight": 1750,
+    "cleaningFee": 650,
+    "minNights": 3,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "runde-fuglefjellet",
+    "name": {
+      "nb": "Huset ved fuglefjellet",
+      "en": "The House by the Bird Cliff"
+    },
+    "location": {
+      "nb": "Runde, Herøy",
+      "en": "Runde, Herøy"
+    },
+    "summary": {
+      "nb": "Hvitt trehus på Runde, med lundefugl over taket og havet helt ut til horisonten.",
+      "en": "A white wooden house on Runde, with puffins overhead and the open sea all the way to the horizon."
+    },
+    "description": {
+      "nb": "Runde er det sørligste store fuglefjellet i Norge. Fra april til august hekker tusenvis av lunder, havsuler og krykkjer i bergveggene, og stiene opp på øya går rett forbi koloniene.\n\nHuset ligger i den lille bygda ved kaia, med havet rett foran og en hage med steingjerde rundt. Fra stuevinduet ser du båtene komme inn fra fiske, og om høsten kan stormene bli dramatiske.\n\nTre soverom, ett bad og et kjøkken med langbord. Runde er knyttet til fastlandet med bru, og Ålesund ligger en drøy time unna.",
+      "en": "Runde is the southernmost major bird cliff in Norway. From April to August thousands of puffins, gannets and kittiwakes nest on the cliffs, and the paths up the island pass right by the colonies.\n\nThe house stands in the small settlement by the quay, with the sea in front and a garden enclosed by a stone wall. From the living room window you watch boats come in from fishing, and the autumn storms can be dramatic.\n\nThree bedrooms, one bathroom and a kitchen with a long table. Runde is linked to the mainland by bridge, and Ålesund is just over an hour away."
+    },
+    "amenities": {
+      "nb": "Havutsikt\nStrøm\nVarmepumpe\nBad med dusj\nVaskemaskin\nKikkert\nHage\nWifi",
+      "en": "Sea view\nElectricity\nHeat pump\nBathroom with shower\nWashing machine\nBinoculars\nGarden\nWi-Fi"
+    },
+    "category": "coast",
+    "region": "sunnmore",
+    "geo": {
+      "lat": 62.392,
+      "lng": 5.646
+    },
+    "sleeps": 6,
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "areaM2": 95,
+    "priceNight": 1600,
+    "cleaningFee": 650,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "bud-fiskarhuset",
+    "name": {
+      "nb": "Fiskarhuset på Bud",
+      "en": "The Bud Fisherman's House"
+    },
+    "location": {
+      "nb": "Bud, Hustadvika",
+      "en": "Bud, Hustadvika"
+    },
+    "summary": {
+      "nb": "Gammelt fiskarhus i Bud, ytterst mot Hustadvika, med brygge og storhavet rett utenfor.",
+      "en": "An old fisherman's house in Bud, facing the open sea at Hustadvika, with a jetty right outside."
+    },
+    "description": {
+      "nb": "Bud var i sin tid et av de største fiskeværene på kysten. Huset står ved den gamle havna, og fra kjøkkenvinduet ser du rett ut på Hustadvika, et av de mest værharde havstykkene i landet.\n\nPå rolige dager kan du ro ut og fiske sei og torsk. På urolige dager sitter du inne og ser bølgene brekke over skjærene. Atlanterhavsvegen ligger en halvtimes kjøretur nordover langs kysten.\n\nHuset har fire soverom, en stue med vedovn og en glassveranda mot havet. Det er butikk og kafé i bygda.",
+      "en": "Bud was once one of the largest fishing villages on the coast. The house stands by the old harbour, and from the kitchen window you look straight out over Hustadvika, one of the most exposed stretches of sea in the country.\n\nOn calm days you can row out and fish for saithe and cod. On rough days you stay inside and watch the waves break over the skerries. The Atlantic Road is half an hour's drive north along the coast.\n\nThe house has four bedrooms, a living room with a wood stove and a glazed veranda facing the sea. There is a shop and a café in the village."
+    },
+    "amenities": {
+      "nb": "Brygge\nRobåt\nStrøm\nVedovn\nGlassveranda\nBad med dusj\nFiskeutstyr\nWifi",
+      "en": "Jetty\nRowing boat\nElectricity\nWood stove\nGlazed veranda\nBathroom with shower\nFishing gear\nWi-Fi"
+    },
+    "category": "coast",
+    "region": "sunnmore",
+    "geo": {
+      "lat": 62.905,
+      "lng": 6.915
+    },
+    "sleeps": 8,
+    "bedrooms": 4,
+    "bathrooms": 1,
+    "areaM2": 120,
+    "priceNight": 2200,
+    "cleaningFee": 850,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "innfjorden-sjokanten",
+    "name": {
+      "nb": "Sjøkanten",
+      "en": "Sjøkanten"
+    },
+    "location": {
+      "nb": "Innfjorden, Rauma",
+      "en": "Innfjorden, Rauma"
+    },
+    "summary": {
+      "nb": "Lite sjøhus innerst i Innfjorden, med Romsdalsalpene rundt deg og bading fra svaberget.",
+      "en": "A small sea house at the head of Innfjorden, surrounded by the Romsdal Alps, with swimming from the rocks."
+    },
+    "description": {
+      "nb": "Innfjorden er en smal arm av Romsdalsfjorden, med høye, spisse fjell på alle kanter. Huset ligger på et svaberg ved sjøen, og du kan bade rett fra trappa når tidevannet står høyt.\n\nHerfra er det kort vei til noen av de beste fjellturene i Romsdal, og Romsdalseggen ender nede i Åndalsnes, et kvarter unna. Om kvelden kan du sitte på svaberget og se lyset forsvinne bak tindene.\n\nHuset har to soverom, et lite bad og en stue med vedovn og vindu mot fjorden.",
+      "en": "Innfjorden is a narrow arm of the Romsdalsfjord, with tall, sharp mountains on every side. The house sits on a smooth rock by the sea, and at high tide you can swim straight from the steps.\n\nSome of the best mountain walks in Romsdal are close by, and the Romsdalseggen ridge walk ends in Åndalsnes, a quarter of an hour away. In the evening you can sit on the rocks and watch the light leave the peaks.\n\nThe house has two bedrooms, a small bathroom and a living room with a wood stove and a window facing the fjord."
+    },
+    "amenities": {
+      "nb": "Badetrapp\nStrøm\nVedovn\nBad med dusj\nKajakk\nGrill\nWifi",
+      "en": "Swimming steps\nElectricity\nWood stove\nBathroom with shower\nKayak\nBarbecue\nWi-Fi"
+    },
+    "category": "coast",
+    "region": "sunnmore",
+    "geo": {
+      "lat": 62.502,
+      "lng": 7.566
+    },
+    "sleeps": 4,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "areaM2": 42,
+    "priceNight": 1400,
+    "cleaningFee": 500,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "isterdalen-tindebu",
+    "name": {
+      "nb": "Tindebu i Isterdalen",
+      "en": "Tindebu in Isterdalen"
+    },
+    "location": {
+      "nb": "Isterdalen, Rauma",
+      "en": "Isterdalen, Rauma"
+    },
+    "summary": {
+      "nb": "Fjellhytte i Isterdalen, under Trollstigen og med Kongen, Dronninga og Bispen over deg.",
+      "en": "A mountain cabin in Isterdalen, below Trollstigen, with the King, the Queen and the Bishop peaks above you."
+    },
+    "description": {
+      "nb": "Isterdalen er dalen som fører opp til Trollstigen, og veggene på begge sider er så høye at du må legge hodet bakover for å se toppene. Hytta står i et lite bjørkeholt ved elva, en snau kilometer fra veien.\n\nTrollstigen er åpen fra mai til oktober. Om vinteren er dalen stille, og da kommer topptur-folket hit for å gå på ski fra dalbunnen. Om sommeren går stier opp i fjellsidene, og Stigfossen dundrer innerst i dalen.\n\nHytta har tre soverom, et lite bad og en stue med vedovn. Åndalsnes ligger femten minutter unna.",
+      "en": "Isterdalen is the valley that leads up to Trollstigen, and the walls on both sides are so high you have to tip your head back to see the tops. The cabin stands in a small birch grove by the river, just under a kilometre from the road.\n\nThe Trollstigen road is open from May to October. In winter the valley is quiet, and ski tourers come here to climb from the valley floor. In summer paths lead up the mountainsides, and the Stigfossen waterfall thunders at the head of the valley.\n\nThe cabin has three bedrooms, a small bathroom and a living room with a wood stove. Åndalsnes is fifteen minutes away."
+    },
+    "amenities": {
+      "nb": "Strøm\nVedovn\nBad med dusj\nTørkeskap\nBålplass ved elva\nKart og turbøker\nParkering",
+      "en": "Electricity\nWood stove\nBathroom with shower\nDrying cabinet\nFire pit by the river\nMaps and guidebooks\nParking"
+    },
+    "category": "mountain",
+    "region": "sunnmore",
+    "geo": {
+      "lat": 62.491,
+      "lng": 7.673
+    },
+    "sleeps": 6,
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "areaM2": 66,
+    "priceNight": 1850,
+    "cleaningFee": 700,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "strandafjellet-loypebu",
+    "name": {
+      "nb": "Løypebua",
+      "en": "Løypebua"
+    },
+    "location": {
+      "nb": "Strandafjellet, Stranda · 600 moh.",
+      "en": "Strandafjellet, Stranda · 600 m"
+    },
+    "summary": {
+      "nb": "Fjellhytte på Strandafjellet, med alpinbakkene rett ved og utsikt ned mot Storfjorden.",
+      "en": "A mountain cabin on Strandafjellet, right by the ski slopes, with a view down to the Storfjord."
+    },
+    "description": {
+      "nb": "Strandafjellet er kjent for løssnø og bratte nedkjøringer helt ned mot fjorden. Hytta ligger nær heisene, og fra toppen av bakkene ser du Storfjorden ligge blank under deg.\n\nOm vinteren er dagene korte, men lyset over fjordene er lyserødt og blått i timevis. Om sommeren er fjellet åpent for turgåing, og det er sti til flere topper rett fra hyttefeltet.\n\nHytta har fire soverom, to bad og en stue med peis. Skirommet har plass til ski og støvler for hele familien.",
+      "en": "Strandafjellet is known for powder snow and steep runs that drop almost to the fjord. The cabin is close to the lifts, and from the top of the slopes you see the Storfjord lying smooth below.\n\nWinter days are short, but the light over the fjords stays pink and blue for hours. In summer the mountain is open for walking, and paths lead to several peaks straight from the cabin area.\n\nThe cabin has four bedrooms, two bathrooms and a living room with a fireplace. The ski room holds skis and boots for the whole family."
+    },
+    "amenities": {
+      "nb": "Nær skiheis\nStrøm\nPeis\nTo bad\nSkirom\nTørkeskap\nWifi\nParkering",
+      "en": "Close to the ski lifts\nElectricity\nFireplace\nTwo bathrooms\nSki room\nDrying cabinet\nWi-Fi\nParking"
+    },
+    "category": "mountain",
+    "region": "sunnmore",
+    "geo": {
+      "lat": 62.29,
+      "lng": 6.835
+    },
+    "sleeps": 9,
+    "bedrooms": 4,
+    "bathrooms": 2,
+    "areaM2": 104,
+    "priceNight": 2500,
+    "cleaningFee": 950,
+    "minNights": 3,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  },
+  {
+    "slug": "eidsvatnet-utkikken",
+    "name": {
+      "nb": "Utkikken",
+      "en": "Utkikken"
+    },
+    "location": {
+      "nb": "Ved Eidsvatnet, Eidsdal",
+      "en": "By Lake Eidsvatnet, Eidsdal"
+    },
+    "summary": {
+      "nb": "Arkitekttegnet hytte ved Eidsvatnet, midt på Ørnevegen mellom Geiranger og Valldal.",
+      "en": "An architect-designed cabin by Lake Eidsvatnet, halfway along the Eagle Road between Geiranger and Valldal."
+    },
+    "description": {
+      "nb": "Utkikken er bygd som en lang, smal kropp som stikker ut over skråningen, med et glassparti i enden mot vannet. Under den svevende delen er det tørr plass til ved og kajakker.\n\nEidsdal ligger midt på den gamle turistruta mellom Geiranger og Valldal. Om sommeren kjører du Ørnevegen ned til Geirangerfjorden på en halvtime, og om vinteren er det stille ved vannet, med skiløyper over isen.\n\nHytta har tre soverom, to bad, badstue med vindu mot vannet og en stue med peis. Alt inne er i lys furu og grå skifer.",
+      "en": "Utkikken is built as a long, narrow volume that cantilevers out over the slope, with a glazed end facing the lake. Under the overhang there is dry space for firewood and kayaks.\n\nEidsdal lies halfway along the old tourist route between Geiranger and Valldal. In summer you drive the Eagle Road down to the Geirangerfjord in half an hour, and in winter it is quiet by the lake, with ski tracks across the ice.\n\nThe cabin has three bedrooms, two bathrooms, a sauna with a window onto the lake and a living room with a fireplace. Everything inside is pale pine and grey slate."
+    },
+    "amenities": {
+      "nb": "Glassparti mot vannet\nBadstue\nTo bad\nPeis\nGulvvarme\nTo kajakker\nFiber og wifi\nLadepunkt for elbil",
+      "en": "Glazed end facing the lake\nSauna\nTwo bathrooms\nFireplace\nUnderfloor heating\nTwo kayaks\nFibre broadband and Wi-Fi\nEV charger"
+    },
+    "category": "modern",
+    "region": "sunnmore",
+    "geo": {
+      "lat": 62.195,
+      "lng": 7.14
+    },
+    "sleeps": 6,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "areaM2": 135,
+    "priceNight": 4200,
+    "cleaningFee": 1500,
+    "minNights": 3,
+    "payment": {
+      "nb": "Bankoverføring. Et depositum ved bekreftelse og resten senest en måned før ankomst.",
+      "en": "Bank transfer. A deposit on confirmation and the rest no later than a month before arrival."
+    }
+  },
+  {
+    "slug": "godoya-havglasset",
+    "name": {
+      "nb": "Havglasset",
+      "en": "Havglasset"
+    },
+    "location": {
+      "nb": "Godøya, Giske",
+      "en": "Godøya, Giske"
+    },
+    "summary": {
+      "nb": "Moderne hytte på Godøya med glassvegg mot havet, fyret på Alnes i nærheten og Ålesund en halvtime unna.",
+      "en": "A modern cabin on Godøya with a glass wall facing the sea, Alnes lighthouse nearby and Ålesund half an hour away."
+    },
+    "description": {
+      "nb": "Godøya er en av de ytterste øyene utenfor Ålesund, med Godøyfjellet midt på øya og havet rundt. Hytta er lav og bred, kledd med tjærebrent tre, og hele fronten er glass mot havet i nordvest.\n\nOm vinteren kommer stormene rett inn fra havet, og det er en egen opplevelse å sitte inne ved peisen og se på. Om sommeren går sola ned i havet like før midnatt. Fyret på Alnes ligger på samme øy, og stien over Godøyfjellet gir utsikt over hele skjærgården.\n\nFire soverom, to bad og en utendørs badestamp på terrassen.",
+      "en": "Godøya is one of the outermost islands off Ålesund, with Godøyfjellet in the middle and the sea all around. The cabin is low and wide, clad in tar-black wood, and its whole front is glass facing the sea to the north-west.\n\nIn winter storms roll straight in from the ocean, and sitting by the fire watching them is something in itself. In summer the sun sets in the sea just before midnight. Alnes lighthouse is on the same island, and the path over Godøyfjellet looks out over the whole archipelago.\n\nFour bedrooms, two bathrooms and an outdoor hot tub on the terrace."
+    },
+    "amenities": {
+      "nb": "Glassvegg mot havet\nUtendørs badestamp\nPeis\nTo bad\nGulvvarme\nOppvaskmaskin\nFiber og wifi",
+      "en": "Glass wall facing the sea\nOutdoor hot tub\nFireplace\nTwo bathrooms\nUnderfloor heating\nDishwasher\nFibre broadband and Wi-Fi"
+    },
+    "category": "modern",
+    "region": "sunnmore",
+    "geo": {
+      "lat": 62.482,
+      "lng": 6.034
+    },
+    "sleeps": 8,
+    "bedrooms": 4,
+    "bathrooms": 2,
+    "areaM2": 150,
+    "priceNight": 4800,
+    "cleaningFee": 1700,
+    "minNights": 3,
+    "payment": {
+      "nb": "Bankoverføring. Et depositum ved bekreftelse og resten senest en måned før ankomst.",
+      "en": "Bank transfer. A deposit on confirmation and the rest no later than a month before arrival."
+    }
+  },
+  {
+    "slug": "tafjordfjella-koia",
+    "name": {
+      "nb": "Tafjordkoia",
+      "en": "Tafjord Hut"
+    },
+    "location": {
+      "nb": "Tafjordfjella, Fjord · 1 000 moh.",
+      "en": "Tafjord Mountains, Fjord · 1,000 m"
+    },
+    "summary": {
+      "nb": "Steinkoie høyt over Tafjord, tre timers gange fra fjorden, uten strøm og uten naboer.",
+      "en": "A stone hut high above Tafjord, three hours' walk from the fjord, with no power and no neighbours."
+    },
+    "description": {
+      "nb": "Stien fra Tafjord går bratt opp gjennom dalen, forbi gamle kraftanlegg og fossefall, til den flater ut på fjellet. Her står koia, murt av stein og med et lite vindu mot vest.\n\nInne er det to brisker, en vedovn og en hylle med det mest nødvendige. Veden må bæres opp eller hentes fra lageret ved demningen. Vann tar du fra bekken.\n\nTafjordfjella er vill og stor, med bratte topper og blå vann. Om kvelden ser du sola gå ned bak Sunnmørsalpene langt i vest.",
+      "en": "The path from Tafjord climbs steeply up the valley, past old hydro works and waterfalls, until it levels out on the plateau. Here stands the hut, built of stone with a small window facing west.\n\nInside there are two bunks, a wood stove and a shelf with the bare essentials. Firewood has to be carried up or fetched from the store by the dam. You take water from the stream.\n\nThe Tafjord mountains are wild and vast, with steep peaks and blue lakes. In the evening you watch the sun set behind the Sunnmøre Alps far to the west."
+    },
+    "amenities": {
+      "nb": "Vedovn\nParafinlampe\nVann fra bekken\nUtedo\nUlltepper\nKaffekjel og gryter",
+      "en": "Wood stove\nOil lamp\nStream water\nOuthouse\nWool blankets\nCoffee kettle and pots"
+    },
+    "category": "wilderness",
+    "region": "sunnmore",
+    "geo": {
+      "lat": 62.195,
+      "lng": 7.5
+    },
+    "sleeps": 2,
+    "bedrooms": 0,
+    "bathrooms": 0,
+    "areaM2": 13,
+    "priceNight": 800,
+    "cleaningFee": null,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps ved bestilling. Nøkkel og kart henter du i Tafjord.",
+      "en": "Vipps when you book. You collect the key and a map in Tafjord."
+    }
+  },
+  {
+    "slug": "valldal-jordbaergarden",
+    "name": {
+      "nb": "Jordbærgarden",
+      "en": "The Strawberry Farm"
+    },
+    "location": {
+      "nb": "Valldal, Fjord",
+      "en": "Valldal, Fjord"
+    },
+    "summary": {
+      "nb": "Våningshus på en jordbærgard i Valldal, med fjorden nedenfor og Trollstigen en halvtime oppover dalen.",
+      "en": "A farmhouse on a strawberry farm in Valldal, with the fjord below and Trollstigen half an hour up the valley."
+    },
+    "description": {
+      "nb": "Valldal er kjent for jordbærene sine, som modner sent i det lyse sommerlyset og blir ekstra søte. Garden ligger på flata ved fjorden, og i juli kan du plukke bær på åkeren rett utenfor døra.\n\nVåningshuset er fra 1920-tallet, med tre soverom oppe, en stue med vedovn og et stort kjøkken. Fra verandaen ser du over Norddalsfjorden mot fjellene på andre siden.\n\nOppover dalen går veien mot Trollstigen, og elva Valldøla har gode kulper for bading. Butikk og ferjekai ligger fem minutter unna.",
+      "en": "Valldal is known for its strawberries, which ripen late in the long summer light and turn extra sweet. The farm lies on the flat land by the fjord, and in July you can pick berries in the field right outside the door.\n\nThe farmhouse dates from the 1920s, with three bedrooms upstairs, a living room with a wood stove and a big kitchen. From the veranda you look over the Norddalsfjord to the mountains on the other side.\n\nUp the valley the road leads towards Trollstigen, and the Valldøla river has good pools for swimming. The shop and the ferry quay are five minutes away."
+    },
+    "amenities": {
+      "nb": "Strøm\nVedovn\nBad med dusj\nStort kjøkken\nVeranda\nJordbær fra åkeren i sesong\nWifi",
+      "en": "Electricity\nWood stove\nBathroom with shower\nLarge kitchen\nVeranda\nStrawberries from the field in season\nWi-Fi"
+    },
+    "category": "farm",
+    "region": "sunnmore",
+    "geo": {
+      "lat": 62.297,
+      "lng": 7.273
+    },
+    "sleeps": 7,
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "areaM2": 115,
+    "priceNight": 1850,
+    "cleaningFee": 700,
+    "minNights": 2,
+    "payment": {
+      "nb": "Vipps eller bankoverføring. Detaljer kommer i bekreftelsen.",
+      "en": "Vipps or bank transfer. Details follow in the confirmation."
+    }
+  }
+]

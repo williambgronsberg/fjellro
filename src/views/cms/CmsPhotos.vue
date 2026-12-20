@@ -1,14 +1,15 @@
 <script setup lang="ts">
-/* Upload (resized in the browser), alt text, order and delete. The first photo is the cover. */
+/* Upload (resized in the browser), alt text, credit, order and delete. The first photo is the cover. */
 import { ref } from "vue";
-import { addPhoto, deletePhoto, swapPhotoOrder, updatePhotoAlt } from "../../cms/api.ts";
+import { addPhoto, deletePhoto, swapPhotoOrder, updatePhotoText } from "../../cms/api.ts";
 import { preparePhoto } from "../../cms/photos.ts";
 import { attempt, errorText, notify } from "../../cms/toast.ts";
 import { photoSrc } from "../../lib/data.ts";
 import type { Photo } from "../../lib/types.ts";
 
 const props = defineProps<{ slug: string; initial: Photo[]; cabinName: string }>();
-const photos = ref<Photo[]>(props.initial.map((p) => ({ ...p, alt: { ...p.alt } })));
+type Row = Photo & { credit: string };
+const photos = ref<Row[]>(props.initial.map((p) => ({ ...p, alt: { ...p.alt }, credit: p.credit ?? "" })));
 const uploading = ref("");
 const fileInput = ref<HTMLInputElement | null>(null);
 
@@ -21,7 +22,7 @@ async function upload(e: Event) {
       const sort = photos.value.length ? Math.max(...photos.value.map((x) => x.sort)) + 1 : 0;
       const photo = { mime: p.mime, thumb: p.thumb, width: p.width, height: p.height, alt: { nb: "", en: "" }, sort };
       const id = await addPhoto(props.slug, photo, { mime: p.mime, data: p.full });
-      photos.value.push({ ...photo, id });
+      photos.value.push({ ...photo, id, credit: "" });
     } catch (err) {
       console.error(err);
       notify(`${file.name}: ${errorText(err)}`, "error");
@@ -32,8 +33,9 @@ async function upload(e: Event) {
   if (files.length) notify("Bildene er lastet opp. Husk å skrive bildetekst for skjermlesere.");
 }
 
-async function saveAlt(p: Photo) {
-  await attempt(() => updatePhotoAlt(props.slug, p.id, { nb: p.alt.nb.trim(), en: p.alt.en.trim() }), "Bildeteksten er lagret.");
+async function saveText(p: Row) {
+  p.credit = p.credit.trim();
+  await attempt(() => updatePhotoText(props.slug, p.id, { nb: p.alt.nb.trim(), en: p.alt.en.trim() }, p.credit), "Bildetekst og kreditering er lagret.");
 }
 
 async function move(i: number, dir: -1 | 1) {
@@ -47,7 +49,7 @@ async function move(i: number, dir: -1 | 1) {
   notify(i + dir === 0 ? "Bildet er nå forsidebilde." : "Rekkefølgen er endret.");
 }
 
-async function remove(p: Photo) {
+async function remove(p: Row) {
   if (!window.confirm("Slette dette bildet? Det kan ikke angres.")) return;
   const ok = await attempt(() => deletePhoto(props.slug, p.id), "Bildet er slettet.");
   if (ok !== undefined) photos.value = photos.value.filter((x) => x.id !== p.id);
@@ -76,8 +78,13 @@ async function remove(p: Photo) {
             <label :for="`alt-en-${p.id}`">Bildetekst, engelsk</label>
             <input :id="`alt-en-${p.id}`" v-model="p.alt.en" type="text" maxlength="200" lang="en">
           </div>
+          <div class="cms-field">
+            <label :for="`credit-${p.id}`">Kreditering (valgfritt)</label>
+            <input :id="`credit-${p.id}`" v-model="p.credit" type="text" maxlength="300" :aria-describedby="`credit-${p.id}-hint`">
+            <p :id="`credit-${p.id}-hint`" class="cms-hint">Vises under bildet, f.eks. «Foto: Kari Nordmann, CC BY 4.0». Tomt hvis du har tatt bildet selv.</p>
+          </div>
           <div class="cms-actions">
-            <button class="cms-button cms-button--small" type="button" @click="saveAlt(p)">Lagre bildetekst</button>
+            <button class="cms-button cms-button--small" type="button" @click="saveText(p)">Lagre tekst</button>
             <button class="cms-button cms-button--ghost cms-button--small" type="button" :disabled="i === 0" :aria-label="`Flytt bilde ${i + 1} opp`" @click="move(i, -1)">↑ Opp</button>
             <button class="cms-button cms-button--ghost cms-button--small" type="button" :disabled="i === photos.length - 1" :aria-label="`Flytt bilde ${i + 1} ned`" @click="move(i, 1)">↓ Ned</button>
             <button class="cms-button cms-button--danger cms-button--small" type="button" :aria-label="`Slett bilde ${i + 1}`" @click="remove(p)">Slett</button>

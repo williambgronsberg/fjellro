@@ -8,6 +8,7 @@ import { inject, onMounted, onServerPrefetch, ref, shallowRef, type InjectionKey
 import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from "firebase/firestore/lite";
 import { canRead, db } from "./firebase.ts";
 import type { BookingStatusDoc, Cabin, PageKey, Photo, SitePage } from "./types.ts";
+import { isCategoryKey, isRegionKey } from "./catalog.ts";
 
 export const STATE: InjectionKey<Record<string, unknown>> = Symbol("ssg-state");
 
@@ -100,20 +101,61 @@ export async function loadPage(key: PageKey): Promise<SitePage> {
 
 // ----- cabins ----------------------------------------------------------------
 
-export type CabinWithCover = Cabin & { cover: Photo | null };
+/**
+ * What the cabin list, filters and map need of a cabin: no long texts or
+ * terms, so 150+ cabins stay small in the prerendered state.
+ */
+export type CabinSummary = Pick<
+  Cabin,
+  | "slug" | "name" | "location" | "summary" | "category" | "region" | "geo"
+  | "sleeps" | "bedrooms" | "bathrooms" | "areaM2" | "priceNight" | "cleaningFee" | "minNights"
+>;
 
-/** Published cabins, sorted by Norwegian name, each with its cover photo. */
-export async function loadCabins(): Promise<CabinWithCover[]> {
+/** Fill the catalogue fields that cabins written before them may lack. */
+export function normalizeCabin<T extends Partial<Cabin>>(c: T): T & Pick<Cabin, "category" | "region" | "geo"> {
+  return {
+    ...c,
+    category: isCategoryKey(c.category) ? c.category : "",
+    region: isRegionKey(c.region) ? c.region : "",
+    geo: c.geo && typeof c.geo.lat === "number" && typeof c.geo.lng === "number" ? { lat: c.geo.lat, lng: c.geo.lng } : null,
+  };
+}
+
+const summaryOf = (c: Cabin): CabinSummary => {
+  const n = normalizeCabin(c);
+  return {
+    slug: n.slug, name: n.name, location: n.location, summary: n.summary,
+    category: n.category, region: n.region, geo: n.geo,
+    sleeps: n.sleeps ?? null, bedrooms: n.bedrooms ?? null, bathrooms: n.bathrooms ?? null, areaM2: n.areaM2 ?? null,
+    priceNight: n.priceNight ?? null, cleaningFee: n.cleaningFee ?? null, minNights: n.minNights || 1,
+  };
+};
+
+/** Published cabins, sorted by Norwegian name. Covers load per card: loadCover(). */
+export async function loadCabins(): Promise<CabinSummary[]> {
   const snap = await getDocs(query(collection(db, "cabins"), where("published", "==", true)));
-  const cabins = snap.docs.map((d) => plain(d.data() as Cabin));
+  const cabins = snap.docs.map((d) => summaryOf(plain(d.data() as Cabin)));
   cabins.sort((a, b) => a.name.nb.localeCompare(b.name.nb, "nb"));
-  return Promise.all(
-    cabins.map(async (c) => {
-      const photos = await getDocs(query(collection(db, "cabins", c.slug, "photos"), orderBy("sort"), limit(1)));
+  return cabins;
+}
+
+/**
+ * A cabin's cover (its first photo), or null. Each card calls it in the
+ * browser when it scrolls into view, so a long list costs one read per
+ * card actually seen. Cached for the page's lifetime.
+ */
+const covers = new Map<string, Promise<Photo | null>>();
+export function loadCover(slug: string): Promise<Photo | null> {
+  let p = covers.get(slug);
+  if (!p) {
+    p = getDocs(query(collection(db, "cabins", slug, "photos"), orderBy("sort"), limit(1))).then((photos) => {
       const first = photos.docs[0];
-      return { ...c, cover: first ? ({ id: first.id, ...first.data() } as Photo) : null };
-    }),
-  );
+      return first ? ({ id: first.id, ...first.data() } as Photo) : null;
+    });
+    p.catch(() => covers.delete(slug));
+    covers.set(slug, p);
+  }
+  return p;
 }
 
 export async function publishedSlugs(): Promise<string[]> {
@@ -134,7 +176,7 @@ export async function loadCabin(slug: string): Promise<{ cabin: Cabin; photos: P
   }
   if (!snap.exists() || !(snap.data() as Cabin).published) return null;
   const photos = await getDocs(query(collection(db, "cabins", slug, "photos"), orderBy("sort")));
-  return { cabin: plain(snap.data() as Cabin), photos: photos.docs.map((d) => ({ id: d.id, ...d.data() }) as Photo) };
+  return { cabin: normalizeCabin(plain(snap.data() as Cabin)), photos: photos.docs.map((d) => ({ id: d.id, ...d.data() }) as Photo) };
 }
 
 export async function loadFullPhoto(slug: string, photoId: string): Promise<string | null> {

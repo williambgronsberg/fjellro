@@ -1,4 +1,5 @@
 /* Firestore document shapes. firestore.rules enforces them on the server. */
+import type { CategoryKey, RegionKey } from "./catalog.ts";
 
 export type Lang = "nb" | "en";
 export type I18n = { nb: string; en: string };
@@ -25,8 +26,15 @@ export interface Cabin {
   cleaningFee: number | null;
   minNights: number;
   terms: Terms;
+  /** Catalogue category and region (src/lib/catalog.ts); "" = not set. Older docs may lack them. */
+  category: CategoryKey | "";
+  region: RegionKey | "";
+  /** Where the cabin is, for the map; null = not set. Inside GEO_BOUNDS. */
+  geo: GeoPoint | null;
   updatedAt?: unknown;
 }
+
+export type GeoPoint = { lat: number; lng: number };
 
 export interface Photo {
   id: string;
@@ -36,6 +44,8 @@ export interface Photo {
   height: number;
   alt: I18n;
   sort: number;
+  /** Photographer and licence, shown under the photo, e.g. "Foto: Kari Nordmann, CC BY 4.0". Optional. */
+  credit?: string;
 }
 
 export type SlotState = "pending" | "confirmed" | "blocked";

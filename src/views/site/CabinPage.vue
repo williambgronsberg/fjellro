@@ -4,13 +4,18 @@ import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useHead } from "@unhead/vue";
 import { useLang } from "../../composables/useLang.ts";
+import { categoryOf, regionOf } from "../../lib/catalog.ts";
+import { toQuery } from "../../lib/browse.ts";
 import { formatNok, minNightsOf } from "../../lib/core.ts";
 import { lines, loadCabin, useAsyncData } from "../../lib/data.ts";
 import { pick, routeName } from "../../lib/i18n.ts";
+import { useAllCabins } from "../../composables/useAllCabins.ts";
 import BookingPanel from "../../components/BookingPanel.vue";
 import CabinGallery from "../../components/CabinGallery.vue";
 import FactsList from "../../components/FactsList.vue";
 import LoadState from "../../components/LoadState.vue";
+import CabinGrid from "../../components/CabinGrid.vue";
+import LocatorMap from "../../components/LocatorMap.vue";
 import ProseText from "../../components/ProseText.vue";
 
 const route = useRoute();
@@ -25,6 +30,23 @@ const summary = computed(() => pick(cabin.value?.summary, lang.value));
 const location = computed(() => pick(cabin.value?.location, lang.value));
 const description = computed(() => pick(cabin.value?.description, lang.value));
 const amenities = computed(() => pick(cabin.value?.amenities, lang.value));
+const category = computed(() => categoryOf(cabin.value?.category));
+const region = computed(() => regionOf(cabin.value?.region));
+const categoryName = computed(() => (category.value ? pick(category.value.name, lang.value) : null));
+const regionName = computed(() => (region.value ? pick(region.value.name, lang.value) : null));
+const listTo = (q: Parameters<typeof toQuery>[0]) => ({ name: routeName("cabins", lang.value), query: toQuery(q, lang.value) });
+
+// "More cabins": same area first, then same category; fetched in the browser only.
+const all = useAllCabins();
+const related = computed(() => {
+  const c = cabin.value;
+  if (!c || !all.value) return { title: "", cabins: [], to: null as ReturnType<typeof listTo> | null, label: "" };
+  const others = all.value.filter((x) => x.slug !== c.slug);
+  const sameRegion = c.region ? others.filter((x) => x.region === c.region) : [];
+  if (sameRegion.length) return { title: t.value.cabinPage.moreIn(regionName.value?.text || ""), cabins: sameRegion.slice(0, 3), to: listTo({ region: c.region }), label: t.value.cabinPage.seeMoreIn(regionName.value?.text || "") };
+  const sameCategory = c.category ? others.filter((x) => x.category === c.category) : [];
+  return { title: t.value.cabinPage.moreLike(categoryName.value?.text || ""), cabins: sameCategory.slice(0, 3), to: c.category ? listTo({ category: c.category }) : null, label: t.value.cabinPage.seeMore };
+});
 const other = (l: string) => (l !== lang.value ? l : undefined);
 
 useHead({
@@ -42,6 +64,10 @@ useHead({
 
     <template v-if="cabin && data">
       <header class="cabin__header">
+        <p v-if="categoryName || regionName" class="cabin__labels">
+          <RouterLink v-if="categoryName" :class="['label-link', `cat--${cabin.category}`]" :to="listTo({ category: cabin.category })" :lang="other(categoryName.lang)"><i class="swatch" aria-hidden="true" />{{ categoryName.text }}</RouterLink>
+          <RouterLink v-if="regionName" class="label-link" :to="listTo({ region: cabin.region })" :lang="other(regionName.lang)">{{ regionName.text }}</RouterLink>
+        </p>
         <h1 class="page-title" :lang="other(name.lang)">{{ name.text }}</h1>
         <p v-if="location.text" class="cabin__location" :lang="other(location.lang)">{{ location.text }}</p>
       </header>
@@ -67,10 +93,24 @@ useHead({
           </p>
           <p class="muted">{{ t.minNights(minNightsOf(cabin)) }}</p>
           <p><a class="button" href="#booking">{{ t.form.title }}</a></p>
+          <div v-if="cabin.geo" class="locator">
+            <LocatorMap class="locator__map" :lat="cabin.geo.lat" :lng="cabin.geo.lng" :label="t.cabinPage.locatorMap(regionName?.text || location.text || name.text)" />
+            <div>
+              <h3 class="locator__title">{{ t.cabinPage.locator }}</h3>
+              <p v-if="regionName" :lang="other(regionName.lang)">{{ regionName.text }}</p>
+              <p v-if="location.text" class="muted" :lang="other(location.lang)">{{ location.text }}</p>
+            </div>
+          </div>
         </aside>
       </div>
 
       <BookingPanel :cabin="cabin" :lang="lang" />
+
+      <section v-if="related.cabins.length" class="more" aria-labelledby="more-title">
+        <h2 id="more-title" class="more__title">{{ related.title }}</h2>
+        <CabinGrid :cabins="related.cabins" heading-level="h3" :paged="false" />
+        <p v-if="related.to"><RouterLink class="button button--ghost" :to="related.to">{{ related.label }}</RouterLink></p>
+      </section>
     </template>
 
     <template v-else-if="loaded">

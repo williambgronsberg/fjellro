@@ -29,6 +29,7 @@ onMounted(() => show(0));
   <section v-if="photo" class="gallery" :aria-label="strings[lang].photosOf(name)">
     <figure class="gallery__main">
       <img class="gallery__image" :src="mainSrc" :alt="alt(photo, active)" :width="photo.width" :height="photo.height" fetchpriority="high">
+      <figcaption v-if="photo.credit" class="gallery__credit">{{ photo.credit }}</figcaption>
     </figure>
     <ul v-if="photos.length > 1" class="gallery__thumbs">
       <li v-for="(p, i) in photos" :key="p.id">

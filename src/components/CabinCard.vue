@@ -1,43 +1,61 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useLang } from "../composables/useLang.ts";
-import { formatNok, minNightsOf } from "../lib/core.ts";
-import { photoSrc, type CabinWithCover } from "../lib/data.ts";
+import { useCover } from "../composables/useCover.ts";
+import { categoryOf, regionOf } from "../lib/catalog.ts";
+import { formatNok } from "../lib/core.ts";
+import { photoSrc, type CabinSummary } from "../lib/data.ts";
 import { pick, routeName } from "../lib/i18n.ts";
 import FactsList from "./FactsList.vue";
 
-const props = defineProps<{ cabin: CabinWithCover; headingLevel?: "h2" | "h3" }>();
+const props = defineProps<{ cabin: CabinSummary; headingLevel?: "h2" | "h3"; active?: boolean }>();
+const emit = defineEmits<{ hover: [slug: string | null] }>();
 const { lang, t } = useLang();
+const { bind, cover } = useCover(() => props.cabin.slug);
+
 const name = computed(() => pick(props.cabin.name, lang.value));
-const location = computed(() => pick(props.cabin.location, lang.value));
 const summary = computed(() => pick(props.cabin.summary, lang.value));
+const category = computed(() => categoryOf(props.cabin.category));
+const region = computed(() => regionOf(props.cabin.region));
+const place = computed(() => (region.value ? pick(region.value.name, lang.value).text : pick(props.cabin.location, lang.value).text));
 const other = (l: string) => (l !== lang.value ? l : undefined);
 </script>
 
 <template>
-  <li class="cabin-card">
+  <li
+    :class="['cabin-card', category && `cat--${category.key}`, { 'is-active': active }]"
+    :data-slug="cabin.slug"
+    @mouseenter="emit('hover', cabin.slug)"
+    @mouseleave="emit('hover', null)"
+    @focusin="emit('hover', cabin.slug)"
+    @focusout="emit('hover', null)"
+  >
     <RouterLink class="cabin-card__link" :to="{ name: routeName('cabin', lang), params: { slug: cabin.slug } }">
-      <div class="cabin-card__media">
+      <div :ref="bind" class="cabin-card__media">
         <img
-          v-if="cabin.cover"
-          :src="photoSrc(cabin.cover.mime, cabin.cover.thumb)"
-          :alt="pick(cabin.cover.alt, lang).text"
-          :width="cabin.cover.width"
-          :height="cabin.cover.height"
-          loading="lazy"
+          v-if="cover"
+          class="cabin-card__img"
+          :src="photoSrc(cover.mime, cover.thumb)"
+          alt=""
+          :width="cover.width"
+          :height="cover.height"
           decoding="async"
         >
-        <div v-else class="cabin-card__placeholder"><span>{{ t.noPhoto }}</span></div>
+        <div v-else-if="cover === null" class="cabin-card__placeholder">
+          <svg viewBox="0 0 120 60" aria-hidden="true" focusable="false"><path d="M0 60 L34 22 L50 38 L78 8 L120 60 Z" /></svg>
+          <span>{{ t.noPhoto }}</span>
+        </div>
+        <div v-else class="skeleton" aria-hidden="true" />
       </div>
       <div class="cabin-card__body">
-        <component :is="headingLevel || 'h3'" class="cabin-card__title" :lang="other(name.lang)">{{ name.text }}</component>
-        <p v-if="location.text" class="cabin-card__location" :lang="other(location.lang)">{{ location.text }}</p>
-        <p v-if="summary.text" class="cabin-card__summary" :lang="other(summary.lang)">{{ summary.text }}</p>
-        <FactsList :cabin="cabin" />
-        <p v-if="Number.isInteger(cabin.priceNight)" class="cabin-card__price">
-          {{ t.fromPrice(formatNok(cabin.priceNight as number, lang)) }}
-          <span class="muted"> · {{ t.minNights(minNightsOf(cabin)) }}</span>
+        <p class="cabin-card__eyebrow">
+          <span v-if="category" class="cabin-card__cat"><i class="swatch" aria-hidden="true" />{{ pick(category.name, lang).text }}</span>
+          <span v-if="place" class="cabin-card__place">{{ place }}</span>
         </p>
+        <component :is="headingLevel || 'h3'" class="cabin-card__title" :lang="other(name.lang)">{{ name.text }}</component>
+        <p v-if="summary.text" class="cabin-card__summary" :lang="other(summary.lang)">{{ summary.text }}</p>
+        <FactsList :cabin="cabin" compact />
+        <p v-if="Number.isInteger(cabin.priceNight)" class="cabin-card__price">{{ t.priceFrom(formatNok(cabin.priceNight as number, lang)) }}</p>
       </div>
     </RouterLink>
   </li>
