@@ -8,6 +8,7 @@ import App from "./App.vue";
 import { routes, cabinPath } from "./routes.ts";
 import { STATE, publishedSlugs } from "./lib/data.ts";
 import { usingEmulator } from "./lib/firebase.ts";
+import "./styles/fonts.css";
 import "./styles/tokens.css";
 import "./styles/site.css";
 import "./styles/catalog.css";
