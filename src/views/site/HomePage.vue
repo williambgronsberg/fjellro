@@ -12,6 +12,7 @@ import HeroScene from "../../components/HeroScene.vue";
 import LoadState from "../../components/LoadState.vue";
 import ProseText from "../../components/ProseText.vue";
 import RegionMap from "../../components/RegionMap.vue";
+import SectionHead from "../../components/SectionHead.vue";
 
 const { lang, s, t } = useLang();
 const { data } = useAsyncData("page:home", () => loadPage("home"));
@@ -44,28 +45,22 @@ useHead({
     cta-href="#hytter"
   />
 
-  <section id="hytter" class="section section--dark on-dark" aria-labelledby="hytter-title">
+  <section id="hytter" class="section section--dark section--front on-dark" aria-labelledby="hytter-title">
     <div class="section__inner">
-      <header class="section__head">
-        <h2 id="hytter-title" class="section__title">{{ t.home.featuredTitle }}</h2>
-        <p class="section__lead">{{ t.home.featuredLead }}</p>
-      </header>
+      <SectionHead id="hytter-title" :eyebrow="t.home.featuredEyebrow" :title="t.home.featuredTitle" :lead="t.home.featuredLead" />
       <div v-if="body.text" class="prose prose--on-dark" :lang="other(body.lang)"><ProseText :text="body.text" /></div>
       <CabinGrid v-if="picks.length" :cabins="picks" heading-level="h3" :paged="false" />
       <p v-else-if="cabins.data.value" class="empty">{{ t.noCabins }}</p>
       <LoadState v-else :pending="cabins.pending.value" :error="cabins.error.value" @retry="cabins.reload" />
-      <p v-if="list.length" class="section__more">
+      <p v-if="list.length" class="section__more section__more--centre">
         <RouterLink class="button" :to="{ name: routeName('cabins', lang) }">{{ t.home.seeAll(list.length) }}</RouterLink>
       </p>
     </div>
   </section>
 
-  <section v-if="list.length" class="section section--deep on-dark" aria-labelledby="kategorier-title">
+  <section v-if="list.length" class="section section--dusk section--front on-dark" aria-labelledby="kategorier-title">
     <div class="section__inner">
-      <header class="section__head">
-        <h2 id="kategorier-title" class="section__title">{{ t.home.categoriesTitle }}</h2>
-        <p class="section__lead">{{ t.home.categoriesLead }}</p>
-      </header>
+      <SectionHead id="kategorier-title" :eyebrow="t.home.categoriesEyebrow" :title="t.home.categoriesTitle" :lead="t.home.categoriesLead" />
       <ul class="tiles">
         <CategoryTile
           v-for="(c, i) in CATEGORIES"
@@ -79,12 +74,11 @@ useHead({
     </div>
   </section>
 
-  <section v-if="list.length" class="section section--dark on-dark" aria-labelledby="omrader-title">
+  <section v-if="list.length" class="section section--forest section--front on-dark" aria-labelledby="omrader-title">
     <div class="section__inner">
-      <header class="section__head">
-        <h2 id="omrader-title" class="section__title">{{ t.home.regionsTitle }}</h2>
-        <p class="section__lead">{{ t.home.regionsLead }} <span class="visually-hidden">{{ t.home.regionsMap }}</span></p>
-      </header>
+      <SectionHead id="omrader-title" :eyebrow="t.home.regionsEyebrow" :title="t.home.regionsTitle" :lead="t.home.regionsLead">
+        <span class="visually-hidden"> {{ t.home.regionsMap }}</span>
+      </SectionHead>
       <RegionMap :counts="regionCounts" />
     </div>
   </section>

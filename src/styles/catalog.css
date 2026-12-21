@@ -97,6 +97,110 @@
   border-top: 1px solid var(--color-line-on-dark);
 }
 
+/* ----- Front page in the thumbnail style ---------------------------------- */
+/*
+ * Centred heads with the mountain mark (like the logo on the thumbnail),
+ * and grounds that sink from night under the hero to forest above the
+ * footer, so the page ends in the footer's painted fjord.
+ */
+
+.section--front {
+  padding-block: var(--space-8) var(--space-9);
+}
+
+.section--dusk {
+  background: linear-gradient(to bottom, var(--color-night), color-mix(in srgb, var(--color-night) 45%, var(--color-forest)));
+  color: var(--color-text-on-dark);
+}
+
+.section--forest {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-night) 45%, var(--color-forest)), var(--color-forest));
+  color: var(--color-text-on-dark);
+}
+
+.section--front + .section--front {
+  border-top: 0;
+}
+
+.section__head--centre {
+  display: grid;
+  justify-items: center;
+  max-width: 42rem;
+  margin-inline: auto;
+  margin-bottom: var(--space-7);
+  text-align: center;
+}
+
+.section__mark {
+  display: block;
+  width: 3rem;
+  height: auto;
+  margin-bottom: var(--space-4);
+  overflow: visible;
+  color: var(--color-snow);
+}
+
+.section__eyebrow {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-ember);
+}
+
+.section__head--centre .section__title {
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  line-height: var(--leading-tight);
+}
+
+.section__more--centre {
+  text-align: center;
+}
+
+/* Featured cabins: few cards sit centred under the centred head. */
+.section--front .cabin-grid {
+  --cols: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.section--front .cabin-grid > li {
+  flex: 0 1 calc((100% - (var(--cols) - 1) * var(--space-5)) / var(--cols));
+  min-width: 0;
+}
+
+@media (min-width: 40rem) {
+  .section--front .cabin-grid {
+    --cols: 2;
+  }
+}
+
+@media (min-width: 64rem) {
+  .section--front .cabin-grid {
+    --cols: 3;
+  }
+}
+
+/* A load-error notice is a light panel, also inside a dark section. */
+.on-dark .notice {
+  color: var(--color-ink);
+}
+
+.on-dark .notice .button--ghost {
+  color: var(--color-ink);
+}
+
+.on-dark .notice .button--ghost:hover {
+  background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+
+.on-dark .notice :focus-visible {
+  outline-color: var(--color-focus-on-light);
+}
+
 .on-dark .button--ghost {
   background: transparent;
   color: var(--color-text-on-dark);
@@ -810,15 +914,24 @@
   min-height: 16rem;
   overflow: hidden;
   border-radius: var(--radius-md);
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--cat, var(--color-fjord)) 70%, var(--color-snow)),
-    var(--cat, var(--color-fjord))
-  );
+  /* With no photo yet: the painted fjord, tinted by the category. */
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--cat, var(--color-fjord)) 10%, transparent), color-mix(in srgb, var(--cat, var(--color-fjord)) 45%, transparent)),
+    url("../assets/footer/fjord-painting-960.webp") var(--paint-x, 50%) var(--paint-y, 40%) / 240% auto no-repeat,
+    var(--cat, var(--color-fjord));
   color: var(--color-text-on-dark);
   text-decoration: none;
   isolation: isolate;
 }
+
+/* Each category shows a different part of the painting. */
+.tile.cat--mountain { --paint-x: 58%; --paint-y: 0%; }
+.tile.cat--coast { --paint-x: 50%; --paint-y: 100%; }
+.tile.cat--lake { --paint-x: 22%; --paint-y: 90%; }
+.tile.cat--forest { --paint-x: 0%; --paint-y: 55%; }
+.tile.cat--farm { --paint-x: 100%; --paint-y: 60%; }
+.tile.cat--modern { --paint-x: 78%; --paint-y: 15%; }
+.tile.cat--wilderness { --paint-x: 12%; --paint-y: 20%; }
 
 .tile--large .tile__link {
   min-height: 18rem;
