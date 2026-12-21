@@ -1,10 +1,12 @@
 <script setup lang="ts">
-/* Header, navigation, language switch and footer for every public page. */
+/* Header (logo, navigation, language switch) and footer for every public page. */
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useLang } from "../composables/useLang.ts";
 import { translateQuery } from "../lib/browse.ts";
 import { routeName } from "../lib/i18n.ts";
+import FjellroLogo from "./FjellroLogo.vue";
+import SiteFooter from "./SiteFooter.vue";
 
 const route = useRoute();
 const { lang, s } = useLang();
@@ -19,13 +21,12 @@ const twin = computed(() => {
 const to = (page: "home" | "cabins" | "about" | "contact" | "privacy") => ({ name: routeName(page, lang.value) });
 const navItems = computed(() => (["cabins", "about", "contact"] as const).map((page) => ({ page, label: s.value.nav[page] })));
 const current = (page: string) => route.meta.page === page || (page === "cabins" && route.meta.page === "cabin");
-const year = new Date().getFullYear();
 </script>
 
 <template>
   <a class="skip-link" href="#main">{{ s.skip }}</a>
   <header class="site-header" :class="{ 'site-header--page': !onHero }">
-    <RouterLink class="wordmark" :to="to('home')">Fjellro</RouterLink>
+    <RouterLink class="wordmark" :to="to('home')" :aria-label="s.logoLabel"><FjellroLogo /></RouterLink>
     <nav class="site-nav" :aria-label="s.nav.label">
       <ul>
         <li v-for="item in navItems" :key="item.page">
@@ -38,11 +39,5 @@ const year = new Date().getFullYear();
   <main id="main" tabindex="-1">
     <slot />
   </main>
-  <footer class="site-footer on-dark">
-    <p>
-      © {{ year }} Fjellro ·
-      <RouterLink :to="to('privacy')">{{ s.privacy }}</RouterLink> ·
-      <RouterLink to="/cms">{{ s.staff }}</RouterLink>
-    </p>
-  </footer>
+  <SiteFooter :twin="twin" :other="other" :other-label="s.otherLabel" :other-name="s.other" />
 </template>

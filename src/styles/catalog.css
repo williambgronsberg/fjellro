@@ -279,8 +279,8 @@
 .cabin-card__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 600;
+  font-size: var(--text-title);
+  font-weight: 400;
   line-height: var(--leading-snug);
   text-wrap: balance;
 }
@@ -434,8 +434,8 @@
 .filters__count {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 600;
+  font-size: var(--text-title);
+  font-weight: 400;
 }
 
 @media (min-width: 56rem) {
@@ -597,7 +597,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-heading);
-  font-weight: 500;
+  font-weight: 400;
   line-height: var(--leading-snug);
 }
 
@@ -732,8 +732,8 @@
 
 .map-card__title {
   font-family: var(--font-display);
-  font-size: var(--text-md);
-  font-weight: 600;
+  font-size: var(--text-lg);
+  font-weight: 400;
   line-height: var(--leading-snug);
 }
 
@@ -873,8 +873,8 @@
 
 .tile__name {
   font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 600;
+  font-size: var(--text-title);
+  font-weight: 400;
   line-height: var(--leading-snug);
 }
 
@@ -956,7 +956,7 @@
   paint-order: stroke;
   stroke-linejoin: round;
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .region-map__title {
@@ -997,8 +997,8 @@
 
 .region-map__name {
   font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 600;
+  font-size: var(--text-title);
+  font-weight: 400;
 }
 
 .region-map__blurb {
@@ -1149,7 +1149,7 @@
   margin: 0 0 var(--space-5);
   font-family: var(--font-display);
   font-size: var(--text-heading);
-  font-weight: 500;
+  font-weight: 400;
   line-height: var(--leading-snug);
 }
 
