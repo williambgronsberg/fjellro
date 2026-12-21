@@ -8,10 +8,13 @@
  * - prefers-reduced-motion: no movement at all, and it follows live changes.
  * - Work only happens while the hero is on screen.
  */
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { splitLastWord } from "../lib/emphasis.ts";
 import "../styles/hero.css";
 
-defineProps<{ eyebrow: string; title: string; lead: string; cta: string; titleLang?: string; ctaHref: string }>();
+const props = defineProps<{ eyebrow: string; title: string; lead: string; cta: string; titleLang?: string; ctaHref: string }>();
+// The headline's last word is set in italic, like "ro" in the logo.
+const titleParts = computed(() => splitLastWord(props.title));
 
 const BASE = import.meta.env.BASE_URL;
 const back = ["01-sky", "02-sun", "03-far-peaks", "04-mist"];
@@ -125,7 +128,7 @@ onBeforeUnmount(() => cleanup?.());
       >
       <div class="hero__copy">
         <p class="hero__eyebrow">{{ eyebrow }}</p>
-        <h1 id="hero-title" class="hero__title" :lang="titleLang">{{ title }}</h1>
+        <h1 id="hero-title" class="hero__title" :lang="titleLang">{{ titleParts.before }}<em>{{ titleParts.word }}</em>{{ titleParts.after }}</h1>
         <p v-if="lead" class="hero__lead" :lang="titleLang">{{ lead }}</p>
         <p class="hero__cta"><a class="button" :href="ctaHref">{{ cta }}</a></p>
       </div>
