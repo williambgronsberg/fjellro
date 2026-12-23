@@ -30,7 +30,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { BookingError, changeBooking, createBooking, setBlockedNights } from "../src/lib/bookings.ts";
-import { HOLD_MS, availabilityId, claimSlots, slotKey, todayDay, weekOf, weekStart, weeksForStay } from "../src/lib/core.ts";
+import { HOLD_MS, availabilityId, claimSlots, slotKey, todayOslo, weekOf, weekStart, weeksForStay } from "../src/lib/core.ts";
 
 const fs = { doc, collection, runTransaction, writeBatch, serverTimestamp, getDoc };
 const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8085").split(":");
@@ -87,7 +87,7 @@ const cabinData = (slug, _owner, extra = {}) => ({
 // A cabin object as the public page holds it (what createBooking needs).
 const pageCabin = (slug, owner, extra = {}) => ({ ...cabinData(slug, owner, extra) });
 
-const today = todayDay();
+const today = todayOslo();
 // A Monday about two months ahead, so stays never start in the past.
 const MONDAY = weekStart(weekOf(today) + 8);
 const contact = { name: "Kari Nordmann", email: "kari@example.com", phone: "+47 900 00 000", message: "Hei!" };
@@ -396,12 +396,22 @@ describe("guest bookings", () => {
     await assert.rejects(book(g, A, MONDAY, MONDAY + 29), (e) => e.code === "tooManyNights");
     await assert.rejects(book(g, A, MONDAY, MONDAY + 3, { guests: 7 }), (e) => e.code === "tooManyGuests");
     await assert.rejects(book(g, A, MONDAY, MONDAY + 3, { termsAccepted: false }), (e) => e.code === "terms");
-    // the client checks are only a courtesy: a page with stale data is refused by the rules
-    await assert.rejects(book(g, { ...A, priceNight: 10 }, MONDAY, MONDAY + 3), (e) => e.code === "unavailable");
-    await assert.rejects(book(g, { ...A, minNights: 1 }, MONDAY, MONDAY + 1), (e) => e.code === "unavailable");
-    await assert.rejects(book(g, { ...A, sleeps: 30 }, MONDAY, MONDAY + 3, { guests: 20 }), (e) => e.code === "unavailable");
-    await assert.rejects(book(g, { ...A, terms: terms(2) }, MONDAY, MONDAY + 3), (e) => e.code === "unavailable");
-    await assert.rejects(book(g, pageCabin("skjult", OWNER_A), MONDAY, MONDAY + 3), (e) => e.code === "unavailable");
+    // the client checks are only a courtesy: a page with stale data is refused by the rules,
+    // and createBooking then re-reads the cabin to tell the guest why
+    await assert.rejects(book(g, { ...A, priceNight: 10 }, MONDAY, MONDAY + 3), (e) => e.code === "changed");
+    await assert.rejects(book(g, { ...A, minNights: 1 }, MONDAY, MONDAY + 1), (e) => e.code === "changed");
+    await assert.rejects(book(g, { ...A, sleeps: 30 }, MONDAY, MONDAY + 3, { guests: 20 }), (e) => e.code === "changed");
+    await assert.rejects(book(g, { ...A, terms: terms(2) }, MONDAY, MONDAY + 3), (e) => e.code === "changed");
+    await assert.rejects(book(g, pageCabin("skjult", OWNER_A), MONDAY, MONDAY + 3), (e) => e.code === "unpublished");
+  });
+  test("a refusal because the nights were just taken says so, and carries the fresh cabin", async () => {
+    await book(ctx.guest(), A, MONDAY, MONDAY + 3);
+    // a page that still thinks the nights are free: the transaction reads the week docs, so fake an empty read
+    const stale = { ...fs, runTransaction: (db, fn) => fs.runTransaction(db, async (tx) => fn({ ...tx, get: async (ref) => ({ exists: () => false, data: () => null }), set: (r, d) => tx.set(r, d), update: (r, d) => tx.update(r, d) })) };
+    await assert.rejects(
+      createBooking(stale, ctx.guest(), { cabin: A, checkIn: MONDAY, checkOut: MONDAY + 3, guests: 2, contact, lang: "nb", termsAccepted: true }),
+      (e) => e.code === "unavailable" && e.cabin?.slug === "hytte-a",
+    );
   });
 });
 
@@ -434,6 +444,11 @@ describe("tampered guest writes (bypassing the site's code)", () => {
   test("the honest raw write succeeds (control)", async () => {
     await assertSucceeds(rawWrite(ctx.guest(), { checkIn: MONDAY, checkOut: MONDAY + 3 }));
   });
+  test("the Oslo date of today is accepted by the rules; two days ago is not", async () => {
+    // today is todayOslo(): the rules' own day lags it by at most an hour in summer, never leads it
+    await assertSucceeds(rawWrite(ctx.guest(), { checkIn: today, checkOut: today + 2 }));
+    await assertFails(rawWrite(ctx.guest(), { checkIn: today - 2, checkOut: today }));
+  });
   test("wrong price, extra fields, status or payment", async () => {
     const g = ctx.guest();
     await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, booking: { total: 1 } }));
@@ -444,6 +459,8 @@ describe("tampered guest writes (bypassing the site's code)", () => {
     await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, booking: { nights: 1 } }));
     await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, booking: { createdAt: Timestamp.fromMillis(Date.now() - HOLD_MS * 2) } }));
     await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, booking: { email: "not-an-email" } }));
+    await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, booking: { email: "a@example.com,b@example.com" } }));
+    await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, booking: { email: "a@example.com;b@example.com" } }));
     await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, booking: { message: "x".repeat(2001) } }));
   });
   test("a booking must claim every week its stay spans", async () => {

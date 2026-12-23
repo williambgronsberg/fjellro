@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /* Edit one cabin: content, facts, category and map position, prices, the owner's terms, photos, calendar. */
-import { computed, reactive, ref } from "vue";
+import { computed, nextTick, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import { cabinPhotos, getCabin, listMembers, saveCabin, type MemberRow } from "../../cms/api.ts";
 import { session } from "../../cms/session.ts";
 import { attempt, notify } from "../../cms/toast.ts";
+import { useUnsavedGuard } from "../../cms/guard.ts";
 import { useLoad } from "../../cms/useLoad.ts";
 import { cabinPath } from "../../routes.ts";
 import { CATEGORIES, GEO_BOUNDS, REGIONS } from "../../lib/catalog.ts";
@@ -29,7 +30,19 @@ const form = ref<Form | null>(null);
 let saved: OwnedCabin | null = null;
 const members = ref<MemberRow[]>([]);
 const saving = ref(false);
-const problems = ref<string[]>([]);
+type Problem = { id: string; text: string };
+const problems = ref<Problem[]>([]);
+const problemBox = ref<HTMLElement | null>(null);
+const invalid = computed(() => new Set(problems.value.map((p) => p.id)));
+const FIELD_ID: Record<NumKey, string> = {
+  sleeps: "n-sleeps", bedrooms: "n-bedrooms", bathrooms: "n-bathrooms", areaM2: "n-areaM2",
+  priceNight: "p-night", cleaningFee: "p-clean", minNights: "p-min",
+};
+// Unsaved changes: the form compared with a snapshot taken when it was loaded or saved.
+let snapshot = "";
+const photosDirty = ref(0);
+const dirty = computed(() => !!form.value && (JSON.stringify(form.value) !== snapshot || photosDirty.value > 0));
+useUnsavedGuard(() => dirty.value);
 
 const { data, loading, error, reload } = useLoad(async () => {
   const [cabin, photos, list] = await Promise.all([getCabin(slug), cabinPhotos(slug), session.isAdmin ? listMembers() : Promise.resolve([])]);
@@ -52,6 +65,8 @@ function setForm(c: OwnedCabin) {
     priceNight: str(c.priceNight), cleaningFee: str(c.cleaningFee), minNights: str(c.minNights),
     lat: c.geo ? String(c.geo.lat) : "", lng: c.geo ? String(c.geo.lng) : "",
   }) as Form;
+  snapshot = JSON.stringify(form.value);
+  problems.value = [];
 }
 
 /** Decimal number from a field ("61,63" or "61.63"): null when empty, NaN when not a number. */
@@ -62,17 +77,17 @@ function decimal(v: string): number | null {
 }
 
 /** Map position from the two fields: both empty = no position. */
-function toGeo(f: Form, errors: string[]): GeoPoint | null {
+function toGeo(f: Form, errors: Problem[]): GeoPoint | null {
   const lat = decimal(f.lat);
   const lng = decimal(f.lng);
   if (lat === null && lng === null) return null;
   if (lat === null || lng === null) {
-    errors.push("Fyll ut både breddegrad og lengdegrad, eller la begge stå tomme.");
+    errors.push({ id: lat === null ? "g-lat" : "g-lng", text: "Fyll ut både breddegrad og lengdegrad, eller la begge stå tomme." });
     return null;
   }
   const { minLat, maxLat, minLng, maxLng } = GEO_BOUNDS;
-  if (Number.isNaN(lat) || lat < minLat || lat > maxLat) errors.push(`Breddegrad må være et tall fra ${minLat} til ${maxLat} (Norge).`);
-  if (Number.isNaN(lng) || lng < minLng || lng > maxLng) errors.push(`Lengdegrad må være et tall fra ${minLng} til ${maxLng} (Norge).`);
+  if (Number.isNaN(lat) || lat < minLat || lat > maxLat) errors.push({ id: "g-lat", text: `Breddegrad må være et tall fra ${minLat} til ${maxLat} (Norge).` });
+  if (Number.isNaN(lng) || lng < minLng || lng > maxLng) errors.push({ id: "g-lng", text: `Lengdegrad må være et tall fra ${minLng} til ${maxLng} (Norge).` });
   const round = (n: number) => Math.round(n * 1e5) / 1e5;
   return { lat: round(lat), lng: round(lng) };
 }
@@ -93,19 +108,19 @@ function int(v: string): number | null {
   return /^\d+$/.test(s) ? Number(s) : NaN;
 }
 
-function toCabin(f: Form): { cabin: OwnedCabin; errors: string[] } {
-  const errors: string[] = [];
+function toCabin(f: Form): { cabin: OwnedCabin; errors: Problem[] } {
+  const errors: Problem[] = [];
   const num = (key: NumKey, label: string, lo: number, hi: number, required = false) => {
     const n = int(f[key]);
     if (n === null) {
-      if (required) errors.push(`${label} må fylles ut.`);
+      if (required) errors.push({ id: FIELD_ID[key], text: `${label} må fylles ut.` });
       return null;
     }
-    if (Number.isNaN(n) || n < lo || n > hi) errors.push(`${label} må være et helt tall fra ${lo} til ${hi}.`);
+    if (Number.isNaN(n) || n < lo || n > hi) errors.push({ id: FIELD_ID[key], text: `${label} må være et helt tall fra ${lo} til ${hi}.` });
     return n;
   };
   const trimmed = (v: I18n): I18n => ({ nb: v.nb.trim(), en: v.en.trim() });
-  if (!f.name.nb.trim()) errors.push("Navnet på norsk må fylles ut.");
+  if (!f.name.nb.trim()) errors.push({ id: "c-name-nb", text: "Navnet på norsk må fylles ut." });
   const cabin: OwnedCabin = {
     slug: f.slug,
     ownerEmail: f.ownerEmail,
@@ -119,7 +134,7 @@ function toCabin(f: Form): { cabin: OwnedCabin; errors: string[] } {
     bedrooms: num("bedrooms", "Soverom", 0, 50),
     bathrooms: num("bathrooms", "Bad", 0, 50),
     areaM2: num("areaM2", "Areal", 1, 5000),
-    priceNight: num("priceNight", "Pris per natt", 0, 1_000_000),
+    priceNight: num("priceNight", "Pris per natt", 1, 1_000_000),
     cleaningFee: num("cleaningFee", "Vask", 0, 1_000_000),
     minNights: num("minNights", "Minste antall netter", 1, 28, true) ?? 1,
     terms: f.terms,
@@ -127,8 +142,14 @@ function toCabin(f: Form): { cabin: OwnedCabin; errors: string[] } {
     region: f.region,
     geo: toGeo(f, errors),
   };
-  if (f.published && cabin.priceNight === null) errors.push("Sett en pris per natt før hytta publiseres, ellers kan den ikke bookes.");
+  if (f.published && cabin.priceNight === null) errors.push({ id: "p-night", text: "Sett en pris per natt før hytta publiseres, ellers kan den ikke bookes." });
   return { cabin, errors };
+}
+
+function focusField(id: string) {
+  const el = document.getElementById(id);
+  el?.scrollIntoView({ block: "center", behavior: "smooth" });
+  el?.focus({ preventScroll: true });
 }
 
 async function save() {
@@ -136,7 +157,9 @@ async function save() {
   const { cabin, errors } = toCabin(form.value);
   problems.value = errors;
   if (errors.length) {
-    notify("Noe må rettes før du kan lagre.", "error");
+    await nextTick();
+    problemBox.value?.scrollIntoView({ block: "start", behavior: "smooth" });
+    problemBox.value?.focus({ preventScroll: true });
     return;
   }
   saving.value = true;
@@ -214,17 +237,18 @@ const publicUrl = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, "")}
       <a href="#vilkar">Vilkår</a>
       <a href="#bilder">Bilder</a>
       <a href="#kalender">Kalender</a>
+      <a href="#cms-main">Til toppen</a>
     </nav>
 
     <form class="cms-form" novalidate @submit.prevent="save">
-      <div v-if="problems.length" class="cms-notice" role="alert">
-        <p>Noe må rettes:</p>
-        <ul><li v-for="p in problems" :key="p">{{ p }}</li></ul>
+      <div v-if="problems.length" ref="problemBox" class="cms-notice" role="alert" tabindex="-1">
+        <p><strong>Noe må rettes før du kan lagre ({{ problems.length }}):</strong></p>
+        <ul><li v-for="p in problems" :key="p.id + p.text"><a :href="`#${p.id}`" @click.prevent="focusField(p.id)">{{ p.text }}</a></li></ul>
       </div>
 
       <section id="innhold" class="cms-card">
         <h2 class="cms-card__title">Innhold</h2>
-        <I18nInput v-model="form.name" label="Navn" :maxlength="120" required />
+        <I18nInput v-model="form.name" label="Navn" :maxlength="120" required field-id="c-name-nb" :invalid="invalid.has('c-name-nb')" />
         <I18nInput v-model="form.location" label="Sted" :maxlength="120" hint="F.eks. «Jotunheimen, 1 100 moh.»" />
         <I18nInput v-model="form.summary" label="Kort beskrivelse" multiline :rows="2" :maxlength="300" hint="Vises på hyttekortet og i søkeresultater. Maks 300 tegn." />
         <I18nInput v-model="form.description" label="Beskrivelse" multiline :rows="8" :maxlength="8000" hint="Tom linje gir nytt avsnitt." />
@@ -232,7 +256,7 @@ const publicUrl = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, "")}
         <div class="cms-grid">
           <div v-for="f in FACTS" :key="f.key" class="cms-field">
             <label :for="`n-${f.key}`">{{ f.label }}</label>
-            <input :id="`n-${f.key}`" v-model="form[f.key]" type="text" inputmode="numeric" :aria-describedby="`n-${f.key}-hint`">
+            <input :id="`n-${f.key}`" v-model="form[f.key]" type="text" inputmode="numeric" :aria-invalid="invalid.has(`n-${f.key}`) || undefined" :aria-describedby="`n-${f.key}-hint`">
             <p :id="`n-${f.key}-hint`" class="cms-hint">{{ f.lo }}–{{ f.hi }}, valgfritt</p>
           </div>
         </div>
@@ -261,11 +285,11 @@ const publicUrl = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, "")}
           <legend>Plassering på kartet (valgfritt)</legend>
           <div class="cms-field">
             <label for="g-lat">Breddegrad</label>
-            <input id="g-lat" v-model="form.lat" type="text" inputmode="decimal" placeholder="61.6345" aria-describedby="g-hint" @paste="pasteCoords">
+            <input id="g-lat" v-model="form.lat" type="text" inputmode="decimal" :aria-invalid="invalid.has('g-lat') || undefined" placeholder="61.6345" aria-describedby="g-hint" @paste="pasteCoords">
           </div>
           <div class="cms-field">
             <label for="g-lng">Lengdegrad</label>
-            <input id="g-lng" v-model="form.lng" type="text" inputmode="decimal" placeholder="8.3123" aria-describedby="g-hint" @paste="pasteCoords">
+            <input id="g-lng" v-model="form.lng" type="text" inputmode="decimal" :aria-invalid="invalid.has('g-lng') || undefined" placeholder="8.3123" aria-describedby="g-hint" @paste="pasteCoords">
           </div>
           <p id="g-hint" class="cms-hint">Høyreklikk på hytta i Google Maps eller norgeskart.no og kopier koordinatene. Limer du inn begge tallene i ett felt, fordeles de automatisk. La begge stå tomme for å ikke vise hytta på kartet.</p>
         </fieldset>
@@ -276,16 +300,16 @@ const publicUrl = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, "")}
         <div class="cms-grid">
           <div class="cms-field">
             <label for="p-night">Pris per natt (kr)</label>
-            <input id="p-night" v-model="form.priceNight" type="text" inputmode="numeric" aria-describedby="p-night-hint">
+            <input id="p-night" v-model="form.priceNight" type="text" inputmode="numeric" :aria-invalid="invalid.has('p-night') || undefined" aria-describedby="p-night-hint">
             <p id="p-night-hint" class="cms-hint">Uten pris kan hytta ikke bookes på nett.</p>
           </div>
           <div class="cms-field">
             <label for="p-clean">Vask (kr, valgfritt)</label>
-            <input id="p-clean" v-model="form.cleaningFee" type="text" inputmode="numeric">
+            <input id="p-clean" v-model="form.cleaningFee" type="text" inputmode="numeric" :aria-invalid="invalid.has('p-clean') || undefined">
           </div>
           <div class="cms-field">
             <label for="p-min">Minste antall netter</label>
-            <input id="p-min" v-model="form.minNights" type="text" inputmode="numeric" aria-describedby="p-min-hint">
+            <input id="p-min" v-model="form.minNights" type="text" inputmode="numeric" :aria-invalid="invalid.has('p-min') || undefined" aria-describedby="p-min-hint">
             <p id="p-min-hint" class="cms-hint">1–28</p>
           </div>
         </div>
@@ -330,10 +354,15 @@ const publicUrl = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, "")}
 
       <div class="cms-savebar">
         <button class="cms-button" type="submit" :disabled="saving">{{ saving ? "Lagrer …" : "Lagre endringer" }}</button>
+        <p v-if="problems.length" class="cms-savebar__msg cms-savebar__msg--error" role="status">
+          <a href="#" @click.prevent="problemBox?.scrollIntoView({ block: 'start', behavior: 'smooth' }); problemBox?.focus({ preventScroll: true })">{{ problems.length }} feil må rettes</a>
+        </p>
+        <p v-else-if="dirty" class="cms-savebar__msg" role="status">Ulagrede endringer</p>
+        <p v-else class="cms-savebar__msg cms-savebar__msg--quiet">Alt er lagret</p>
       </div>
     </form>
 
-    <CmsPhotos id="bilder" :slug="slug" :initial="data.photos" :cabin-name="data.cabin.name.nb" />
+    <CmsPhotos id="bilder" :slug="slug" @dirty="photosDirty = $event" :initial="data.photos" :cabin-name="data.cabin.name.nb" />
     <CmsCalendar id="kalender" :slug="slug" />
   </template>
 </template>

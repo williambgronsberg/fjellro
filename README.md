@@ -104,7 +104,7 @@ The privacy notice must mention that reCAPTCHA (Google) runs on the site.
 Publishing is **manual** and needs William's go-ahead. The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) never runs on push.
 
 1. In the GitHub repo: **Settings → Pages → Source: GitHub Actions**.
-2. **Settings → Secrets and variables → Actions → Variables:** add `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` and `VITE_RECAPTCHA_SITE_KEY`. Under **Secrets**, add `APPCHECK_DEBUG_TOKEN_CI` (see App Check above). Optionally add `BASE_PATH`: it defaults to `/fjellro/`; use `/` with a custom domain.
+2. **Settings → Secrets and variables → Actions → Variables:** add `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` and `VITE_RECAPTCHA_SITE_KEY`. Under **Secrets**, add `APPCHECK_DEBUG_TOKEN_CI` (see App Check above). Optionally add `BASE_PATH`: it defaults to `/fjellro/`; use `/` with a custom domain. Optionally add `VITE_SITE_URL`, the site's public address with scheme and host only (for example `https://williambgronsberg.github.io`, or the custom domain once it is decided; `BASE_PATH` is added to it). With it, every public page gets a canonical link, `hreflang` links between Norwegian and English, `og:url` and a share image (`public/og-image.jpg`), and the build writes `sitemap.xml` and a `Sitemap:` line in `robots.txt`. Without it these are left out rather than pointing at a guessed address. Change it, and publish again, when the domain changes.
 3. **Actions → Publish to GitHub Pages → Run workflow.**
 
 Run it again after publishing or renaming a cabin, so that cabin gets its own prerendered page. Until then the page still works: it loads in the browser.
@@ -140,7 +140,7 @@ An independent review checked the rules, the booking flow and the CMS (2026-12-0
 | 7 | Photos of unpublished cabins were public | Fixed |
 | 8 | Old owner kept access to bookings after a cabin moved | Fixed 2026-12-06: access follows the cabin's current owner |
 | 9 | CMS could be framed (clickjacking) | Fixed |
-| 10 | Status key in the URL path; `robots.txt` has no effect under `/fjellro/` | Open (low): private pages carry `noindex` |
+| 10 | Status key in the URL path; `robots.txt` has no effect under `/fjellro/` | Mostly fixed 2026-12-23: new links carry the key in the fragment (`/bestilling/#key`), which never reaches the server; links sent before that still use the path and redirect. Private pages carry `noindex` |
 | 11 | Wrong expiry shown to the guest | Fixed |
 
 ## Legal text still needed (William)

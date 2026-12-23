@@ -23,7 +23,9 @@ export function errorText(err: unknown): string {
   return "Noe gikk galt. Prøv igjen.";
 }
 
-/** Run a save; report the outcome. Returns the result, or undefined on failure. */
+/** Run a save; report the outcome. Returns the result, or undefined on failure.
+ * Functions that return nothing must return `true` (see api.ts), so that
+ * `result !== undefined` always means success. */
 export async function attempt<T>(fn: () => Promise<T>, done: string | null = "Lagret."): Promise<T | undefined> {
   try {
     const r = await fn();
@@ -37,4 +39,4 @@ export async function attempt<T>(fn: () => Promise<T>, done: string | null = "La
 }
 
 export const dateTime = (ms: number | null | undefined) =>
-  ms ? new Intl.DateTimeFormat("nb-NO", { dateStyle: "medium", timeStyle: "short" }).format(new Date(ms)) : "–";
+  ms ? new Intl.DateTimeFormat("nb-NO", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Oslo" }).format(new Date(ms)) : "–";

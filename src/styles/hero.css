@@ -47,11 +47,19 @@
    even if the hero then runs slightly past the first screen. */
 @media (max-width: 24.99rem) {
   .hero__stage {
-    min-height: 42rem;
+    min-height: 36rem;
   }
 
   .hero__lead {
     font-size: var(--text-md);
+  }
+}
+
+/* Phones: the hero stops short of the full screen so the date search below it starts on the first screen. */
+@media (max-width: 47.99rem) {
+  .hero__stage {
+    height: min(100svh, 36rem);
+    min-height: 34rem;
   }
 }
 
@@ -117,13 +125,6 @@
   /* The copy stays almost still while the nearer layers rise over it;
      it holds full strength until they reach it, then fades out by 0.75. */
   opacity: calc(1 - max(0, var(--progress) - 0.3) * 2.25);
-}
-
-/* Below 360px the header wraps to two rows: start the copy under it. */
-@media (max-width: 22.5rem) {
-  .hero__copy {
-    top: 7.5rem;
-  }
 }
 
 .hero.is-past .hero__copy {

@@ -1,0 +1,36 @@
+/* Styles for ProseText.vue (imported by the component so every page that renders CMS text has them). Tokens only. */
+.prose__heading {
+  margin: var(--space-7) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+}
+
+.prose > .prose__heading:first-child {
+  margin-top: 0;
+}
+
+.prose__list {
+  margin: 0 0 var(--space-4);
+  padding-left: 1.25rem;
+}
+
+.prose__list li {
+  margin-bottom: var(--space-2);
+  padding-left: var(--space-1);
+}
+
+.prose__list li::marker {
+  color: var(--color-slate);
+}
+
+.blank {
+  padding: 0.05em 0.35em;
+  border-radius: var(--radius-sm);
+  background: var(--color-dawn-low);
+  box-shadow: inset 0 0 0 1px var(--color-ember);
+  color: var(--color-ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

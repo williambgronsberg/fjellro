@@ -13,6 +13,9 @@
 # Optional: VITE_RECAPTCHA_SITE_KEY (App Check stays off until it is set;
 # William, 2026-12-06: publish first, add reCAPTCHA later).
 # Optional: BASE_PATH (default /fjellro/; use / with a custom domain).
+# Optional: VITE_SITE_URL, the site's public address (scheme and host, e.g.
+# https://williambgronsberg.github.io or the custom domain). Without it the
+# pages have no canonical/hreflang links and no sitemap.xml is written.
 # Optional secret: APPCHECK_DEBUG_TOKEN_CI (see README, App Check).
 name: Publish to GitHub Pages
 
@@ -53,6 +56,7 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
           VITE_RECAPTCHA_SITE_KEY: ${{ vars.VITE_RECAPTCHA_SITE_KEY }}
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
           # Optional secret (not a variable): an App Check debug token, so the
           # prerender's reads pass once Firestore enforcement is on.
           APPCHECK_DEBUG_TOKEN_CI: ${{ secrets.APPCHECK_DEBUG_TOKEN_CI }}

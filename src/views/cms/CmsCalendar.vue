@@ -6,7 +6,7 @@
  */
 import { computed, onMounted, ref, shallowRef } from "vue";
 import { loadWeeks, setBlockedNights } from "../../lib/bookings.ts";
-import { slotKey, slotState, todayDay, weekOf, type NightState } from "../../lib/core.ts";
+import { slotKey, slotState, todayOslo, weekOf, type NightState } from "../../lib/core.ts";
 import { db, fs } from "../../lib/firebase.ts";
 import { formatDay } from "../../lib/i18n.ts";
 import type { WeekDoc } from "../../lib/types.ts";
@@ -14,7 +14,7 @@ import { attempt, errorText, notify } from "../../cms/toast.ts";
 
 const props = defineProps<{ slug: string }>();
 const DAY_MS = 86400000;
-const today = todayDay();
+const today = todayOslo();
 const now = new Date();
 const first = now.getUTCFullYear() * 12 + now.getUTCMonth();
 const view = ref(first);

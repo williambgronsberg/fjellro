@@ -1,7 +1,8 @@
 <script setup lang="ts">
-/* Admin: invite cabin owners by Google email, and remove them. */
+/* Admin: invite cabin owners by Google email, change their role, move their cabins, remove them. */
 import { reactive } from "vue";
-import { inviteMember, listMembers, myCabins, removeMember, type MemberRow } from "../../cms/api.ts";
+import { inviteMember, listMembers, myCabins, reassignCabins, removeMember, setMemberRole, type MemberRow } from "../../cms/api.ts";
+import { askConfirm } from "../../cms/confirm.ts";
 import { session } from "../../cms/session.ts";
 import { attempt, notify } from "../../cms/toast.ts";
 import { useLoad } from "../../cms/useLoad.ts";
@@ -25,10 +26,35 @@ async function invite() {
   }
 }
 async function remove(m: MemberRow) {
-  if (owned(m.email).length) return notify("Gi hyttene til en annen eier før du fjerner denne personen.", "error");
-  if (!window.confirm(`Fjerne ${m.email}? De mister tilgangen til CMS-et.`)) return;
+  if (owned(m.email).length) return notify("Flytt hyttene til en annen eier før du fjerner denne personen.", "error");
+  if ((await askConfirm({ title: "Fjerne tilgang?", text: `${m.email} mister tilgangen til CMS-et.`, confirm: "Fjern", danger: true })) === null) return;
   const ok = await attempt(() => removeMember(m.email), "Fjernet.");
   if (ok !== undefined) reload();
+}
+
+async function changeRole(m: MemberRow, role: MemberRow["role"]) {
+  if (role === m.role) return;
+  const ok = await attempt(() => setMemberRole(m.email, role), `${m.email} er nå ${role === "admin" ? "administrator" : "hytteeier"}.`);
+  await reload();
+  return ok;
+}
+
+const moveTo = reactive<Record<string, string>>({});
+async function moveCabins(m: MemberRow) {
+  const target = moveTo[m.email];
+  const cabins = owned(m.email);
+  if (!target || !cabins.length) return;
+  const yes = await askConfirm({
+    title: "Flytte hyttene?",
+    text: `${cabins.length} ${cabins.length === 1 ? "hytte" : "hytter"} flyttes fra ${m.email} til ${target}. Den nye eieren får tilgang til alle bookinger, gjesteopplysninger og e-poster for hyttene med en gang, og den gamle eieren mister tilgangen.`,
+    confirm: "Flytt hyttene",
+  });
+  if (yes === null) return;
+  const ok = await attempt(() => reassignCabins(cabins.map((c) => c.slug), target), `${cabins.length} ${cabins.length === 1 ? "hytte" : "hytter"} flyttet til ${target}.`);
+  if (ok !== undefined) {
+    moveTo[m.email] = "";
+    await reload();
+  }
 }
 </script>
 
@@ -64,11 +90,28 @@ async function remove(m: MemberRow) {
     <h2 class="cms-card__title">Har tilgang</h2>
     <ul class="cms-list cms-members">
       <li v-for="m in data.members" :key="m.email">
-        <span><strong>{{ m.name || m.email }}</strong><span v-if="m.name" class="muted"> {{ m.email }}</span></span>
-        <span class="cms-badge">{{ m.role === "admin" ? "administrator" : "hytteeier" }}</span>
+        <span class="cms-cabins__main">
+          <strong>{{ m.name || m.email }}</strong>
+          <span v-if="m.name" class="cms-members__email">{{ m.email }}</span>
+        </span>
+        <span v-if="m.email !== session.email" class="cms-members__role cms-members__role--role">
+          <label :for="`role-${m.email}`" class="visually-hidden">Rolle for {{ m.email }}</label>
+          <select :id="`role-${m.email}`" :value="m.role" @change="changeRole(m, ($event.target as HTMLSelectElement).value as MemberRow['role'])">
+            <option value="owner">Hytteeier</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </span>
+        <span v-else class="cms-badge">administrator (deg)</span>
         <span class="muted">{{ owned(m.email).length }} {{ owned(m.email).length === 1 ? "hytte" : "hytter" }}</span>
+        <span v-if="owned(m.email).length && data.members.length > 1" class="cms-members__role cms-members__role--move">
+          <label :for="`move-${m.email}`" class="cms-members__label">Flytt hyttene til</label>
+          <select :id="`move-${m.email}`" v-model="moveTo[m.email]">
+            <option value="">Velg ny eier …</option>
+            <option v-for="o in data.members.filter((x) => x.email !== m.email)" :key="o.email" :value="o.email">{{ o.name || o.email }}</option>
+          </select>
+          <button class="cms-button cms-button--ghost cms-button--small" type="button" :disabled="!moveTo[m.email]" @click="moveCabins(m)">Flytt</button>
+        </span>
         <button v-if="m.email !== session.email" class="cms-button cms-button--danger cms-button--small" type="button" :aria-label="`Fjern ${m.email}`" @click="remove(m)">Fjern</button>
-        <span v-else class="muted">(deg)</span>
       </li>
     </ul>
   </section>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-/* The cabin owner's own terms (William's decision: owners own their terms). */
-import { computed } from "vue";
+/* The cabin owner's own terms (William's decision: owners own their terms). Collapsed, but one link opens them. */
+import { computed, nextTick, ref } from "vue";
 import { strings } from "../lib/i18n.ts";
 import type { Lang, Terms } from "../lib/types.ts";
 import ProseText from "./ProseText.vue";
@@ -17,11 +17,22 @@ const shown = computed(() => {
   return { lang: "nb" as Lang, text: tr.nb };
 });
 const parts = computed(() => keys.filter((k) => shown.value.text?.[k]));
+
+const box = ref<HTMLDetailsElement | null>(null);
+/** Open the terms, scroll them into view and move focus to the summary. */
+async function show() {
+  if (box.value) box.value.open = true;
+  await nextTick();
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  box.value?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  box.value?.querySelector<HTMLElement>("summary")?.focus({ preventScroll: true });
+}
+defineExpose({ show });
 </script>
 
 <template>
-  <section id="vilkar" class="terms" aria-labelledby="terms-title">
-    <h2 id="terms-title" class="subhead">{{ t.form.termsTitle }}</h2>
+  <details id="vilkar" ref="box" class="terms">
+    <summary class="terms__summary"><h2 id="terms-title" class="subhead">{{ t.form.termsTitle }}</h2></summary>
     <p class="muted">{{ t.form.termsIntro }}</p>
     <dl v-if="parts.length" class="terms__list" :lang="shown.lang !== lang ? shown.lang : undefined">
       <template v-for="k in parts" :key="k">
@@ -30,5 +41,5 @@ const parts = computed(() => keys.filter((k) => shown.value.text?.[k]));
       </template>
     </dl>
     <p v-else>{{ t.form.noTerms }}</p>
-  </section>
+  </details>
 </template>

@@ -7,7 +7,11 @@ import SiteLayout from "./components/SiteLayout.vue";
 const route = useRoute();
 useHead({
   htmlAttrs: { lang: () => (route.meta.lang === "en" ? "en" : "nb") },
-  meta: [{ name: "robots", content: () => (route.meta.noindex ? "noindex" : undefined) }],
+  meta: [
+    // Same as index.html: otherwise the head library's default viewport (without viewport-fit) replaces it in prerendered pages.
+    { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+    { name: "robots", content: () => (route.meta.noindex ? "noindex" : undefined) },
+  ],
 });
 const isCms = computed(() => Boolean(route.meta.cms));
 </script>

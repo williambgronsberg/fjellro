@@ -2,15 +2,18 @@
 /* One booking: guest details, the terms they accepted, and the owner's actions. */
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { changeBooking } from "../../lib/bookings.ts";
+import { changeBooking, statusLocation } from "../../lib/bookings.ts";
 import { allowedActions, effectiveStatus, formatNok, millis, HOLD_MS } from "../../lib/core.ts";
 import { db, fs } from "../../lib/firebase.ts";
 import { doc, serverTimestamp, updateDoc } from "firebase/firestore/lite";
-import { formatDay, routeName } from "../../lib/i18n.ts";
+import { formatDay } from "../../lib/i18n.ts";
 import type { BookingAction, TermsText } from "../../lib/types.ts";
 import { getBooking, getCabin, queueMail } from "../../cms/api.ts";
 import { ACTION_DONE, ACTION_LABEL, STATUS_LABEL } from "../../cms/labels.ts";
 import { guestMail, mailto, type MailKind } from "../../cms/mail.ts";
+import { askConfirm } from "../../cms/confirm.ts";
+import { refreshCounts } from "../../cms/counts.ts";
+import { useUnsavedGuard } from "../../cms/guard.ts";
 import { attempt, dateTime, notify } from "../../cms/toast.ts";
 import { useLoad } from "../../cms/useLoad.ts";
 
@@ -18,13 +21,20 @@ const route = useRoute();
 const router = useRouter();
 const id = String(route.params.id);
 const note = ref("");
+const savedNote = ref("");
+useUnsavedGuard(() => note.value !== savedNote.value);
 const busy = ref(false);
 const mail = ref<{ to: string; subject: string; body: string } | null>(null);
 
 const { data, loading, error, reload } = useLoad(async () => {
   const booking = await getBooking(id);
   const cabin = booking ? await getCabin(booking.cabinId).catch(() => null) : null;
-  if (booking) note.value = booking.ownerNote || "";
+  if (booking) {
+    // A reload (e.g. after a refused action) must not wipe a note that is typed but not saved.
+    const dirty = note.value !== savedNote.value;
+    savedNote.value = booking.ownerNote || "";
+    if (!dirty) note.value = savedNote.value;
+  }
   return { booking, cabin };
 });
 
@@ -33,22 +43,30 @@ const shown = computed(() => (b.value ? effectiveStatus(b.value) : null));
 const actions = computed(() => (b.value ? allowedActions(b.value) : []));
 const holdEnds = computed(() => (b.value ? millis(b.value.createdAt) + HOLD_MS : 0));
 const day = (d: number) => formatDay(d, "nb");
-const statusUrl = computed(() => (b.value ? new URL(router.resolve({ name: routeName("booking", b.value.lang), params: { id: b.value.statusKey } }).href, window.location.origin).href : ""));
+const statusUrl = computed(() => (b.value ? new URL(router.resolve(statusLocation(b.value.lang, b.value.statusKey)).href, window.location.origin).href : ""));
+const holdLeft = computed(() => (b.value ? Math.max(0, Math.round((holdEnds.value - Date.now()) / 3600000)) : 0));
 const TERMS: { key: keyof TermsText; label: string }[] = [
   { key: "cancellation", label: "Avbestilling" },
   { key: "deposit", label: "Depositum" },
   { key: "payment", label: "Betaling" },
   { key: "houseRules", label: "Husregler" },
 ];
-const CONFIRM_TEXT: Partial<Record<BookingAction, string>> = {
-  decline: "Avslå bookingforespørselen? Datoene blir ledige igjen.",
-  cancel: "Avlyse en bekreftet booking? Datoene blir ledige igjen, og gjesten må få beskjed.",
+const CONFIRM: Partial<Record<BookingAction, { title: string; text: string; confirm: string; danger?: boolean }>> = {
+  confirm: { title: "Bekrefte bookingen?", text: "Datoene holdes for gjesten, og en bekreftelse til gjesten legges i utboksen som du sender.", confirm: "Bekreft" },
+  decline: { title: "Avslå forespørselen?", text: "Datoene blir ledige igjen. Gjesten får en e-post i utboksen som du sender.", confirm: "Avslå", danger: true },
+  cancel: { title: "Avlyse bookingen?", text: "Datoene blir ledige igjen, og gjesten må få beskjed. E-posten legges i utboksen.", confirm: "Avlys bookingen", danger: true },
 };
 
 async function act(action: BookingAction) {
   const booking = b.value;
   if (!booking) return;
-  if (CONFIRM_TEXT[action] && !window.confirm(CONFIRM_TEXT[action])) return;
+  let guestNote = "";
+  const ask = CONFIRM[action];
+  if (ask) {
+    const answer = await askConfirm({ ...ask, noteLabel: "Melding til gjesten (valgfritt, tas med i e-posten)" });
+    if (answer === null) return;
+    guestNote = answer;
+  }
   busy.value = true;
   const next = await attempt(() => changeBooking(fs, db, booking, action, { note: note.value }), null);
   busy.value = false;
@@ -58,8 +76,10 @@ async function act(action: BookingAction) {
     return;
   }
   notify(ACTION_DONE[action]);
+  savedNote.value = note.value; // the action saved the note with it
+  refreshCounts(true);
   if (action === "confirm" || action === "decline" || action === "cancel") {
-    const message = guestMail(action as MailKind, { ...booking, ...next }, data.value?.cabin || null, statusUrl.value, "");
+    const message = guestMail(action as MailKind, { ...booking, ...next }, data.value?.cabin || null, statusUrl.value, guestNote);
     const queued = await attempt(
       () => queueMail({ cabinId: booking.cabinId, to: booking.email, subject: message.subject, body: message.body, bookingId: booking.id, lang: booking.lang }),
       null,
@@ -74,10 +94,37 @@ async function saveNote() {
   if (!booking) return;
   // A note-only save: same status, payment unchanged.
   busy.value = true;
-  await attempt(async () => {
+  const saved = await attempt(async () => {
     await updateDoc(doc(db, "bookings", booking.id), { ownerNote: note.value.slice(0, 2000), updatedAt: serverTimestamp() });
+    return true;
   }, "Notatet er lagret.");
+  if (saved !== undefined) savedNote.value = note.value;
   busy.value = false;
+}
+
+/** Copy the guest's private link (Clipboard API, with a fallback for older browsers and plain http). */
+async function copyLink() {
+  const text = statusUrl.value;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    area.remove();
+    if (!ok) return notify("Kunne ikke kopiere. Marker lenken og kopier den selv.", "error");
+  }
+  notify("Lenken er kopiert.");
 }
 </script>
 
@@ -98,7 +145,7 @@ async function saveNote() {
     <p class="cms-lead">
       <span :class="['cms-status', `cms-status--${shown}`]">{{ STATUS_LABEL[shown!] }}</span>
       <span v-if="b.payment === 'paid'" class="cms-badge cms-badge--ok">betalt</span>
-      <span v-if="shown === 'pending'" class="muted"> · Svar innen {{ dateTime(holdEnds) }}, ellers frigis datoene.</span>
+      <span v-if="shown === 'pending'"><strong>Svar innen {{ dateTime(holdEnds) }}</strong> (norsk tid, om {{ holdLeft }} t), ellers frigis datoene.</span>
     </p>
 
     <div v-if="mail" class="cms-card cms-card--highlight" role="status">
@@ -110,6 +157,25 @@ async function saveNote() {
       </p>
     </div>
 
+    <section class="cms-card cms-card--highlight" aria-labelledby="guest-title">
+      <h2 id="guest-title" class="cms-card__title">Gjest</h2>
+      <div class="cms-contact">
+        <p class="cms-contact__line"><strong>{{ b.name }}</strong><span class="muted">{{ b.lang === "en" ? "skriver engelsk" : "skriver norsk" }}</span></p>
+        <p v-if="b.phone" class="cms-contact__line">
+          <span class="cms-contact__value">{{ b.phone }}</span>
+          <a class="cms-button cms-button--small" :href="`tel:${b.phone.replace(/[^+\d]/g, '')}`" :aria-label="`Ring ${b.name}`">Ring</a>
+        </p>
+        <p class="cms-contact__line">
+          <span class="cms-contact__value">{{ b.email }}</span>
+          <a class="cms-button cms-button--ghost cms-button--small" :href="mailto(b.email, `Din booking: ${data?.cabin?.name.nb || b.cabinId}`, '')" :aria-label="`Send e-post til ${b.name}`">Send e-post</a>
+        </p>
+      </div>
+      <template v-if="b.message">
+        <h3 class="cms-subhead">Melding fra gjesten</h3>
+        <p class="cms-message">{{ b.message }}</p>
+      </template>
+    </section>
+
     <div class="cms-columns">
       <section class="cms-card">
         <h2 class="cms-card__title">Opphold</h2>
@@ -119,22 +185,17 @@ async function saveNote() {
           <div><dt>Avreise</dt><dd>{{ day(b.checkOut) }}</dd></div>
           <div><dt>Netter</dt><dd>{{ b.nights }}</dd></div>
           <div><dt>Gjester</dt><dd>{{ b.guests }}</dd></div>
-          <div><dt>Pris</dt><dd>{{ b.nights }} × {{ formatNok(b.priceNight) }}<template v-if="b.cleaningFee"> + vask {{ formatNok(b.cleaningFee) }}</template> = <strong>{{ formatNok(b.total) }}</strong></dd></div>
-          <div><dt>Sendt</dt><dd>{{ dateTime(millis(b.createdAt)) }}</dd></div>
+          <div><dt>Sendt inn</dt><dd>{{ dateTime(millis(b.createdAt)) }}</dd></div>
         </dl>
       </section>
       <section class="cms-card">
-        <h2 class="cms-card__title">Gjest</h2>
-        <dl class="cms-dl">
-          <div><dt>Navn</dt><dd>{{ b.name }}</dd></div>
-          <div><dt>E-post</dt><dd><a :href="`mailto:${encodeURIComponent(b.email)}`">{{ b.email }}</a></dd></div>
-          <div v-if="b.phone"><dt>Telefon</dt><dd><a :href="`tel:${encodeURIComponent(b.phone)}`">{{ b.phone }}</a></dd></div>
-          <div><dt>Språk</dt><dd>{{ b.lang === "en" ? "Engelsk" : "Norsk" }}</dd></div>
+        <h2 class="cms-card__title">Pris</h2>
+        <dl class="cms-price">
+          <div><dt>{{ b.nights }} {{ b.nights === 1 ? "natt" : "netter" }} × {{ formatNok(b.priceNight) }}</dt><dd>{{ formatNok(b.nights * b.priceNight) }}</dd></div>
+          <div v-if="b.cleaningFee"><dt>Vask</dt><dd>{{ formatNok(b.cleaningFee) }}</dd></div>
+          <div class="cms-price__total"><dt>Totalt</dt><dd>{{ formatNok(b.total) }}</dd></div>
         </dl>
-        <template v-if="b.message">
-          <h3 class="cms-subhead">Melding</h3>
-          <p class="cms-message">{{ b.message }}</p>
-        </template>
+        <p class="cms-hint">{{ b.payment === "paid" ? "Markert som betalt." : "Betaling skjer utenfor nettstedet." }}</p>
       </section>
     </div>
 
@@ -149,7 +210,7 @@ async function saveNote() {
           v-for="a in actions"
           :key="a"
           type="button"
-          :class="['cms-button', { 'cms-button--ghost': a !== 'confirm' && a !== 'markPaid', 'cms-button--danger': a === 'cancel' || a === 'decline' }]"
+          :class="['cms-button', { 'cms-button--ghost': a !== 'confirm' && a !== 'markPaid', 'cms-button--danger': a === 'cancel' || a === 'decline', 'cms-button--desk': shown === 'pending' && (a === 'confirm' || a === 'decline') }]"
           :disabled="busy"
           @click="act(a)"
         >
@@ -176,6 +237,15 @@ async function saveNote() {
         </dl>
       </details>
     </section>
-    <p class="muted">Gjestens private lenke: <a :href="statusUrl" target="_blank" rel="noopener noreferrer">{{ statusUrl }}</a></p>
+    <section class="cms-card cms-link" aria-labelledby="link-title">
+      <h2 id="link-title" class="cms-subhead">Gjestens private lenke</h2>
+      <p class="cms-link__url"><a :href="statusUrl" target="_blank" rel="noopener noreferrer">{{ statusUrl }}</a></p>
+      <button class="cms-button cms-button--ghost cms-button--small" type="button" @click="copyLink">Kopier lenke</button>
+    </section>
+
+    <div v-if="shown === 'pending'" class="cms-quickbar" role="group" aria-label="Svar på forespørselen">
+      <button type="button" class="cms-button" :disabled="busy" @click="act('confirm')">{{ ACTION_LABEL.confirm }}</button>
+      <button type="button" class="cms-button cms-button--danger" :disabled="busy" @click="act('decline')">{{ ACTION_LABEL.decline }}</button>
+    </div>
   </template>
 </template>
