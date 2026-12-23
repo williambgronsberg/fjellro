@@ -32,7 +32,19 @@ export const dayFromIso = (iso: string | null | undefined): number | null => {
   return ms / DAY_MS;
 };
 export const isoFromDay = (day: number) => new Date(day * DAY_MS).toISOString().slice(0, 10);
+/** Today as a UTC day number. Booking code should use todayOslo(): the cabins are in Norway. */
 export const todayDay = (nowMs = Date.now()) => Math.floor(nowMs / DAY_MS);
+
+let osloParts: Intl.DateTimeFormat | undefined;
+/**
+ * Today's calendar date in Europe/Oslo (DST aware), as a day number, the
+ * same unit as todayDay(). This is the "today" bookings are checked against.
+ */
+export function todayOslo(nowMs = Date.now()): number {
+  osloParts ??= new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Oslo", year: "numeric", month: "2-digit", day: "2-digit" });
+  const part = (type: string) => osloParts!.formatToParts(nowMs).find((p) => p.type === type)?.value ?? "";
+  return dayFromIso(`${part("year")}-${part("month")}-${part("day")}`) ?? todayDay(nowMs);
+}
 export const dateOfDay = (day: number) => new Date(day * DAY_MS);
 
 export const weekOf = (day: number) => Math.floor((day + 3) / 7);
@@ -133,7 +145,7 @@ export function stayError(
 ): StayErrorCode | null {
   if (checkIn == null) return "checkInMissing";
   if (checkOut == null) return "checkOutMissing";
-  if (checkIn < todayDay(nowMs)) return "pastDate";
+  if (checkIn < todayOslo(nowMs)) return "pastDate";
   const nights = checkOut - checkIn;
   if (nights < 1) return "afterCheckIn";
   if (nights < minNightsOf(cabin)) return "minNights";
@@ -146,7 +158,7 @@ export function stayError(
 export const LIMITS = { name: 120, email: 254, phone: 25, message: 2000 } as const;
 // No characters that mean something in a URL (?&#%), so an address can't
 // smuggle extra mailto: parameters. Same pattern as isEmail in firestore.rules.
-const EMAIL = /^[^\s@?&#%<>"]+@[^\s@?&#%<>"]+\.[^\s@?&#%<>"]+$/;
+const EMAIL = /^[^\s@?&#%<>",;]+@[^\s@?&#%<>",;]+\.[^\s@?&#%<>",;]+$/;
 const PHONE = /^[+0-9 ()-]{5,25}$/;
 
 export type Contact = { name: string; email: string; phone: string; message: string };

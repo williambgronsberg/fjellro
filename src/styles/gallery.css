@@ -1,0 +1,114 @@
+/* Photo lightbox (GalleryLightbox.vue). Tokens only. */
+.lightbox {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-night);
+  color: var(--color-snow);
+  overflow: hidden;
+}
+
+.lightbox::backdrop {
+  background: var(--color-night);
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--gutter);
+  padding-top: calc(var(--space-3) + env(safe-area-inset-top, 0px));
+}
+
+.lightbox__count {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.lightbox__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-4);
+  touch-action: pan-y;
+}
+
+.lightbox__image {
+  display: block;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: 100%;
+  max-height: calc(100% - 3rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+}
+
+.lightbox__credit {
+  font-size: var(--text-sm);
+  text-align: center;
+  opacity: 0.85;
+}
+
+.lightbox__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-slate);
+  color: var(--color-snow);
+  cursor: pointer;
+}
+
+.lightbox__btn:hover {
+  outline: 2px solid var(--color-snow);
+  outline-offset: 2px;
+}
+
+.lightbox__btn:focus-visible {
+  outline: 3px solid var(--color-snow);
+  outline-offset: 2px;
+}
+
+.lightbox__nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.lightbox__nav--prev {
+  left: var(--space-3);
+}
+
+.lightbox__nav--next {
+  right: var(--space-3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open] {
+    animation: lightbox-in 0.18s ease-out;
+  }
+
+  @keyframes lightbox-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

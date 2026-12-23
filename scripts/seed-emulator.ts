@@ -25,7 +25,7 @@ import { pathToFileURL } from "node:url";
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { Timestamp, doc, setDoc, writeBatch, type Firestore } from "firebase/firestore";
 import { CATEGORY_KEYS, GEO_BOUNDS, REGION_KEYS, isCategoryKey, isRegionKey } from "../src/lib/catalog.ts";
-import { SLUG, availabilityId, claimSlots, setBookingSlots, slotKey, todayDay, weekOf, weeksForStay } from "../src/lib/core.ts";
+import { SLUG, availabilityId, claimSlots, setBookingSlots, slotKey, todayOslo, weekOf, weeksForStay } from "../src/lib/core.ts";
 
 const ADMIN = "admin@fjellro.test";
 const OWNER = "eier@fjellro.test";
@@ -516,7 +516,7 @@ await env.withSecurityRulesDisabled(async (ctx) => {
   });
 
   // ----- bookings and blocked nights -----
-  const today = todayDay();
+  const today = todayOslo();
   type Guest = { name: string; email: string; lang: "nb" | "en"; message?: string };
   const GUESTS: Guest[] = [
     { name: "Kari Nordmann", email: "kari@example.com", lang: "nb", message: "Vi gleder oss! Er det greit å ta med hund?" },

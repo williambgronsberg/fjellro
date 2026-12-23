@@ -9,17 +9,25 @@ import type { RouteLocationRaw } from "vue-router";
 import { useLang } from "../composables/useLang.ts";
 import { toQuery } from "../lib/browse.ts";
 import { CATEGORIES, REGIONS, type CategoryKey, type RegionKey } from "../lib/catalog.ts";
+import { loadPage, useAsyncData } from "../lib/data.ts";
 import { pick, routeName, type PageName } from "../lib/i18n.ts";
 import FjellroLogo from "./FjellroLogo.vue";
 import paint960webp from "../assets/footer/fjord-painting-960.webp";
 import paint1920webp from "../assets/footer/fjord-painting-1920.webp";
 import paint960jpg from "../assets/footer/fjord-painting-960.jpg";
 
-defineProps<{ twin: RouteLocationRaw; other: string; otherLabel: string; otherName: string }>();
+defineProps<{ twin: RouteLocationRaw; other: string; otherName: string }>();
 
 const { lang, s } = useLang();
 const year = new Date().getFullYear();
 const webpSet = `${paint960webp} 960w, ${paint1920webp} 1920w`;
+
+/* Only what the admin has written on the contact page (its intro text) is shown here: nothing is made up. */
+const contactPage = useAsyncData("page:contact", () => loadPage("contact"));
+const contactText = computed(() => {
+  const lead = contactPage.data.value?.lead;
+  return lead ? pick(lead, lang.value) : null;
+});
 
 const FOOTER_CATEGORIES: CategoryKey[] = ["mountain", "coast", "lake", "forest"];
 const FOOTER_REGIONS: RegionKey[] = ["jotunheimen", "telemark", "hardangervidda", "fjords", "lofoten"];
@@ -68,6 +76,8 @@ const regions = computed(() =>
           <circle class="logo__sun" cx="170" cy="34" r="13" />
         </svg>
         <p>{{ s.footer.about }}</p>
+        <p v-if="contactText" class="site-footer__contact" :lang="contactText.lang !== lang ? contactText.lang : undefined">{{ contactText.text }}</p>
+        <p class="site-footer__contact-note">{{ s.footer.contactCabin }} <RouterLink :to="to('contact')">{{ s.footer.contactLink }}</RouterLink></p>
       </div>
       <nav aria-labelledby="footer-cabins">
         <h2 id="footer-cabins">{{ s.footer.cabins }}</h2>
@@ -96,7 +106,7 @@ const regions = computed(() =>
     <div class="site-footer__base">
       <p><span class="site-footer__window" aria-hidden="true" />© {{ year }} Fjellro · {{ s.footer.baseline }}</p>
       <nav :aria-label="s.footer.other">
-        <RouterLink :to="twin" :hreflang="other" :lang="other" :aria-label="otherLabel">{{ otherName }}</RouterLink>
+        <RouterLink :to="twin" :hreflang="other" :lang="other">{{ otherName }}</RouterLink>
         <a href="#main">{{ s.footer.toTop }}&nbsp;<span aria-hidden="true">↑</span></a>
       </nav>
     </div>

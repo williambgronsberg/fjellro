@@ -18,10 +18,13 @@ import {
   stayError,
   stayIsFree,
   todayDay,
+  todayOslo,
   weekOf,
   weekStart,
   weeksForStay,
 } from "../src/lib/core.ts";
+import { buildIcs, fold, icsFileName } from "../src/lib/ics.ts";
+import { statusKeyFromHash, statusLocation } from "../src/lib/bookings.ts";
 
 test("day numbers round-trip and reject impossible dates", () => {
   assert.equal(dayFromIso("1970-01-01"), 0);
@@ -72,7 +75,7 @@ test("price quote", () => {
 
 test("stay checks", () => {
   const cabin = { minNights: 2, sleeps: 4 };
-  const t = todayDay();
+  const t = todayOslo();
   assert.equal(stayError(cabin, t + 1, t + 3, 2), null);
   assert.equal(stayError(cabin, t - 1, t + 3, 2), "pastDate");
   assert.equal(stayError(cabin, t + 3, t + 3, 2), "afterCheckIn");
@@ -107,4 +110,63 @@ test("booking status and owner actions", () => {
 test("slugs", () => {
   assert.equal(slugify("Fjellbu på Høgåsen"), "fjellbu-pa-hogasen");
   assert.equal(slugify("  Ærlig hytte!! "), "aerlig-hytte");
+});
+
+test("today in Oslo follows Norwegian time, summer and winter", () => {
+  const at = (iso) => todayOslo(Date.parse(iso));
+  const day = (iso) => dayFromIso(iso);
+  // winter (UTC+1): 23:30 UTC on 31 Dec is already 1 Jan in Oslo
+  assert.equal(at("2026-12-31T22:59:00Z"), day("2026-12-31"));
+  assert.equal(at("2026-12-31T23:00:00Z"), day("2027-01-01"));
+  // summer (UTC+2): the new day starts at 22:00 UTC
+  assert.equal(at("2027-06-30T21:59:00Z"), day("2027-06-30"));
+  assert.equal(at("2027-06-30T22:00:00Z"), day("2027-07-01"));
+  // the clock change itself: 28 Mar 2027 (01:00 UTC), and 31 Oct 2027
+  assert.equal(at("2027-03-27T22:59:00Z"), day("2027-03-27"));
+  assert.equal(at("2027-03-27T23:00:00Z"), day("2027-03-28"));
+  assert.equal(at("2027-03-28T21:59:00Z"), day("2027-03-28"));
+  assert.equal(at("2027-03-28T22:00:00Z"), day("2027-03-29"));
+  assert.equal(at("2027-10-30T21:59:00Z"), day("2027-10-30"));
+  assert.equal(at("2027-10-30T22:00:00Z"), day("2027-10-31"));
+  assert.equal(at("2027-10-31T22:59:00Z"), day("2027-10-31"));
+  assert.equal(at("2027-10-31T23:00:00Z"), day("2027-11-01"));
+});
+
+test("a stay can start on today's Oslo date, even when the UTC date is still yesterday", () => {
+  const cabin = { minNights: 1, sleeps: 4 };
+  const now = Date.parse("2027-01-01T00:30:00+01:00"); // 23:30 UTC on 31 Dec
+  const oslo = todayOslo(now);
+  assert.equal(oslo, dayFromIso("2027-01-01"));
+  assert.equal(stayError(cabin, oslo, oslo + 1, 2, now), null);
+  assert.equal(stayError(cabin, oslo - 1, oslo + 1, 2, now), "pastDate");
+});
+
+test("calendar file for a stay", () => {
+  const ics = buildIcs({ uid: "abc123", summary: "Opphold: Fjellbu, Hemsedal", description: "Linje 1\nLinje 2; ok", checkIn: dayFromIso("2027-01-05"), checkOut: dayFromIso("2027-01-08"), nowMs: Date.UTC(2026, 11, 23, 10, 0, 5) });
+  assert.ok(ics.startsWith("BEGIN:VCALENDAR\r\n") && ics.endsWith("END:VCALENDAR\r\n"));
+  assert.ok(ics.includes("DTSTART;VALUE=DATE:20270105\r\n"));
+  assert.ok(ics.includes("DTEND;VALUE=DATE:20270109\r\n")); // departure day included (DTEND is exclusive)
+  assert.ok(ics.includes("DTSTAMP:20261223T100005Z\r\n"));
+  assert.ok(ics.includes("SUMMARY:Opphold: Fjellbu\\, Hemsedal\r\n"));
+  assert.ok(ics.includes("DESCRIPTION:Linje 1\\nLinje 2\\; ok\r\n"));
+  assert.ok(ics.includes("UID:abc123@fjellro\r\n"));
+  for (const line of ics.split("\r\n")) assert.ok(new TextEncoder().encode(line).length <= 75, line);
+});
+
+test("long calendar lines are folded without splitting characters", () => {
+  const long = "SUMMARY:" + "æøå".repeat(40);
+  const folded = fold(long);
+  for (const line of folded.split("\r\n")) assert.ok(new TextEncoder().encode(line).length <= 75);
+  assert.equal(folded.replace(/\r\n /g, ""), long);
+  assert.equal(icsFileName("Fjellbu på Å!"), "fjellro-fjellbu-pa-a.ics");
+});
+
+test("status link: key in the fragment, only well-formed keys are read", () => {
+  const key = "A".repeat(32);
+  assert.deepEqual(statusLocation("nb", key), { name: "booking-nb", hash: `#${key}` });
+  assert.deepEqual(statusLocation("en", key), { name: "booking-en", hash: `#${key}` });
+  assert.equal(statusKeyFromHash(`#${key}`), key);
+  assert.equal(statusKeyFromHash(""), "");
+  assert.equal(statusKeyFromHash("#kort"), "");
+  assert.equal(statusKeyFromHash(`#${key}/../x`), "");
 });

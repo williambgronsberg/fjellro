@@ -1,7 +1,9 @@
 /*
  * App entry for both the build's prerender (vite-ssg) and the browser.
- * Public pages are prerendered to static HTML; the CMS and the guest's
- * booking status render in the browser only.
+ * Public pages are prerendered to static HTML. The CMS renders in the
+ * browser only. The booking status page (/bestilling/, /en/booking/) is
+ * prerendered as an empty "loading" shell: the guest's key is in the URL
+ * fragment and is only read, and the booking loaded, in the browser.
  */
 import { ViteSSG } from "vite-ssg";
 import App from "./App.vue";
@@ -18,7 +20,7 @@ export const createApp = ViteSSG(
   {
     routes,
     base: import.meta.env.BASE_URL,
-    scrollBehavior: (to, from, saved) => saved || (to.hash ? { el: to.hash } : to.path === from.path ? false : { top: 0 }),
+    scrollBehavior: (to, from, saved) => saved || (to.hash && to.meta.page !== "booking" ? { el: to.hash } : to.path === from.path ? false : { top: 0 }),
   },
   ({ app, initialState }) => {
     app.provide(STATE, initialState);

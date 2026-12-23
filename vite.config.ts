@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { existsSync, renameSync, rmSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig, loadEnv } from "vite";
 import type { ViteSSGOptions } from "vite-ssg";
+import { siteRoot } from "./src/lib/site-url.ts";
 
 /*
  * BASE_PATH: where the site is served. "/" for a custom domain or local
@@ -19,6 +20,8 @@ const emulator = !(process.env.VITE_FIREBASE_PROJECT_ID || env.VITE_FIREBASE_PRO
 // App Check (reCAPTCHA v3) hosts are only allowed when a site key is configured.
 const appCheck = !emulator && !!(process.env.VITE_RECAPTCHA_SITE_KEY || env.VITE_RECAPTCHA_SITE_KEY);
 const authDomain = (process.env.VITE_FIREBASE_AUTH_DOMAIN || env.VITE_FIREBASE_AUTH_DOMAIN || "").replace(/[^a-z0-9.-]/gi, "");
+// The site's public address (optional). Without it: no sitemap.xml and no Sitemap line in robots.txt.
+const root = siteRoot(process.env.VITE_SITE_URL || env.VITE_SITE_URL, base);
 
 /*
  * Content Security Policy, written into every prerendered page. Inline
@@ -45,14 +48,57 @@ function csp(scriptHashes: string[]) {
   ].join("; ");
 }
 
+/*
+ * sitemap.xml: every prerendered page that has a canonical URL (pages with
+ * noindex, such as the CMS, the booking status page and 404, have none),
+ * with its hreflang alternates, read back from the rendered <head>.
+ */
+const sitemap = new Map<string, Record<string, string>>();
+const attr = (tag: string, name: string) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
+function collectSitemapEntry(html: string) {
+  if (!root) return;
+  const head = html.slice(0, html.indexOf("</head>"));
+  if ([...head.matchAll(/<meta\b[^>]*>/g)].some((m) => attr(m[0], "name") === "robots" && /noindex/i.test(attr(m[0], "content") || ""))) return;
+  const links = [...head.matchAll(/<link\b[^>]*>/g)].map((m) => m[0]);
+  const canonical = links.map((l) => (attr(l, "rel") === "canonical" ? attr(l, "href") : undefined)).find(Boolean);
+  if (!canonical || !canonical.startsWith(root)) return;
+  const alternates: Record<string, string> = {};
+  for (const l of links) {
+    const lang = attr(l, "hreflang");
+    const href = attr(l, "href");
+    if (attr(l, "rel") === "alternate" && lang && href?.startsWith(root)) alternates[lang] = href;
+  }
+  sitemap.set(canonical, alternates);
+}
+function writeSitemap() {
+  if (!root) return;
+  const urls = [...sitemap.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ...urls.map(([loc, alt]) =>
+      [`  <url>`, `    <loc>${loc}</loc>`, ...Object.entries(alt).map(([lang, href]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`), `  </url>`].join("\n"),
+    ),
+    "</urlset>",
+    "",
+  ].join("\n");
+  writeFileSync(resolve("dist/sitemap.xml"), xml);
+  // robots.txt is only read at the root of a domain (README); the line is harmless elsewhere.
+  const robots = resolve("dist/robots.txt");
+  if (existsSync(robots) && !/^Sitemap:/m.test(readFileSync(robots, "utf8"))) appendFileSync(robots, `\nSitemap: ${root}sitemap.xml\n`);
+  console.log(`[sitemap] ${urls.length} pages written to dist/sitemap.xml`);
+}
+
 const ssgOptions: ViteSSGOptions = {
   dirStyle: "nested",
   formatting: "none",
   beastiesOptions: false, // no inlined critical CSS: the CSP forbids inline styles
   onPageRendered(_route, html) {
-    const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
-      .filter((m) => m[1].length > 0)
-      .map((m) => "sha256-" + createHash("sha256").update(m[1]).digest("base64"));
+    // JSON-LD (type="application/ld+json") is data, never run, so it needs no hash.
+    const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)]
+      .filter((m) => m[2].length > 0 && !/\btype=["']?application\/ld\+json/i.test(m[1]))
+      .map((m) => "sha256-" + createHash("sha256").update(m[2]).digest("base64"));
+    collectSitemapEntry(html);
     const meta = `<meta http-equiv="Content-Security-Policy" content="${csp(hashes)}">`;
     return /<meta charset="utf-8">/i.test(html) ? html.replace(/<meta charset="utf-8">/i, (m) => `${m}\n${meta}`) : html.replace("<head>", `<head>\n${meta}`);
   },
@@ -63,6 +109,7 @@ const ssgOptions: ViteSSGOptions = {
       renameSync(page, resolve("dist/404.html"));
       rmSync(resolve("dist/404"), { recursive: true, force: true });
     }
+    writeSitemap();
   },
 };
 

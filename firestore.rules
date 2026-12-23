@@ -53,8 +53,17 @@ service cloud.firestore {
         && str(v.get('nb', ''), max) && str(v.get('en', ''), max);
     }
     function optInt(v, lo, hi) { return v == null || (v is int && v >= lo && v <= hi); }
-    function isEmail(v) { return reqStr(v, 254) && v.matches('^[^@\\s?&#%<>"]+@[^@\\s?&#%<>"]+\\.[^@\\s?&#%<>"]+$'); }
-    function today() { return int(math.floor(request.time.toMillis() / 86400000)); }
+    function isEmail(v) { return reqStr(v, 254) && v.matches('^[^@\\s?&#%<>",;]+@[^@\\s?&#%<>",;]+\\.[^@\\s?&#%<>",;]+$'); }
+    // "Today" for the not-in-the-past check. The guests' calendar runs on
+    // Europe/Oslo dates (todayOslo in src/lib/core.ts); rules have no time
+    // zones, so the UTC clock is shifted by +1 h. That is exactly Oslo in
+    // winter (UTC+1). In summer (UTC+2) the day here turns over an hour late,
+    // so between 00:00 and 01:00 Oslo time a request for the night that just
+    // began is still accepted by the rules (the site itself refuses it).
+    // That only lets someone bypassing the site book one night that started
+    // minutes ago. The shift is deliberately not +2 h: that would refuse a
+    // guest's valid Oslo "today" between 23:00 and 24:00 in winter.
+    function today() { return int(math.floor((request.time.toMillis() + 3600000) / 86400000)); }
     function holdOver(t) { return t + duration.value(72, 'h') < request.time; }
 
     // ----- members ----------------------------------------------------------

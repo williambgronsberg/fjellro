@@ -91,6 +91,7 @@
   --space-9: 6rem;
   --gutter: clamp(1.25rem, 0.6rem + 3vw, 3rem);
   --content-max: 72rem;
+  --content-wide: 96rem; /* the listings page, and the header above it */
 
   /* Radius */
   --radius-sm: 4px;

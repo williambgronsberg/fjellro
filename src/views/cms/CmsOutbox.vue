@@ -4,6 +4,8 @@ import { computed, ref } from "vue";
 import { millis } from "../../lib/core.ts";
 import { deleteMail, markSent, myOutbox } from "../../cms/api.ts";
 import { mailto } from "../../cms/mail.ts";
+import { askConfirm } from "../../cms/confirm.ts";
+import { refreshCounts } from "../../cms/counts.ts";
 import { attempt, dateTime, notify } from "../../cms/toast.ts";
 import { useLoad } from "../../cms/useLoad.ts";
 
@@ -13,12 +15,19 @@ const rows = computed(() => (data.value || []).filter((m) => showSent.value || !
 
 async function setSent(id: string, sent: boolean) {
   const ok = await attempt(() => markSent(id, sent), sent ? "Markert som sendt." : "Flyttet tilbake til utboksen.");
-  if (ok !== undefined) reload();
+  if (ok !== undefined) {
+    await reload();
+    refreshCounts(true);
+  }
 }
 async function remove(id: string) {
-  if (!window.confirm("Slette denne e-posten fra utboksen?")) return;
+  const yes = await askConfirm({ title: "Slette e-posten?", text: "E-posten fjernes fra utboksen. Har du ikke sendt den, får gjesten den ikke.", confirm: "Slett", danger: true });
+  if (yes === null) return;
   const ok = await attempt(() => deleteMail(id), "Slettet.");
-  if (ok !== undefined) reload();
+  if (ok !== undefined) {
+    await reload();
+    refreshCounts(true);
+  }
 }
 async function copy(text: string) {
   try {

@@ -15,8 +15,8 @@ const BookingStatus = () => import("./views/site/BookingStatusPage.vue");
 const NotFound = () => import("./views/site/NotFoundPage.vue");
 
 const paths: Record<Lang, Record<PageName, string>> = {
-  nb: { home: "/", cabins: "/hytter", cabin: "/hytter/:slug", about: "/om", contact: "/kontakt", privacy: "/personvern", booking: "/bestilling/:id" },
-  en: { home: "/en", cabins: "/en/cabins", cabin: "/en/cabins/:slug", about: "/en/about", contact: "/en/contact", privacy: "/en/privacy", booking: "/en/booking/:id" },
+  nb: { home: "/", cabins: "/hytter", cabin: "/hytter/:slug", about: "/om", contact: "/kontakt", privacy: "/personvern", booking: "/bestilling/" },
+  en: { home: "/en", cabins: "/en/cabins", cabin: "/en/cabins/:slug", about: "/en/about", contact: "/en/contact", privacy: "/en/privacy", booking: "/en/booking/" },
 };
 
 const components = {
@@ -38,6 +38,18 @@ const site: RouteRecordRaw[] = (["nb", "en"] as Lang[]).flatMap((lang) =>
   })),
 );
 
+/*
+ * The guest's booking lives at /bestilling/#<key> (the key is in the URL
+ * fragment, so the page is a normal prerendered page and never a 404).
+ * Links sent before that, /bestilling/<key>, still work: they redirect here.
+ */
+const legacyBooking: RouteRecordRaw[] = (["nb", "en"] as Lang[]).map((lang) => ({
+  path: `${paths[lang].booking}:id`,
+  name: `booking-legacy-${lang}`,
+  redirect: (to) => ({ name: `booking-${lang}`, hash: `#${String(to.params.id)}`, replace: true }),
+  meta: { lang, noindex: true },
+}));
+
 const cms: RouteRecordRaw = {
   path: "/cms",
   component: () => import("./views/cms/CmsLayout.vue"),
@@ -56,10 +68,12 @@ const cms: RouteRecordRaw = {
 
 export const routes: RouteRecordRaw[] = [
   ...site,
+  ...legacyBooking,
   cms,
   // Prerendered as 404.html: GitHub Pages serves it for unknown paths, and
   // the app then routes the real URL (e.g. a cabin published after the build).
   { path: "/404", name: "not-found-page", component: NotFound, meta: { lang: "nb", noindex: true } },
+  { path: "/en/:pathMatch(.*)*", name: "not-found-en", component: NotFound, meta: { lang: "en", noindex: true } },
   { path: "/:pathMatch(.*)*", name: "not-found", component: NotFound, meta: { lang: "nb", noindex: true } },
 ];
 

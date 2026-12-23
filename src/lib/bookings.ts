@@ -42,15 +42,46 @@ export type Fs = {
 /* eslint-enable @typescript-eslint/no-explicit-any */
 type Db = unknown;
 
+/**
+ * Codes createBooking can fail with. Each is also a key in i18n `errors`
+ * (nb + en), so the UI shows `t.errors[err.code]`.
+ *  - stay and form problems: see StayErrorCode in core.ts, plus "contact" (see `fields`), "terms", "noPrice"
+ *  - "unavailable": the nights were taken meanwhile (the calendar should reload; `cabin` is fresh)
+ *  - "changed": the cabin's price, terms or limits changed since the page loaded; `cabin` holds the new data
+ *  - "unpublished": the cabin is no longer bookable
+ *  - "generic": anything else (network, contention); trying again may work
+ */
+export const BOOKING_FAILURES = ["unavailable", "changed", "unpublished", "generic"] as const;
+export type BookingFailure = (typeof BOOKING_FAILURES)[number];
+
 export class BookingError extends Error {
   code: string;
   fields: Record<string, string>;
-  constructor(code: string, fields: Record<string, string> = {}) {
+  /** After "changed"/"unavailable": the cabin as it is now, for the page to refresh itself with. */
+  cabin: Cabin | null;
+  constructor(code: string, fields: Record<string, string> = {}, cabin: Cabin | null = null) {
     super(code);
     this.code = code;
     this.fields = fields;
+    this.cabin = cabin;
   }
 }
+
+/**
+ * Where a guest's booking is: the secret key goes in the URL fragment, which
+ * is never sent to the server (or to logs and Referer headers), and the page
+ * at /bestilling/ is a normal prerendered page, so the link can never 404.
+ * Returns a vue-router location. Links sent before the change
+ * (/bestilling/<key>) are redirected to this form by routes.ts.
+ */
+export const statusLocation = (lang: Lang, key: string) => ({ name: `booking-${lang === "en" ? "en" : "nb"}`, hash: `#${key}` });
+
+const STATUS_KEY = /^[A-Za-z0-9]{24,64}$/;
+/** The status key in a URL fragment ("#abc…"), or "" if there is none or it can't be one. */
+export const statusKeyFromHash = (hash: string): string => {
+  const key = String(hash || "").replace(/^#/, "");
+  return STATUS_KEY.test(key) ? key : "";
+};
 
 const weekRef = (fs: Fs, db: Db, cabinId: string, week: number) => fs.doc(db, "availability", availabilityId(cabinId, week));
 
@@ -164,14 +195,35 @@ export async function createBooking(fs: Fs, db: Db, { cabin, checkIn, checkOut, 
   } catch (err) {
     if (err instanceof BookingError) throw err;
     // The rules refuse the write if a night was taken meanwhile, or the
-    // cabin's price/terms changed since the page loaded.
+    // cabin's price/terms changed since the page loaded. Find out which.
     const code = (err as { code?: string })?.code;
     if (code === "permission-denied" || code === "failed-precondition" || code === "aborted") {
-      throw new BookingError("unavailable");
+      throw await diagnose(fs, db, cabin, inDay, outDay);
     }
     throw err;
   }
   return statusKey;
+}
+
+const sameCabin = (a: Cabin, b: Cabin) =>
+  a.published === b.published && a.priceNight === b.priceNight && (a.cleaningFee ?? 0) === (b.cleaningFee ?? 0) &&
+  a.minNights === b.minNights && (a.sleeps ?? null) === (b.sleeps ?? null) && a.terms?.version === b.terms?.version;
+
+/** Why the rules refused a request: re-reads the cabin and its weeks. Never throws. */
+async function diagnose(fs: Fs, db: Db, cabin: Cabin, checkIn: number, checkOut: number): Promise<BookingError> {
+  try {
+    const snap = await fs.getDoc(fs.doc(db, "cabins", cabin.slug));
+    // Unpublished cabins can't be read by guests: the read is refused or the doc looks absent.
+    const fresh = snap.exists() ? (snap.data() as Cabin) : null;
+    if (!fresh || fresh.published !== true) return new BookingError("unpublished");
+    if (!sameCabin(cabin, fresh)) return new BookingError("changed", {}, fresh);
+    const weeks = await loadWeeks(fs, db, cabin.slug, checkIn, checkOut);
+    if (!stayIsFree(weeks, checkIn, checkOut)) return new BookingError("unavailable", {}, fresh);
+  } catch (err) {
+    // A refused read of the cabin means it is no longer public; anything else is just a failure.
+    if ((err as { code?: string })?.code === "permission-denied") return new BookingError("unpublished");
+  }
+  return new BookingError("generic");
 }
 
 /**

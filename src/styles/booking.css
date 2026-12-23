@@ -1,0 +1,55 @@
+/* Mobile booking bar (BookingBar.vue). Tokens only. */
+.booking-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--gutter);
+  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--color-snow);
+  border-top: 1px solid var(--color-mist);
+  box-shadow: var(--shadow-card);
+}
+
+.booking-bar__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  margin: 0;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.booking-bar__price strong {
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+}
+
+.booking-bar .button {
+  flex: none;
+  min-height: 44px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .booking-bar {
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+}
+
+.booking-bar.is-hidden {
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+@media (min-width: 64rem) {
+  .booking-bar {
+    display: none;
+  }
+}

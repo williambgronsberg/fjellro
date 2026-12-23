@@ -118,6 +118,12 @@
   color: var(--color-text-on-dark);
 }
 
+/* Flat forest: continues where the regions' gradient ends and runs into the footer. */
+.section--forest-flat {
+  background: var(--color-forest);
+  color: var(--color-text-on-dark);
+}
+
 .section--front + .section--front {
   border-top: 0;
 }
@@ -360,8 +366,11 @@
 
 .cabin-card__eyebrow {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-3);
+  flex-direction: column; /* category over place, one line each, so card heights stay even */
+  gap: 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
   margin: 0;
   font-size: var(--text-xs);
   font-weight: 600;
@@ -372,8 +381,16 @@
 
 .cabin-card__cat {
   display: inline-flex;
+  min-width: 0;
   align-items: center;
   gap: var(--space-2);
+}
+
+.cabin-card__cat-text,
+.cabin-card__place {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cabin-card__cat .swatch {
@@ -437,38 +454,236 @@
 /* ----- Filters ---------------------------------------------------------- */
 
 .browse {
+  --browse-top: 4.75rem; /* below the sticky site header */
   padding-top: var(--space-6);
 }
 
+.browse__inner {
+  max-width: var(--content-wide);
+}
+
 .browse__head {
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
 }
 
 .browse__head .page-lead {
   margin-bottom: 0;
 }
 
+/* The bar: search and result count. On phones it sticks under the header. */
+.browse-bar {
+  position: sticky;
+  top: var(--browse-top);
+  z-index: 10;
+  display: grid;
+  gap: var(--space-1);
+  margin-inline: calc(-1 * var(--gutter));
+  padding: var(--space-2) var(--gutter);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+  transition: top var(--duration-base) var(--ease-out);
+}
+
+/* Phones: while reading down the list the site header slides away (SiteLayout) and the bar takes the top. */
+@media (max-width: 63.99rem) {
+  html.header-tucked .browse {
+    --browse-top: 0px;
+  }
+
+  .browse-bar .browse-bar__search input {
+    min-height: 44px;
+    padding-inline: var(--space-3);
+  }
+
+  .browse-bar .browse-bar__filter {
+    padding-inline: var(--space-4);
+  }
+}
+
+.browse-bar__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.browse-bar__row--meta {
+  justify-content: space-between;
+}
+
+.browse-bar__search {
+  flex: 1;
+  min-width: 0;
+}
+
+.browse-bar__search input {
+  border-color: var(--color-line);
+  border-radius: var(--radius-pill);
+  padding-inline: var(--space-4);
+}
+
+.browse-bar__filter {
+  flex: none;
+  min-height: 44px;
+  padding-inline: var(--space-5);
+}
+
+.browse-bar__count {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: var(--leading-snug);
+}
+
+/* Filter sheet (phones and tablets): a modal <dialog> at the bottom of the screen. */
+.filters-dialog {
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.filters-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-night) 55%, transparent);
+}
+
+html:has(.filters-dialog:modal) {
+  overflow: hidden;
+}
+
+@media (max-width: 63.99rem) {
+  .filters-dialog:not(:modal) {
+    display: none;
+  }
+
+  .filters-dialog:modal {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 92dvh;
+    overflow: hidden;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  .filters-sheet {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    max-height: 92dvh;
+    background: var(--color-bg);
+  }
+
+  .filters-sheet__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--gutter);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .filters-sheet__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    font-weight: 400;
+  }
+
+  .filters-sheet__close {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-ink);
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .filters-sheet__close:hover {
+    background: var(--color-mist);
+  }
+
+  .filters-sheet .filters {
+    padding: var(--space-4) var(--gutter);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .filters-sheet__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-line);
+    background: var(--color-bg);
+  }
+
+  .filters-sheet__foot .button {
+    flex: 1;
+    max-width: 16rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .filters-dialog {
+    position: static;
+    display: block;
+    width: auto;
+  }
+
+  .filters-sheet__head,
+  .filters-sheet__foot,
+  .browse-bar__filter,
+  .browse-bar .view-toggle {
+    display: none;
+  }
+}
+
 .filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-  padding-block: var(--space-5);
-  border-block: 1px solid var(--color-line);
+  gap: var(--space-5);
+}
+
+.filters__dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filters__dates legend {
+  grid-column: 1 / -1;
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.filters__note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
 .filters__cats {
   display: flex;
-  gap: var(--space-2) var(--space-1);
-  margin-inline: calc(-1 * var(--gutter));
-  padding: var(--space-1) var(--gutter);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: var(--gutter);
-  scrollbar-width: none;
-}
-
-.filters__cats::-webkit-scrollbar {
-  display: none;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .chip {
@@ -487,7 +702,6 @@
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  scroll-snap-align: start;
   transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
 }
 
@@ -517,6 +731,8 @@
 
 .filters .field select,
 .filters .field input {
+  min-width: 0;
+  max-width: 100%;
   border-color: var(--color-line);
   border-radius: var(--radius-md);
   background-color: var(--color-snow);
@@ -527,100 +743,145 @@
   border-color: var(--color-ink-muted);
 }
 
-.filters__status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-}
-
-.filters__count {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  font-weight: 400;
-}
-
-@media (min-width: 56rem) {
-  .browse__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
-    align-items: end;
-    gap: var(--space-2) var(--space-7);
+/* Inline on wide screens: dates, selects and chips as one compact block. */
+@media (min-width: 64rem) {
+  .browse-bar {
+    position: static;
+    margin-inline: 0;
+    padding: 0 0 var(--space-3);
+    border-bottom: 0;
   }
 
-  .browse__head .eyebrow {
-    grid-column: 1 / -1;
-    margin-bottom: 0;
+  .browse-bar__row {
+    gap: var(--space-5);
   }
 
-  .browse__head .page-title {
-    margin: 0;
+  .browse-bar__search {
+    max-width: 30rem;
   }
 
-  .browse__head .page-lead {
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-md);
+  .browse-bar__row--meta {
+    justify-content: flex-start;
+  }
+
+  .browse-bar {
+    grid-template-columns: minmax(0, 30rem) 1fr;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .browse-bar__count {
+    font-size: var(--text-lg);
   }
 
   .filters {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     column-gap: var(--space-3);
+    row-gap: var(--space-3);
+    padding-block: var(--space-4);
+    border-block: 1px solid var(--color-line);
   }
 
-  .filters__search,
-  .filters__cats,
-  .filters__status {
+  .filters__dates,
+  .filters__selects {
+    display: contents;
+  }
+
+  .filters__dates legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .filters__dates .field:nth-of-type(1) { grid-column: 1 / span 1; grid-row: 1; }
+  .filters__dates .field:nth-of-type(2) { grid-column: 2 / span 1; grid-row: 1; }
+  .filters__note {
     grid-column: 1 / -1;
-  }
-
-  .filters__selects {
-    display: contents;
-  }
-}
-
-@media (min-width: 72rem) {
-  .filters {
-    grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
-  }
-
-  .filters__search {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .filters__selects {
-    display: contents;
+    grid-row: 3;
   }
 
   .filters__cats {
+    grid-column: 1 / -1;
     grid-row: 2;
   }
 
-  .filters__status {
-    grid-row: 3;
+  .filters .field input[type="date"] {
+    padding-inline: var(--space-2);
   }
 }
 
-@media (min-width: 48rem) {
-  .filters__cats {
-    flex-wrap: wrap;
-    margin-inline: 0;
-    padding-inline: 0;
-    overflow: visible;
-  }
+/* Active filters as chips you can remove. */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
 
-  .filters__selects {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1.5px solid var(--color-night);
+  border-radius: var(--radius-pill);
+  background: var(--color-snow);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  background: var(--color-mist);
+}
+
+.filter-chip__x {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mist);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.browse__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--color-ink-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-snow);
+}
+
+.browse__notice p,
+.browse__note {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.browse__note {
+  margin-top: var(--space-3);
+  color: var(--color-ink-muted);
 }
 
 /* ----- Browse layout: list, map and the mobile toggle -------------------- */
 
 .view-toggle {
   display: inline-flex;
-  margin: var(--space-5) 0 var(--space-5);
+  flex: none;
   padding: 3px;
   border-radius: var(--radius-pill);
   background: var(--color-mist);
@@ -628,7 +889,7 @@
 
 .view-toggle button {
   min-height: 44px;
-  padding: 0 var(--space-6);
+  padding: 0 var(--space-5);
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -648,6 +909,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
+  margin-top: var(--space-4);
+  /* After "Kart"/"Liste", the top of the layout lands just under the sticky bars. */
+  scroll-margin-top: calc(var(--browse-top) + 7.5rem);
 }
 
 .browse__layout--list .browse__map,
@@ -655,16 +919,27 @@
   display: none;
 }
 
-@media (min-width: 72rem) {
-  .view-toggle {
-    display: none;
-  }
+.browse__layout--map {
+  margin-top: var(--space-2);
+}
 
+.browse__checking {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: var(--space-5);
+}
+
+.browse__checking-card {
+  aspect-ratio: 3 / 2.4;
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 64rem) {
   .browse__layout {
-    grid-template-columns: minmax(0, 1fr) 24rem;
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 32vw, 34rem);
     align-items: start;
-    gap: var(--space-7);
-    margin-top: var(--space-6);
+    gap: var(--space-6);
+    margin-top: var(--space-5);
   }
 
   .browse__layout .browse__map,
@@ -674,11 +949,11 @@
 
   .browse__map {
     position: sticky;
-    top: var(--space-4);
+    top: calc(var(--browse-top) + var(--space-3));
   }
 
   .browse .cabin-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
   }
 }
 
@@ -695,6 +970,12 @@
 .empty-state p {
   margin: 0;
   color: var(--color-ink-muted);
+}
+
+.empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .empty-state__title {
@@ -726,6 +1007,22 @@
 .norway-map__neighbours {
   fill: var(--color-map-neighbour);
   stroke: none;
+}
+
+/* The listings map: a coast line that stands out from the page (3:1), the land itself stays pale so the dots read on it. */
+.cabin-map .norway-map__land {
+  stroke: var(--color-fjord);
+  stroke-width: 1.25;
+}
+
+.cabin-map__empty {
+  margin: 0;
+  padding: var(--space-5);
+  border: 1.5px dashed var(--color-line);
+  border-radius: var(--radius-md);
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+  text-align: center;
 }
 
 .cabin-map {
@@ -872,6 +1169,228 @@
 
 .map-card__close:hover {
   background: var(--color-mist);
+}
+
+/* Map: rings, zoom buttons, touch hint and the phone sheet */
+
+.cabin-map__stage {
+  position: relative;
+}
+
+.cabin-map__svg {
+  overflow: hidden;
+  /* Scrolling the page past the map still works; a pinch on the map no longer zooms the whole page (zoomed in, the map takes all touches). */
+  touch-action: pan-x pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cabin-map__svg.is-zoomed {
+  touch-action: none;
+  cursor: grab;
+}
+
+.browse__map .norway-map {
+  max-height: calc(100dvh - var(--browse-top) - 13rem);
+}
+
+.browse__layout--map .norway-map {
+  max-height: calc(100dvh - var(--browse-top) - 11rem);
+}
+
+@media (min-width: 64rem) {
+  .browse__layout .browse__map .norway-map {
+    max-height: calc(100dvh - var(--browse-top) - 14rem);
+    margin-inline: auto;
+  }
+}
+
+.map-dot--cluster .map-dot__bubble {
+  fill: var(--color-slate);
+  stroke: var(--color-snow);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-dot--cluster:hover .map-dot__bubble,
+.map-dot--cluster.is-selected .map-dot__bubble {
+  fill: var(--color-night);
+}
+
+.map-dot--cluster:focus-visible .map-dot__bubble {
+  stroke: var(--color-focus-on-light);
+  stroke-width: 3;
+}
+
+.map-dot__count {
+  fill: var(--color-snow);
+  font-family: var(--font-body);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.map-zoom {
+  position: absolute;
+  bottom: var(--space-2); /* over the sea and Sweden: no cabins down there */
+  right: var(--space-2);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.map-zoom button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-snow);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.map-zoom button:hover:not(:disabled) {
+  background: var(--color-mist);
+}
+
+.map-zoom button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cabin-map__hint--touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .cabin-map__hint--keys {
+    display: none;
+  }
+
+  .cabin-map__hint--touch {
+    display: block;
+  }
+}
+
+.map-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+}
+
+.map-card__list-btn {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.map-card__inner--group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.map-card__inner--group .map-card__eyebrow {
+  margin: 0;
+  padding-right: var(--space-6);
+}
+
+.map-card__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  max-height: 14rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.map-card__list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.map-card__list-name {
+  font-weight: 600;
+}
+
+.map-card__list-price {
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 47.99rem) {
+  .map-card {
+    position: fixed;
+    inset: auto var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
+    z-index: 25;
+    margin: 0;
+  }
+}
+
+/* Cards: the stay price, the card you picked on the map, and compact cards on phones */
+
+.cabin-card__price--stay {
+  display: grid;
+  gap: 2px;
+}
+
+.cabin-card__price-note {
+  color: var(--color-ink-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.cabin-card.is-picked .cabin-card__link {
+  box-shadow: var(--shadow-lift), 0 0 0 3px var(--color-ink);
+}
+
+@media (max-width: 39.99rem) {
+  .browse .cabin-card__link {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .browse .cabin-card__media {
+    flex: none;
+    width: 36%;
+    aspect-ratio: auto;
+    min-height: 9.5rem;
+  }
+
+  .browse .cabin-card__body {
+    min-width: 0;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .browse .cabin-card__summary {
+    display: none;
+  }
+
+  .browse .cabin-card__price {
+    padding-top: var(--space-2);
+  }
+
+  .browse .cabin-grid {
+    gap: var(--space-4);
+  }
 }
 
 /* ----- Front page: category tiles -------------------------------------- */

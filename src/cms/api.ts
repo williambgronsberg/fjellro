@@ -134,6 +134,7 @@ export async function createCabin(
     updatedAt: serverTimestamp(),
   });
   await batch.commit();
+  return true as const;
 }
 
 // ----- photos ----------------------------------------------------------------
@@ -152,9 +153,15 @@ export async function addPhoto(slug: string, photo: Omit<Photo, "id">, full: { m
   return ref.id;
 }
 
+/*
+ * Writes that return nothing useful return `true`, so callers can tell
+ * success (true) from failure (attempt() gives undefined) without guessing.
+ */
+
 /** Save a photo's alt text and credit line (an empty credit is stored as ""). */
 export async function updatePhotoText(slug: string, id: string, alt: Photo["alt"], credit: string) {
   await updateDoc(doc(db, "cabins", slug, "photos", id), { alt, credit });
+  return true as const;
 }
 
 export async function swapPhotoOrder(slug: string, a: Photo, b: Photo) {
@@ -162,6 +169,7 @@ export async function swapPhotoOrder(slug: string, a: Photo, b: Photo) {
   batch.update(doc(db, "cabins", slug, "photos", a.id), { sort: b.sort });
   batch.update(doc(db, "cabins", slug, "photos", b.id), { sort: a.sort });
   await batch.commit();
+  return true as const;
 }
 
 export async function deletePhoto(slug: string, id: string) {
@@ -169,6 +177,7 @@ export async function deletePhoto(slug: string, id: string) {
   batch.delete(doc(db, "cabins", slug, "photos", id));
   batch.delete(doc(db, "cabins", slug, "photoFull", id));
   await batch.commit();
+  return true as const;
 }
 
 // ----- members (admin) -------------------------------------------------------
@@ -187,16 +196,34 @@ export async function inviteMember(email: string, name: string, role: Member["ro
     invitedBy: session.email,
     createdAt: serverTimestamp(),
   });
+  return true as const;
+}
+
+export async function setMemberRole(email: string, role: Member["role"]) {
+  await updateDoc(doc(db, "members", email), { role });
+  return true as const;
 }
 
 export async function removeMember(email: string) {
   await deleteDoc(doc(db, "members", email));
+  return true as const;
+}
+
+/** Give cabins to another member (admin). One batch per 400 cabins; each write is checked by the rules. */
+export async function reassignCabins(slugs: string[], ownerEmail: string) {
+  for (let i = 0; i < slugs.length; i += 400) {
+    const batch = writeBatch(db);
+    for (const slug of slugs.slice(i, i + 400)) batch.set(doc(db, "cabinOwners", slug), { ownerEmail });
+    await batch.commit();
+  }
+  return true as const;
 }
 
 // ----- site pages (admin) ----------------------------------------------------
 
 export async function savePage(key: PageKey, page: Pick<SitePage, "title" | "lead" | "body">) {
   await setDoc(doc(db, "pages", key), { ...page, updatedAt: serverTimestamp() });
+  return true as const;
 }
 
 export async function getPage(key: PageKey): Promise<SitePage | null> {
@@ -208,12 +235,15 @@ export async function getPage(key: PageKey): Promise<SitePage | null> {
 
 export async function queueMail(mail: Omit<OutboxMail, "id" | "createdAt" | "sentAt">) {
   await setDoc(doc(collection(db, "outbox")), { ...mail, createdAt: serverTimestamp(), sentAt: null });
+  return true as const;
 }
 
 export async function markSent(id: string, sent: boolean) {
   await updateDoc(doc(db, "outbox", id), { sentAt: sent ? serverTimestamp() : null });
+  return true as const;
 }
 
 export async function deleteMail(id: string) {
   await deleteDoc(doc(db, "outbox", id));
+  return true as const;
 }

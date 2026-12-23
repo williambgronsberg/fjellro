@@ -2,6 +2,9 @@
 /*
  * Front page: the fifteen areas as glowing points on Norway, sized by how
  * many cabins they hold, beside a list that links to the filtered cabins page.
+ * The map is a pointer shortcut for that list (same links), so it is hidden from
+ * assistive tech and its links stay out of the tab order: no focusable
+ * element sits inside aria-hidden, and keyboard users get each area once.
  */
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -43,6 +46,7 @@ const go = (e: MouseEvent, location: ReturnType<typeof to>) => {
           v-for="i in items"
           :key="i.key"
           :href="i.href"
+          tabindex="-1"
           :class="['region-dot', { 'is-active': i.key === active }]"
           :aria-label="`${i.name.text}, ${t.browse.count(i.count)}`"
           @click="go($event, i.location)"
@@ -51,6 +55,7 @@ const go = (e: MouseEvent, location: ReturnType<typeof to>) => {
           @focus="active = i.key"
           @blur="active = null"
         >
+          <circle class="region-dot__hit" :cx="i.x" :cy="i.y" :r="unit * 6.5" />
           <circle class="region-dot__halo" :cx="i.x" :cy="i.y" :r="i.r * 2.2" />
           <circle class="region-dot__core" :cx="i.x" :cy="i.y" :r="i.r" />
         </a>

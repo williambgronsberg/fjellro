@@ -1,16 +1,20 @@
 <script setup lang="ts">
 /* One cabin: photos, description, facts, the owner's terms, calendar and booking. */
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useHead } from "@unhead/vue";
 import { useLang } from "../../composables/useLang.ts";
 import { categoryOf, regionOf } from "../../lib/catalog.ts";
-import { toQuery } from "../../lib/browse.ts";
-import { formatNok, minNightsOf } from "../../lib/core.ts";
+import { DATE_PARAMS, toQuery } from "../../lib/browse.ts";
+import { dayFromIso, formatNok, minNightsOf, quote } from "../../lib/core.ts";
 import { lines, loadCabin, useAsyncData } from "../../lib/data.ts";
 import { pick, routeName } from "../../lib/i18n.ts";
+import { usePageMeta, usePageUrls } from "../../lib/seo.ts";
 import { useAllCabins } from "../../composables/useAllCabins.ts";
+import BookingBar from "../../components/BookingBar.vue";
+import BookingCta from "../../components/BookingCta.vue";
 import BookingPanel from "../../components/BookingPanel.vue";
+import BookingPrice from "../../components/BookingPrice.vue";
 import CabinGallery from "../../components/CabinGallery.vue";
 import FactsList from "../../components/FactsList.vue";
 import LoadState from "../../components/LoadState.vue";
@@ -47,14 +51,95 @@ const related = computed(() => {
   const sameCategory = c.category ? others.filter((x) => x.category === c.category) : [];
   return { title: t.value.cabinPage.moreLike(categoryName.value?.text || ""), cabins: sameCategory.slice(0, 3), to: c.category ? listTo({ category: c.category }) : null, label: t.value.cabinPage.seeMore };
 });
+
+// The stay picked in the calendar (BookingPanel reports it), for the sticky summary and the mobile bar.
+const stay = ref<{ checkIn: number | null; checkOut: number | null }>({ checkIn: null, checkOut: null });
+const stayQuote = computed(() => (cabin.value && stay.value.checkIn !== null && stay.value.checkOut !== null ? quote(cabin.value, stay.value.checkIn, stay.value.checkOut) : null));
+const bookable = computed(() => Number.isInteger(cabin.value?.priceNight));
+
+// Contract: ?ankomst=&avreise=&gjester= (en: arrival, departure, guests), ISO dates. The calendar checks that the stay is free.
+const query = computed(() => {
+  const names = DATE_PARAMS[lang.value];
+  const one = (k: string) => {
+    const v = route.query[k];
+    return typeof v === "string" ? v : Array.isArray(v) && typeof v[0] === "string" ? v[0] : "";
+  };
+  const checkIn = dayFromIso(one(names.arrival));
+  const checkOut = dayFromIso(one(names.departure));
+  const guests = Number.parseInt(one(names.guests), 10);
+  return {
+    stay: checkIn !== null && checkOut !== null && checkOut > checkIn ? { checkIn, checkOut } : null,
+    guests: Number.isInteger(guests) && guests > 0 ? guests : null,
+  };
+});
 const other = (l: string) => (l !== lang.value ? l : undefined);
 
 useHead({
+  meta: [{ name: "robots", content: () => (loaded.value && !cabin.value ? "noindex" : undefined) }],
+});
+// Search snippet: the owner's summary, or one built from the cabin's facts.
+const metaDescription = computed(() => {
+  const c = cabin.value;
+  if (!c) return undefined;
+  return summary.value.text || t.value.seo.cabinFallback({
+    name: name.value.text,
+    location: location.value.text,
+    category: categoryName.value?.text || "",
+    region: regionName.value?.text || "",
+    sleeps: c.sleeps,
+    price: Number.isInteger(c.priceNight) && (c.priceNight as number) > 0 ? formatNok(c.priceNight as number, lang.value) : "",
+  });
+});
+const urls = usePageUrls(() => Boolean(cabin.value));
+// schema.org LodgingBusiness: only what the owner has entered. No photo: they live in Firestore, not at a public URL.
+const structuredData = computed(() => {
+  const c = cabin.value;
+  if (!c) return null;
+  const price = Number.isInteger(c.priceNight) && (c.priceNight as number) > 0 ? (c.priceNight as number) : null;
+  const n = (v: number | null | undefined) => (Number.isInteger(v) && (v as number) > 0 ? (v as number) : undefined);
+  const url = urls.value?.[lang.value];
+  return {
+    "@context": "https://schema.org",
+    "@type": "LodgingBusiness",
+    name: name.value.text,
+    description: metaDescription.value,
+    ...(url ? { url, "@id": `${url}#cabin` } : {}),
+    address: {
+      "@type": "PostalAddress",
+      ...(location.value.text ? { addressLocality: location.value.text } : {}),
+      ...(regionName.value?.text ? { addressRegion: regionName.value.text } : {}),
+      addressCountry: "NO",
+    },
+    ...(c.geo ? { geo: { "@type": "GeoCoordinates", latitude: c.geo.lat, longitude: c.geo.lng } } : {}),
+    ...(n(c.bedrooms) ? { numberOfRooms: n(c.bedrooms) } : {}),
+    containsPlace: {
+      "@type": "Accommodation",
+      name: name.value.text,
+      ...(n(c.sleeps) ? { occupancy: { "@type": "QuantitativeValue", maxValue: n(c.sleeps) } } : {}),
+      ...(n(c.bedrooms) ? { numberOfBedrooms: n(c.bedrooms) } : {}),
+      ...(n(c.bathrooms) ? { numberOfBathroomsTotal: n(c.bathrooms) } : {}),
+      ...(n(c.areaM2) ? { floorSize: { "@type": "QuantitativeValue", value: n(c.areaM2), unitCode: "MTK" } } : {}),
+    },
+    ...(price
+      ? {
+          priceRange: t.value.seo.priceRange(formatNok(price, lang.value)),
+          currenciesAccepted: "NOK",
+          makesOffer: {
+            "@type": "Offer",
+            priceCurrency: "NOK",
+            price,
+            priceSpecification: { "@type": "UnitPriceSpecification", price, priceCurrency: "NOK", unitCode: "DAY", unitText: lang.value === "en" ? "per night" : "per natt" },
+            ...(url ? { url } : {}),
+          },
+        }
+      : {}),
+  };
+});
+usePageMeta({
   title: () => (cabin.value ? `${name.value.text} – Fjellro` : "Fjellro"),
-  meta: [
-    { name: "description", content: () => summary.value.text || undefined },
-    { name: "robots", content: () => (loaded.value && !cabin.value ? "noindex" : undefined) },
-  ],
+  description: metaDescription,
+  indexable: () => Boolean(cabin.value),
+  structuredData,
 });
 </script>
 
@@ -84,15 +169,6 @@ useHead({
               <li v-for="a in lines(amenities.text)" :key="a">{{ a }}</li>
             </ul>
           </template>
-        </div>
-        <aside class="cabin__aside" aria-labelledby="facts-title">
-          <h2 id="facts-title" class="subhead">{{ t.facts }}</h2>
-          <FactsList :cabin="cabin" stacked />
-          <p v-if="Number.isInteger(cabin.priceNight)" class="cabin__price">
-            <strong>{{ formatNok(cabin.priceNight as number, lang) }}</strong> {{ t.perNight }}
-          </p>
-          <p class="muted">{{ t.minNights(minNightsOf(cabin)) }}</p>
-          <p><a class="button" href="#booking">{{ t.form.title }}</a></p>
           <div v-if="cabin.geo" class="locator">
             <LocatorMap class="locator__map" :lat="cabin.geo.lat" :lng="cabin.geo.lng" :label="t.cabinPage.locatorMap(regionName?.text || location.text || name.text)" />
             <div>
@@ -101,10 +177,24 @@ useHead({
               <p v-if="location.text" class="muted" :lang="other(location.lang)">{{ location.text }}</p>
             </div>
           </div>
+
+          <BookingPanel :cabin="cabin" :lang="lang" :initial="query.stay" :initial-guests="query.guests" @stay="stay = $event" @stale="reload" />
+        </div>
+        <aside class="cabin__aside" aria-labelledby="facts-title">
+          <h2 id="facts-title" class="subhead">{{ t.facts }}</h2>
+          <FactsList :cabin="cabin" stacked />
+          <p v-if="bookable" class="cabin__price">
+            <strong>{{ formatNok(cabin.priceNight as number, lang) }}</strong> {{ t.perNight }}
+          </p>
+          <p class="muted cabin__min">{{ t.minNights(minNightsOf(cabin)) }}</p>
+          <div v-if="bookable" class="cabin__summary">
+            <BookingPrice :cabin="cabin" :lang="lang" :quote="stayQuote" />
+            <p><BookingCta :lang="lang" :has-stay="stayQuote !== null" /></p>
+          </div>
         </aside>
       </div>
 
-      <BookingPanel :cabin="cabin" :lang="lang" />
+      <BookingBar v-if="bookable" :cabin="cabin" :lang="lang" :quote="stayQuote" />
 
       <section v-if="related.cabins.length" class="more" aria-labelledby="more-title">
         <h2 id="more-title" class="more__title">{{ related.title }}</h2>

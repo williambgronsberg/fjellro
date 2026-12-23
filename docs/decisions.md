@@ -50,3 +50,10 @@
 | 2026-12-21 | Display text at weight 400 everywhere (Instrument Serif has one weight); card and tile names use the new `--text-title` size | Avoid faux bold; the face runs small | Claude |
 | 2026-12-21 | Header uses the logo (FjellroLogo.vue, outlined SVG in currentColor); new footer: painted fjord with the logo, link columns on `--color-forest`, ground line | From the design manual | William |
 | 2026-12-21 | Front page in the thumbnail style: centred section heads (mark, ember eyebrow, title with the last word in italic, like the hero headline), grounds sinking from night to forest above the footer, category tiles fall back to the painted fjord tinted by category | Make the whole front page match the logo and thumbnail | William |
+| 2026-12-23 | Guest status link moves the key into the URL fragment (`/bestilling/#key`); old `/bestilling/<key>` links redirect client-side | The page can be prerendered (no 404 flash on Pages) and the key never reaches server logs (finding #10) | Chief of Staff (finish) |
+| 2026-12-23 | Rules `today()` = UTC + 1 h; client uses `todayOslo()` | Never refuse a valid Oslo "today"; residual summer window (00–01) only reachable by bypassing the site, owner can decline | Chief of Staff (finish) |
+| 2026-12-23 | Email pattern (rules + client) also refuses `,` and `;` | Hardening against extra mailto recipients | Chief of Staff (finish) |
+| 2026-12-23 | Listings date search reads the public `availability` weeks with one range query, cached 5 min per week, no rules change | Useful search on the free plan; nothing new exposed | Chief of Staff (finish) |
+| 2026-12-23 | Canonical, hreflang, og:url/og:image and sitemap only when `VITE_SITE_URL` is set; no guessed domain | Domain not decided yet | Chief of Staff (finish) |
+| 2026-12-23 | Privacy notice published as a visibly marked draft with blanks for William; no invented contact details anywhere | Legal text and contact details are William's call | Chief of Staff (finish), William to approve |
+| 2026-12-23 | Publish the finished site and deploy the updated rules | William: "push to prod", "go ahead" | William |
