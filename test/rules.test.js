@@ -503,6 +503,9 @@ describe("tampered guest writes (bypassing the site's code)", () => {
     await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, status: false }));
     await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, statusExtra: { status: "confirmed" } }));
   });
+  test("a new booking can't carry payment details", async () => {
+    await assertFails(rawWrite(ctx.guest(), { checkIn: MONDAY, checkOut: MONDAY + 3, statusExtra: { pay: { account: "12345678903", holder: "Svindler", dueDay: null } } }));
+  });
   test("booking ids must look like auto-ids (no 'owner', no odd characters)", async () => {
     const g = ctx.guest();
     await assertFails(rawWrite(g, { id: "owner", checkIn: MONDAY, checkOut: MONDAY + 3 }));
@@ -647,8 +650,7 @@ describe("payment details", () => {
     await changeBooking(fs, ctx.ownerA(), await read(), "cancel");
     assert.equal((await status()).pay, undefined);
   });
-  test("a guest can't put payment details on a booking, and an owner can't before confirming", async () => {
-    await assertFails(rawWrite(ctx.guest(), { checkIn: MONDAY, checkOut: MONDAY + 3, statusExtra: { pay: INFO } }));
+  test("nobody can put payment details on a booking before it is confirmed, and a guest never can", async () => {
     const id = await book(ctx.guest(), A, MONDAY, MONDAY + 3);
     const b = { id, ...(await getDoc(doc(ctx.ownerA(), "bookings", id))).data() };
     await assert.rejects(updatePayInfo(fs, ctx.ownerA(), b, INFO));
