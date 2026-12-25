@@ -29,7 +29,7 @@ export interface Cabin {
   /** Catalogue category and region (src/lib/catalog.ts); "" = not set. Older docs may lack them. */
   category: CategoryKey | "";
   region: RegionKey | "";
-  /** Where the cabin is, for the map; null = not set. Inside GEO_BOUNDS. */
+  /** Where the cabin is, for search engines (structured data); null = not set. Inside GEO_BOUNDS. */
   geo: GeoPoint | null;
   updatedAt?: unknown;
 }

@@ -20,7 +20,8 @@ export const createApp = ViteSSG(
   {
     routes,
     base: import.meta.env.BASE_URL,
-    scrollBehavior: (to, from, saved) => saved || (to.hash && to.meta.page !== "booking" ? { el: to.hash } : to.path === from.path ? false : { top: 0 }),
+    // #booking opens the booking card on a cabin page; it is not a place to scroll to.
+    scrollBehavior: (to, from, saved) => to.path === from.path && (to.hash === "#booking" || from.hash === "#booking") ? false : saved || (to.hash && to.hash !== "#booking" && to.meta.page !== "booking" ? { el: to.hash } : to.path === from.path ? false : { top: 0 }),
   },
   ({ app, initialState }) => {
     app.provide(STATE, initialState);

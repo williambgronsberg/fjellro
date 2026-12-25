@@ -1,8 +1,7 @@
 <script setup lang="ts">
 /*
  * Fixed bottom bar on phones: the price (or the stay's total) and one
- * button. It hides while the booking section or the footer is on screen, and
- * once the booking section has been scrolled past (related cabins, footer).
+ * button. It hides while the footer is on screen.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { formatNok, type Quote } from "../lib/core.ts";
@@ -15,24 +14,13 @@ const props = defineProps<{ cabin: Cabin; lang: Lang; quote: Quote | null }>();
 const t = computed(() => strings[props.lang]);
 const hidden = ref(false);
 let observer: IntersectionObserver | undefined;
-const seen = new Set<Element>();
 
 onMounted(() => {
   if (!("IntersectionObserver" in window)) return;
-  observer = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        // In view, or already scrolled past (its bottom edge is above the viewport).
-        const passed = !e.isIntersecting && e.boundingClientRect.bottom <= 0;
-        if (e.isIntersecting || passed) seen.add(e.target);
-        else seen.delete(e.target);
-      }
-      hidden.value = seen.size > 0;
-    },
-    // The bar is about 5rem tall: count the booking section as "in view" only once it reaches the bar.
-    { rootMargin: "0px 0px -80px 0px" },
-  );
-  for (const el of [document.getElementById("booking"), document.querySelector("footer")]) if (el) observer.observe(el);
+  const footer = document.querySelector("footer");
+  if (!footer) return;
+  observer = new IntersectionObserver(([e]) => (hidden.value = e.isIntersecting));
+  observer.observe(footer);
 });
 onBeforeUnmount(() => observer?.disconnect());
 </script>

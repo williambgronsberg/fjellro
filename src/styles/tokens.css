@@ -42,13 +42,10 @@
   --cat-modern: var(--color-ink);
   --cat-wilderness: color-mix(in srgb, var(--color-sun) 40%, var(--color-pine));
 
-  /* Colour: hairlines, map and loading */
+  /* Colour: hairlines and loading */
   --color-line: color-mix(in srgb, var(--color-ink) 14%, transparent);
   --color-line-on-dark: color-mix(in srgb, var(--color-snow) 16%, transparent);
   --color-surface-deep: var(--color-pine);
-  --color-map-land: var(--color-mist);
-  --color-map-land-dark: color-mix(in srgb, var(--color-slate) 55%, var(--color-night));
-  --color-map-neighbour: color-mix(in srgb, var(--color-mist) 55%, var(--color-snow));
   --color-skeleton: var(--color-mist);
   --color-skeleton-glint: color-mix(in srgb, var(--color-snow) 70%, var(--color-mist));
   --scrim-on-dark: color-mix(in srgb, var(--color-night) 90%, transparent);

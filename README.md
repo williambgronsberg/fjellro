@@ -72,7 +72,7 @@ The owner confirms or declines in the CMS. Payment happens outside the site: the
 
 **App Check.** In the browser, the site starts [App Check](https://firebase.google.com/docs/app-check) with reCAPTCHA v3 before its first database request, so scripts that don't run the real site can be refused. It is off with the emulators.
 
-**Catalogue.** Each cabin has a `category` (7 keys) and a `region` (15 keys), from the fixed lists in [`src/lib/catalog.ts`](src/lib/catalog.ts), and a map position `geo: {lat, lng}` inside mainland Norway (`GEO_BOUNDS`). `""` and `null` mean "not set". The rules check the same lists and box, so a new key goes into both files. Cabins saved before these fields existed are still read and booked as before (`normalizeCabin()` fills the blanks); the CMS writes all three on the next save.
+**Catalogue.** Each cabin has a `category` (7 keys) and a `region` (15 keys), from the fixed lists in [`src/lib/catalog.ts`](src/lib/catalog.ts), and an optional position `geo: {lat, lng}` (for structured data; the site shows no map) inside mainland Norway (`GEO_BOUNDS`). `""` and `null` mean "not set". The rules check the same lists and box, so a new key goes into both files. Cabins saved before these fields existed are still read and booked as before (`normalizeCabin()` fills the blanks); the CMS writes all three on the next save.
 
 **Photos.** These are resized in the browser and stored in Firestore: a 640 px thumbnail plus a full-size copy under 1 MB. Cloud Storage needs the paid plan. Each photo has alt text in both languages and an optional credit line (up to 300 characters).
 

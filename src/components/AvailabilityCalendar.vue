@@ -27,10 +27,14 @@ const props = withDefaults(
     initial?: { checkIn: number; checkOut: number } | null;
     /** Shown under the selected stay, e.g. "Totalt 4 950 kr". */
     totalText?: string;
+    /** How many months are shown at once. */
+    months?: 1 | 2;
+    /** Without the summary box: the booking card shows the stay itself. */
+    bare?: boolean;
   }>(),
-  { monthsAhead: 18, minNights: 1, maxNights: MAX_NIGHTS, initial: null, totalText: "" },
+  { monthsAhead: 18, minNights: 1, maxNights: MAX_NIGHTS, initial: null, totalText: "", months: 2, bare: false },
 );
-const emit = defineEmits<{ change: [sel: { checkIn: number | null; checkOut: number | null }] }>();
+const emit = defineEmits<{ change: [sel: { checkIn: number | null; checkOut: number | null }]; /** The guest chose a departure day. */ picked: []; /** The stay from the URL was free and is now selected. */ restored: [] }>();
 
 const DAY_MS = 86400000;
 const monthStart = (y: number, m: number) => Date.UTC(y, m, 1) / DAY_MS;
@@ -98,8 +102,8 @@ function label(d: number) {
     .join(", ");
 }
 
-const months = computed(() =>
-  [0, 1].map((offset) => {
+const shownMonths = computed(() =>
+  Array.from({ length: props.months }, (_, i) => i).map((offset) => {
     const index = viewIndex.value + offset;
     const y = Math.floor(index / 12);
     const m = index % 12;
@@ -159,10 +163,10 @@ async function focusCurrent() {
 
 function shift(n: number) {
   const target = viewIndex.value + n;
-  if (target < firstIndex || target + 1 > lastIndex) return;
+  if (target < firstIndex || target + props.months - 1 > lastIndex) return;
   viewIndex.value = target;
   const from = monthStart(Math.floor(target / 12), target % 12);
-  const to = monthStart(Math.floor(target / 12), (target % 12) + 2);
+  const to = monthStart(Math.floor(target / 12), (target % 12) + props.months);
   if (focusDay.value < from || focusDay.value >= to) focusDay.value = Math.max(from, today.value);
   ensureLoaded();
 }
@@ -173,7 +177,7 @@ function moveFocus(d: number) {
   const [y, m] = ymOf(focusDay.value);
   const index = y * 12 + m;
   if (index < viewIndex.value) viewIndex.value = index;
-  else if (index > viewIndex.value + 1) viewIndex.value = index - 1;
+  else if (index > viewIndex.value + props.months - 1) viewIndex.value = index - props.months + 1;
   ensureLoaded();
   focusCurrent();
 }
@@ -215,6 +219,7 @@ function pick(d: number) {
     live.value = t.value.pickedCheckIn(fmt(d));
   }
   emit("change", { checkIn: checkIn.value, checkOut: checkOut.value });
+  if (checkOut.value !== null) emit("picked");
 }
 
 function clear() {
@@ -254,6 +259,7 @@ async function applyInitial() {
   checkOut.value = s.checkOut;
   live.value = t.value.pickedStay(fmt(s.checkIn), fmt(s.checkOut), nights);
   emit("change", { checkIn: s.checkIn, checkOut: s.checkOut });
+  emit("restored");
   ensureLoaded();
 }
 
@@ -272,17 +278,17 @@ onBeforeUnmount(() => document.removeEventListener("visibilitychange", refreshTo
 </script>
 
 <template>
-  <div id="calendar" ref="root" class="calendar">
+  <div id="calendar" ref="root" :class="['calendar', { 'calendar--single': months === 1 }]">
     <div class="calendar__bar">
       <button type="button" class="calendar__nav" :aria-label="t.prev" :disabled="viewIndex <= firstIndex" @click="shift(-1)">‹</button>
-      <button type="button" class="calendar__nav" :aria-label="t.next" :disabled="viewIndex + 1 >= lastIndex" @click="shift(1)">›</button>
+      <button type="button" class="calendar__nav" :aria-label="t.next" :disabled="viewIndex + months - 1 >= lastIndex" @click="shift(1)">›</button>
     </div>
     <p v-if="loadFailed" class="notice notice--error" role="alert">
       {{ strings[lang].loadError }}
       <button type="button" class="button button--ghost button--small" @click="ensureLoaded">{{ strings[lang].retry }}</button>
     </p>
     <div class="calendar__months">
-      <table v-for="month in months" :key="month.key" class="calendar__month">
+      <table v-for="month in shownMonths" :key="month.key" class="calendar__month">
         <caption>{{ month.caption }}</caption>
         <thead>
           <tr><th v-for="w in t.weekdays" :key="w" scope="col" :abbr="w">{{ w }}</th></tr>
@@ -315,7 +321,8 @@ onBeforeUnmount(() => document.removeEventListener("visibilitychange", refreshTo
       <li class="is-selected">{{ t.legendSelected }}</li>
       <li class="is-short">{{ t.legendShort }}</li>
     </ul>
-    <div class="calendar__selection">
+    <p v-if="bare && reason" class="calendar__reason">{{ reason }}</p>
+    <div v-if="!bare" class="calendar__selection">
       <p class="calendar__label">{{ t.selected }}</p>
       <p class="calendar__summary">{{ summary }}</p>
       <p v-if="totalText && checkOut !== null" class="calendar__total">{{ totalText }}</p>

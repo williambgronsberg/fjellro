@@ -68,7 +68,7 @@ async function create() {
         </select>
       </div>
     </div>
-    <p class="cms-hint">Kan endres senere, sammen med plasseringen på kartet.</p>
+    <p class="cms-hint">Kan endres senere, sammen med plasseringen.</p>
     <button class="cms-button" type="submit" :disabled="saving">{{ saving ? "Oppretter …" : "Opprett hytte" }}</button>
   </form>
 </template>

@@ -10,6 +10,8 @@
 
 **Finished 2026-12-23 (branch `finish-site`, merged to `main`):** listings with date search (stay totals on cards), filter sheet, chips, bedrooms filter, map with clusters/zoom/pan; cabin page with sticky book bar (phone) and sticky aside (desktop), price breakdown, calendar that explains refused days, gallery lightbox and swipe; guest status page at `/bestilling/#key` (never 404s, old links redirect) with deadline, breakdown, next steps and .ics; Oslo-time "today" in client and rules; CMS fixes (6 silent-success bugs), unsaved-changes guard, mobile CMS, search/filters at 150-cabin scale, upcoming arrivals, monthly numbers, CSV, role change, bulk cabin move, accessible dialogs; sticky header, real footer, home search + how-it-works, finished About/Contact, draft privacy notice; per-page meta, Open Graph, JSON-LD, sitemap (needs `VITE_SITE_URL`), icons + manifest. 46 rules tests, 14 unit tests
 
+**2026-12-26 (branch `booking-cards`):** step-by-step booking card, maps removed, shorter area and cabin lists
+
 **Next:** set `VITE_SITE_URL` (repository variable) for canonical/hreflang/sitemap/share image; fill in contact details and approve the privacy draft in CMS → Sidetekster; William creates the reCAPTCHA v3 key and registers App Check (App Check is off until then); after a few days of traffic he switches on App Check enforcement for Firestore; real cabin texts and photos; privacy notice; `hreflang`/canonical once the domain is known
 
 **Blocked / needs William:** privacy notice (must now also mention reCAPTCHA) and cookie decision, final brand name, domain, Google sign-in, authorized domain, admin member doc and Pages source (console steps)
