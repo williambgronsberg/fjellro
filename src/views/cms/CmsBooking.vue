@@ -2,13 +2,15 @@
 /* One booking: guest details, the terms they accepted, and the owner's actions. */
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { changeBooking, statusLocation } from "../../lib/bookings.ts";
-import { allowedActions, effectiveStatus, formatNok, millis, HOLD_MS } from "../../lib/core.ts";
+import { changeBooking, statusLocation, updatePayInfo } from "../../lib/bookings.ts";
+import { allowedActions, effectiveStatus, formatNok, millis, todayOslo, HOLD_MS } from "../../lib/core.ts";
 import { db, fs } from "../../lib/firebase.ts";
 import { doc, serverTimestamp, updateDoc } from "firebase/firestore/lite";
 import { formatDay } from "../../lib/i18n.ts";
+import { formatAccount, payInfo, payReference } from "../../lib/payment.ts";
+import { loadBookingStatus } from "../../lib/data.ts";
 import type { BookingAction, TermsText } from "../../lib/types.ts";
-import { getBooking, getCabin, queueMail } from "../../cms/api.ts";
+import { getBooking, getCabin, getOwnerPayment, queueMail } from "../../cms/api.ts";
 import { ACTION_DONE, ACTION_LABEL, STATUS_LABEL } from "../../cms/labels.ts";
 import { guestMail, mailto, type MailKind } from "../../cms/mail.ts";
 import { askConfirm } from "../../cms/confirm.ts";
@@ -35,7 +37,12 @@ const { data, loading, error, reload } = useLoad(async () => {
     savedNote.value = booking.ownerNote || "";
     if (!dirty) note.value = savedNote.value;
   }
-  return { booking, cabin };
+  // Extras: a booking must open even if one of these can't be read.
+  const [account, status] = await Promise.all([
+    getOwnerPayment(cabin?.ownerEmail || "").catch(() => null),
+    booking?.status === "confirmed" ? loadBookingStatus(booking.statusKey).catch(() => null) : null,
+  ]);
+  return { booking, cabin, account, pay: status?.pay ?? null };
 });
 
 const b = computed(() => data.value?.booking || null);
@@ -45,6 +52,11 @@ const holdEnds = computed(() => (b.value ? millis(b.value.createdAt) + HOLD_MS :
 const day = (d: number) => formatDay(d, "nb");
 const statusUrl = computed(() => (b.value ? new URL(router.resolve(statusLocation(b.value.lang, b.value.statusKey)).href, window.location.origin).href : ""));
 const holdLeft = computed(() => (b.value ? Math.max(0, Math.round((holdEnds.value - Date.now()) / 3600000)) : 0));
+/** The owner has an account number that this guest hasn't been given. */
+const payOutdated = computed(() => {
+  const d = data.value;
+  return b.value?.status === "confirmed" && b.value.payment === "unpaid" && !!d?.account && (d.pay?.account !== d.account.account || d.pay.holder !== d.account.holder);
+});
 const TERMS: { key: keyof TermsText; label: string }[] = [
   { key: "cancellation", label: "Avbestilling" },
   { key: "deposit", label: "Depositum" },
@@ -63,12 +75,17 @@ async function act(action: BookingAction) {
   let guestNote = "";
   const ask = CONFIRM[action];
   if (ask) {
-    const answer = await askConfirm({ ...ask, noteLabel: "Melding til gjesten (valgfritt, tas med i e-posten)" });
+    const text = action !== "confirm" ? ask.text : data.value?.account
+      ? `${ask.text} Gjesten får kontonummer ${formatAccount(data.value.account.account)} (${data.value.account.holder}).`
+      : `${ask.text} Obs: eieren har ikke lagt inn kontonummer under Betaling, så gjesten får det ikke automatisk.`;
+    const answer = await askConfirm({ ...ask, text, noteLabel: "Melding til gjesten (valgfritt, tas med i e-posten)" });
     if (answer === null) return;
     guestNote = answer;
   }
+  const account = data.value?.account;
+  const pay = action === "confirm" && account ? payInfo(account, booking.checkIn, todayOslo()) : null;
   busy.value = true;
-  const next = await attempt(() => changeBooking(fs, db, booking, action, { note: note.value }), null);
+  const next = await attempt(() => changeBooking(fs, db, booking, action, { note: note.value, pay }), null);
   busy.value = false;
   if (!next) {
     // e.g. the hold ran out, or the rules refused: show the current state
@@ -79,13 +96,32 @@ async function act(action: BookingAction) {
   savedNote.value = note.value; // the action saved the note with it
   refreshCounts(true);
   if (action === "confirm" || action === "decline" || action === "cancel") {
-    const message = guestMail(action as MailKind, { ...booking, ...next }, data.value?.cabin || null, statusUrl.value, guestNote);
+    const message = guestMail(action as MailKind, { ...booking, ...next }, data.value?.cabin || null, statusUrl.value, guestNote, pay);
     const queued = await attempt(
       () => queueMail({ cabinId: booking.cabinId, to: booking.email, subject: message.subject, body: message.body, bookingId: booking.id, lang: booking.lang }),
       null,
     );
     if (queued !== undefined) mail.value = { to: booking.email, ...message };
   }
+  await reload();
+}
+
+/** After the owner added or changed the account: update the guest's page and queue the email again. */
+async function sendPay() {
+  const booking = b.value;
+  const account = data.value?.account;
+  if (!booking || !account) return;
+  const yes = await askConfirm({ title: "Oppdatere betalingsinfo?", text: `Gjesten får kontonummer ${formatAccount(account.account)} (${account.holder}) på bookingsiden sin, og en ny e-post legges i utboksen.`, confirm: "Oppdater" });
+  if (yes === null) return;
+  const pay = payInfo(account, booking.checkIn, todayOslo());
+  busy.value = true;
+  const ok = await attempt(() => updatePayInfo(fs, db, booking, pay), "Gjesten har fått ny betalingsinfo.");
+  busy.value = false;
+  if (!ok) return;
+  const message = guestMail("confirm", booking, data.value?.cabin || null, statusUrl.value, "", pay);
+  const queued = await attempt(() => queueMail({ cabinId: booking.cabinId, to: booking.email, subject: message.subject, body: message.body, bookingId: booking.id, lang: booking.lang }), null);
+  if (queued !== undefined) mail.value = { to: booking.email, ...message };
+  refreshCounts(true);
   await reload();
 }
 
@@ -196,6 +232,13 @@ async function copyLink() {
           <div class="cms-price__total"><dt>Totalt</dt><dd>{{ formatNok(b.total) }}</dd></div>
         </dl>
         <p class="cms-hint">{{ b.payment === "paid" ? "Markert som betalt." : "Betaling skjer utenfor nettstedet." }}</p>
+        <dl v-if="data?.pay" class="cms-dl">
+          <div><dt>Konto gjesten har fått</dt><dd>{{ formatAccount(data.pay.account) }}</dd></div>
+          <div><dt>Merket med</dt><dd>{{ payReference(b.id) }}</dd></div>
+          <div v-if="data.pay.dueDay !== null"><dt>Betalingsfrist</dt><dd>{{ day(data.pay.dueDay) }}</dd></div>
+        </dl>
+        <p v-if="payOutdated" class="cms-actions"><button class="cms-button cms-button--ghost cms-button--small" type="button" :disabled="busy" @click="sendPay">Oppdater betalingsinfo</button></p>
+        <p v-else-if="b.payment === 'unpaid' && !data?.account && (shown === 'pending' || shown === 'confirmed')" class="cms-hint">Kontonummer mangler. Eieren legger det inn under <RouterLink to="/cms/betaling">Betaling</RouterLink>.</p>
       </section>
     </div>
 

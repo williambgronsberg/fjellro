@@ -390,3 +390,86 @@ html:has(.book:modal) {
     }
   }
 }
+
+/* ----- Payment details on the guest's status page (PayCard.vue) ----------- */
+
+.pay {
+  margin-block: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+}
+
+.pay__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 400;
+  line-height: var(--leading-snug);
+}
+
+.pay__due {
+  margin: var(--space-1) 0 0;
+  color: var(--color-ember);
+  font-weight: 600;
+}
+
+.pay__rows {
+  margin: var(--space-4) 0;
+}
+
+.pay__rows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line-on-dark);
+}
+
+.pay__rows dt {
+  grid-column: 1;
+  color: var(--color-text-on-dark-muted);
+  font-size: var(--text-sm);
+}
+
+.pay__rows dd {
+  grid-column: 1;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.pay__rows dd:last-child {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.pay__rows button {
+  min-width: 5.5rem;
+  min-height: 44px;
+  border: 1px solid var(--color-line-on-dark);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pay__rows button:hover {
+  background: var(--color-line-on-dark);
+}
+
+.pay__rows button:focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+
+.pay__note {
+  margin: 0;
+  color: var(--color-text-on-dark-muted);
+  font-size: var(--text-sm);
+}

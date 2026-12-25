@@ -186,13 +186,13 @@ const EXAMPLE: { nb: TermsText; en: TermsText } = {
   nb: {
     cancellation: "[EKSEMPEL – tilpass] Avbestilling mer enn 30 dager før ankomst: full refusjon. 14–30 dager før: 50 % refusjon. Mindre enn 14 dager før: ingen refusjon.",
     deposit: "[EKSEMPEL – tilpass] Depositum på 2 000 kr betales innen 7 dager etter bekreftelse og trekkes fra totalprisen.",
-    payment: "[EKSEMPEL – tilpass] Betal til kontonummer 0000.00.00000 (merk med navn og datoer), eller Vipps til 000 00 000. Resten betales senest 14 dager før ankomst.",
+    payment: "[EKSEMPEL – tilpass] Du får kontonummeret når bookingen er bekreftet. Resten betales senest 14 dager før ankomst.",
     houseRules: "[EKSEMPEL – tilpass] Ankomst etter kl. 15, avreise innen kl. 12. Ingen røyking innendørs. Husdyr etter avtale. Hytta leveres ryddet og kostet.",
   },
   en: {
     cancellation: "[EXAMPLE – adapt] Cancellation more than 30 days before arrival: full refund. 14–30 days before: 50% refund. Less than 14 days before: no refund.",
     deposit: "[EXAMPLE – adapt] A deposit of NOK 2,000 is due within 7 days of confirmation and is deducted from the total.",
-    payment: "[EXAMPLE – adapt] Pay to account 0000.00.00000 (reference: your name and dates), or Vipps to 000 00 000. The rest is due no later than 14 days before arrival.",
+    payment: "[EXAMPLE – adapt] You get the account number once the booking is confirmed. The rest is due no later than 14 days before arrival.",
     houseRules: "[EXAMPLE – adapt] Check-in from 3 pm, check-out by 12 noon. No smoking indoors. Pets by arrangement. Please leave the cabin tidy.",
   },
 };
@@ -333,7 +333,7 @@ const publicUrl = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, "")}
             <label :for="`t-${key}-en`">Engelsk</label>
             <textarea :id="`t-${key}-en`" v-model="form.terms.en[key]" lang="en" rows="4" maxlength="3000" />
           </div>
-          <p v-if="key === 'payment'" class="cms-hint">Betalingsinformasjonen vises for gjesten først når du har bekreftet bookingen.</p>
+          <p v-if="key === 'payment'" class="cms-hint">Denne teksten er synlig for alle på hyttesiden. Ikke skriv kontonummeret her: legg det inn under <RouterLink to="/cms/betaling">Betaling</RouterLink>, så får gjesten det når du bekrefter.</p>
         </fieldset>
       </section>
 

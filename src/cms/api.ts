@@ -25,7 +25,7 @@ import { millis } from "../lib/core.ts";
 import { normalizeCabin } from "../lib/data.ts";
 import { db } from "../lib/firebase.ts";
 import type { CategoryKey, RegionKey } from "../lib/catalog.ts";
-import type { Booking, Cabin, Member, OutboxMail, OwnedCabin, PageKey, Photo, SitePage, Terms } from "../lib/types.ts";
+import type { Booking, Cabin, Member, OutboxMail, OwnedCabin, OwnerPayment, PageKey, Photo, SitePage, Terms } from "../lib/types.ts";
 import { session } from "./session.ts";
 
 /** slug -> owner email, for every cabin the signed-in member may manage. */
@@ -229,6 +229,19 @@ export async function savePage(key: PageKey, page: Pick<SitePage, "title" | "lea
 export async function getPage(key: PageKey): Promise<SitePage | null> {
   const snap = await getDoc(doc(db, "pages", key));
   return snap.exists() ? (snap.data() as SitePage) : null;
+}
+
+// ----- the owner's bank account -------------------------------------------------
+
+export async function getOwnerPayment(email: string): Promise<OwnerPayment | null> {
+  if (!email) return null;
+  const snap = await getDoc(doc(db, "ownerPayment", email));
+  return snap.exists() ? (snap.data() as OwnerPayment) : null;
+}
+
+export async function saveOwnerPayment(email: string, payment: OwnerPayment) {
+  await setDoc(doc(db, "ownerPayment", email), { ...payment });
+  return true as const;
 }
 
 // ----- outbox ----------------------------------------------------------------

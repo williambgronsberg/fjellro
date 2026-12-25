@@ -52,6 +52,7 @@ const links = computed(() => [
   { to: "/cms", label: "Oversikt", exact: true, count: 0 },
   { to: "/cms/bookinger", label: "Bookinger", count: counts.waiting, what: "venter på svar" },
   { to: "/cms/utboks", label: "Utboks", count: counts.unsent, what: "ikke sendt" },
+  { to: "/cms/betaling", label: "Betaling", count: 0 },
   ...(session.isAdmin ? [{ to: "/cms/eiere", label: "Eiere", count: 0 }, { to: "/cms/sider", label: "Sidetekster", count: 0 }] : []),
 ]);
 const blocked = computed(() => Boolean(route.meta.admin) && !session.isAdmin);

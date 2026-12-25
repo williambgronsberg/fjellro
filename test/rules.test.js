@@ -29,7 +29,7 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
-import { BookingError, changeBooking, createBooking, setBlockedNights } from "../src/lib/bookings.ts";
+import { BookingError, changeBooking, createBooking, setBlockedNights, updatePayInfo } from "../src/lib/bookings.ts";
 import { HOLD_MS, availabilityId, claimSlots, slotKey, todayOslo, weekOf, weekStart, weeksForStay } from "../src/lib/core.ts";
 
 const fs = { doc, collection, runTransaction, writeBatch, serverTimestamp, getDoc };
@@ -503,6 +503,9 @@ describe("tampered guest writes (bypassing the site's code)", () => {
     await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, status: false }));
     await assertFails(rawWrite(g, { checkIn: MONDAY, checkOut: MONDAY + 3, statusExtra: { status: "confirmed" } }));
   });
+  test("a new booking can't carry payment details", async () => {
+    await assertFails(rawWrite(ctx.guest(), { checkIn: MONDAY, checkOut: MONDAY + 3, statusExtra: { pay: { account: "12345678903", holder: "Svindler", dueDay: null } } }));
+  });
   test("booking ids must look like auto-ids (no 'owner', no odd characters)", async () => {
     const g = ctx.guest();
     await assertFails(rawWrite(g, { id: "owner", checkIn: MONDAY, checkOut: MONDAY + 3 }));
@@ -611,6 +614,49 @@ describe("owners manage bookings", () => {
     await assertFails(updateDoc(ref, { cabinId: "hytte-b", updatedAt: serverTimestamp() }));
     await changeBooking(fs, ctx.ownerA(), b, "decline");
     await assert.rejects(changeBooking(fs, ctx.ownerA(), { ...b, status: "declined" }, "confirm"));
+  });
+});
+
+describe("payment details", () => {
+  const PAY = { account: "12345678903", holder: "Anne Eier", days: 7 };
+  const INFO = { account: PAY.account, holder: PAY.holder, dueDay: MONDAY - 1 };
+  test("only the owner writes their account; only they and the admin read it", async () => {
+    const at = (db, who = OWNER_A) => doc(db, "ownerPayment", who);
+    await assertSucceeds(setDoc(at(ctx.ownerA()), PAY));
+    await assertSucceeds(setDoc(at(ctx.ownerA()), { ...PAY, days: null }));
+    await assertSucceeds(getDoc(at(ctx.ownerA())));
+    await assertSucceeds(getDoc(at(ctx.admin())));
+    for (const db of [ctx.guest(), ctx.stranger(), ctx.ownerB()]) {
+      await assertFails(getDoc(at(db)));
+      await assertFails(setDoc(at(db), PAY));
+    }
+    await assertFails(setDoc(at(ctx.admin()), PAY));
+    await assertFails(getDocs(collection(ctx.admin(), "ownerPayment")));
+    for (const bad of [{ account: "1234" }, { account: "1234 56 78903" }, { holder: "" }, { days: 0 }, { days: 61 }, { extra: 1 }])
+      await assertFails(setDoc(at(ctx.ownerA()), { ...PAY, ...bad }));
+  });
+  test("the guest sees the account after confirmation, still after markPaid, and not after cancelling", async () => {
+    const id = await book(ctx.guest(), A, MONDAY, MONDAY + 3);
+    const read = async () => ({ id, ...(await getDoc(doc(ctx.ownerA(), "bookings", id))).data() });
+    const status = async () => (await getDoc(doc(ctx.guest(), "bookingStatus", await keyOf(id)))).data();
+    assert.equal((await status()).pay, undefined);
+    await changeBooking(fs, ctx.ownerA(), await read(), "confirm", { pay: INFO });
+    assert.deepEqual((await status()).pay, INFO);
+    await assert.rejects(updatePayInfo(fs, ctx.ownerB(), await read(), INFO));
+    await updatePayInfo(fs, ctx.ownerA(), await read(), { ...INFO, holder: "Anne B. Eier" });
+    assert.equal((await status()).pay.holder, "Anne B. Eier");
+    await changeBooking(fs, ctx.ownerA(), await read(), "markPaid");
+    assert.equal((await status()).pay.holder, "Anne B. Eier");
+    await changeBooking(fs, ctx.ownerA(), await read(), "cancel");
+    assert.equal((await status()).pay, undefined);
+  });
+  test("nobody can put payment details on a booking before it is confirmed, and a guest never can", async () => {
+    const id = await book(ctx.guest(), A, MONDAY, MONDAY + 3);
+    const b = { id, ...(await getDoc(doc(ctx.ownerA(), "bookings", id))).data() };
+    await assert.rejects(updatePayInfo(fs, ctx.ownerA(), b, INFO));
+    const { pay: _none, ...plain } = (await getDoc(doc(ctx.guest(), "bookingStatus", b.statusKey))).data();
+    await assertFails(setDoc(doc(ctx.guest(), "bookingStatus", b.statusKey), { ...plain, pay: INFO }));
+    await assert.rejects(changeBooking(fs, ctx.ownerA(), b, "confirm", { pay: { ...INFO, account: "123" } }));
   });
 });
 

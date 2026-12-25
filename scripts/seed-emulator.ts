@@ -404,7 +404,7 @@ function handWritten(now: Timestamp) {
       amenities: { nb: "Vedovn\nSolcellestrøm\nUtedo\nBadstue", en: "Wood stove\nSolar power\nOuthouse\nSauna" },
       sleeps: 6 as number | null, bedrooms: 3 as number | null, bathrooms: 0 as number | null, areaM2: 64 as number | null,
       priceNight: 1450 as number | null, cleaningFee: 600 as number | null, minNights: 2,
-      terms: terms({ nb: "Betal til kontonummer 1234.56.78903 eller Vipps 900 00 000, merk med navn og datoer.", en: EN_PAYMENT }),
+      terms: terms({ nb: "Hele beløpet betales før ankomst.", en: EN_PAYMENT }),
       category: "mountain" as string, region: "jotunheimen" as string, geo: { lat: 61.5212, lng: 8.4205 } as Geo | null,
       updatedAt: now,
     },
