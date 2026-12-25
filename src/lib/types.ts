@@ -91,6 +91,23 @@ export interface Booking {
   updatedAt: TimeLike;
 }
 
+/** The owner's bank account (ownerPayment/{email}): private to the owner and the admin. */
+export interface OwnerPayment {
+  /** 11 digits, no spaces. */
+  account: string;
+  holder: string;
+  /** Days to pay after confirmation; null = no deadline. */
+  days: number | null;
+}
+
+/** Where the guest pays, copied onto their status doc when the owner confirms. */
+export interface PayInfo {
+  account: string;
+  holder: string;
+  /** Last day to pay (day number), or null. */
+  dueDay: number | null;
+}
+
 /** Public, PII-free mirror of a booking, stored under the booking's secret statusKey. */
 export interface BookingStatusDoc {
   bookingId: string;
@@ -102,6 +119,8 @@ export interface BookingStatusDoc {
   payment: Payment;
   total: number;
   lang: Lang;
+  /** Only on confirmed bookings, if the owner has saved an account number. */
+  pay?: PayInfo;
   createdAt: TimeLike;
   updatedAt: TimeLike;
 }

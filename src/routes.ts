@@ -60,6 +60,7 @@ const cms: RouteRecordRaw = {
     { path: "bookinger", name: "cms-bookings", component: () => import("./views/cms/CmsBookings.vue") },
     { path: "booking/:id", name: "cms-booking", component: () => import("./views/cms/CmsBooking.vue") },
     { path: "utboks", name: "cms-outbox", component: () => import("./views/cms/CmsOutbox.vue") },
+    { path: "betaling", name: "cms-payment", component: () => import("./views/cms/CmsPayment.vue") },
     { path: "eiere", name: "cms-members", component: () => import("./views/cms/CmsMembers.vue"), meta: { admin: true } },
     { path: "sider", name: "cms-pages", component: () => import("./views/cms/CmsPages.vue"), meta: { admin: true } },
     { path: "ny-hytte", name: "cms-new-cabin", component: () => import("./views/cms/CmsNewCabin.vue"), meta: { admin: true } },

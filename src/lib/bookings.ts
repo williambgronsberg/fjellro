@@ -21,7 +21,7 @@ import {
   weeksForStay,
 } from "./core.ts";
 import type { Contact } from "./core.ts";
-import type { Booking, BookingAction, BookingStatus, Cabin, Lang, Payment, SlotState, WeekDoc } from "./types.ts";
+import type { Booking, BookingAction, BookingStatusDoc, PayInfo, BookingStatus, Cabin, Lang, Payment, SlotState, WeekDoc } from "./types.ts";
 
 /* Minimal structural types, so both Firestore SDKs fit. */
 type Ref = { id: string };
@@ -228,9 +228,10 @@ async function diagnose(fs: Fs, db: Db, cabin: Cabin, checkIn: number, checkOut:
 
 /**
  * Owner/admin status change. `booking` is the booking data with its `id`.
- * `note` replaces ownerNote if given.
+ * `note` replaces ownerNote if given. `pay` (with "confirm") is shown to
+ * the guest on their status page; later payment changes keep it.
  */
-export async function changeBooking(fs: Fs, db: Db, booking: Booking, action: BookingAction, { note }: { note?: string } = {}) {
+export async function changeBooking(fs: Fs, db: Db, booking: Booking, action: BookingAction, { note, pay }: { note?: string; pay?: PayInfo | null } = {}) {
   const ref = fs.doc(db, "bookings", booking.id);
   const statusRef = fs.doc(db, "bookingStatus", booking.statusKey);
   const weeks = weeksForStay(booking.checkIn, booking.checkOut);
@@ -248,10 +249,12 @@ export async function changeBooking(fs: Fs, db: Db, booking: Booking, action: Bo
 
   await fs.runTransaction(db, async (tx: Tx) => {
     const docs = newSlotState === undefined ? new Map<number, WeekDoc | null>() : await readWeeks(tx, fs, db, booking.cabinId, weeks);
+    // Marking paid/unpaid rewrites the status doc, so carry its payment details over.
+    const kept = next.status !== "confirmed" ? null : action === "confirm" ? pay : ((await tx.get(statusRef)).data() as BookingStatusDoc | undefined)?.pay;
     const update: Record<string, unknown> = { ...next, updatedAt: ts };
     if (note !== undefined) update.ownerNote = String(note).slice(0, 2000);
     tx.update(ref, update);
-    tx.set(statusRef, statusFields(booking.id, { ...booking, ...next }, booking.createdAt, ts));
+    tx.set(statusRef, { ...statusFields(booking.id, { ...booking, ...next }, booking.createdAt, ts), ...(kept ? { pay: kept } : {}) });
     if (newSlotState !== undefined) {
       for (const w of weeks) {
         const old = docs.get(w);
@@ -265,6 +268,16 @@ export async function changeBooking(fs: Fs, db: Db, booking: Booking, action: Bo
     }
   });
   return next;
+}
+
+/** Give the guest of a confirmed, unpaid booking new payment details (the owner changed or added the account). */
+export async function updatePayInfo(fs: Fs, db: Db, booking: Booking, pay: PayInfo): Promise<true> {
+  const ts = fs.serverTimestamp();
+  await fs.runTransaction(db, async (tx: Tx) => {
+    tx.update(fs.doc(db, "bookings", booking.id), { updatedAt: ts });
+    tx.set(fs.doc(db, "bookingStatus", booking.statusKey), { ...statusFields(booking.id, booking, booking.createdAt, ts), pay });
+  });
+  return true;
 }
 
 /**

@@ -24,6 +24,7 @@ import {
   weeksForStay,
 } from "../src/lib/core.ts";
 import { buildIcs, fold, icsFileName } from "../src/lib/ics.ts";
+import { formatAccount, iban, payInfo, payReference, validAccount } from "../src/lib/payment.ts";
 import { statusKeyFromHash, statusLocation } from "../src/lib/bookings.ts";
 
 test("day numbers round-trip and reject impossible dates", () => {
@@ -169,4 +170,19 @@ test("status link: key in the fragment, only well-formed keys are read", () => {
   assert.equal(statusKeyFromHash(""), "");
   assert.equal(statusKeyFromHash("#kort"), "");
   assert.equal(statusKeyFromHash(`#${key}/../x`), "");
+});
+
+test("Norwegian account numbers: check digit, format and IBAN", () => {
+  assert.ok(validAccount("8601 11 17947") && validAccount("8601.11.17947"));
+  for (const bad of ["86011117948", "86011171947", "8601111794", "", "00000000000", "abc"]) assert.ok(!validAccount(bad), bad);
+  assert.equal(formatAccount("86011117947"), "8601 11 17947");
+  assert.equal(iban("86011117947"), "NO93 8601 1117 947"); // the registry's own example
+  assert.equal(payReference("aB3dE6xxxxxxxxxxxxxx"), "FJELLRO AB3DE6");
+});
+
+test("the payment deadline is never after arrival", () => {
+  const owner = { account: "86011117947", holder: "Eva", days: 7 };
+  assert.equal(payInfo(owner, 200, 100).dueDay, 107);
+  assert.equal(payInfo(owner, 103, 100).dueDay, 103);
+  assert.equal(payInfo({ ...owner, days: null }, 200, 100).dueDay, null);
 });

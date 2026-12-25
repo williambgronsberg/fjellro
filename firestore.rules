@@ -7,6 +7,7 @@ rules_version = '2';
 //   cabins/{slug}              cabin content, prices and the owner's terms
 //     photos/{id}              photo metadata + small thumbnail (public)
 //     photoFull/{id}           full-size photo data (public)
+//   ownerPayment/{email}       an owner's bank account (that owner; admin reads)
 //   pages/{key}                site text: home, about, contact, privacy
 //   availability/{cabin}_{wk}  one doc per cabin per week: 7 night slots
 //   bookings/{id}              booking incl. guest contact data (owner/admin only)
@@ -54,6 +55,7 @@ service cloud.firestore {
     }
     function optInt(v, lo, hi) { return v == null || (v is int && v >= lo && v <= hi); }
     function isEmail(v) { return reqStr(v, 254) && v.matches('^[^@\\s?&#%<>",;]+@[^@\\s?&#%<>",;]+\\.[^@\\s?&#%<>",;]+$'); }
+    function isAccount(v) { return v is string && v.matches('^[0-9]{11}$'); }
     // "Today" for the not-in-the-past check. The guests' calendar runs on
     // Europe/Oslo dates (todayOslo in src/lib/core.ts); rules have no time
     // zones, so the UTC clock is shifted by +1 h. That is exactly Oslo in
@@ -79,6 +81,23 @@ service cloud.firestore {
         // the admin can't demote themself and get locked out
         && (email != myEmail() || request.resource.data.role == 'admin');
       allow delete: if isAdmin() && email != myEmail();
+    }
+
+    // ----- an owner's bank account ---------------------------------------------
+
+    // Only the owner writes their own, so nobody else (not even the admin)
+    // can redirect a guest's payment here. The admin reads it to confirm
+    // bookings on the owner's behalf.
+    match /ownerPayment/{email} {
+      allow get: if (isMember() && email == myEmail()) || isAdmin();
+      allow list: if false;
+      allow create, update: if isMember() && email == myEmail()
+        && request.resource.data.keys().hasOnly(['account', 'holder', 'days'])
+        && request.resource.data.keys().hasAll(['account', 'holder', 'days'])
+        && isAccount(request.resource.data.account)
+        && reqStr(request.resource.data.holder, 80)
+        && optInt(request.resource.data.days, 1, 60);
+      allow delete: if (isMember() && email == myEmail()) || isAdmin();
     }
 
     // ----- cabins -----------------------------------------------------------
@@ -345,10 +364,19 @@ service cloud.firestore {
     // Public part of a booking, stored under the booking's secret statusKey
     // (24+ random characters, never in the public availability docs, unlike
     // the booking id). Holds no personal data. Never listable.
+    // Confirmed bookings may carry where to pay (`pay`), copied from the owner's
+    // ownerPayment. New bookings are pending, so a guest can never set it.
+    function payOk(s) {
+      return !('pay' in s) || (s.status == 'confirmed'
+        && s.pay is map && s.pay.keys().hasOnly(['account', 'holder', 'dueDay'])
+        && s.pay.keys().hasAll(['account', 'holder', 'dueDay'])
+        && isAccount(s.pay.account) && reqStr(s.pay.holder, 80) && optInt(s.pay.dueDay, 0, 100000));
+    }
     function statusMatches(key) {
       let s = request.resource.data;
       let b = getAfter(bookingDoc(s.bookingId)).data;
-      return s.keys().hasOnly(['bookingId', 'cabinId', 'checkIn', 'checkOut', 'guests', 'status', 'payment', 'total', 'lang', 'createdAt', 'updatedAt'])
+      return s.keys().hasOnly(['bookingId', 'cabinId', 'checkIn', 'checkOut', 'guests', 'status', 'payment', 'total', 'lang', 'pay', 'createdAt', 'updatedAt'])
+        && payOk(s)
         && s.bookingId is string && s.bookingId.matches('^[A-Za-z0-9]{20}$')
         && b.statusKey == key && s.createdAt == b.createdAt
         && s.cabinId == b.cabinId && s.checkIn == b.checkIn && s.checkOut == b.checkOut

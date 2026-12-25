@@ -19,6 +19,7 @@ import { doc, getDoc } from "firebase/firestore/lite";
 import { DATE_PARAMS } from "../../lib/browse.ts";
 import { formatDay, pick, routeName } from "../../lib/i18n.ts";
 import type { BookingStatusDoc, Cabin } from "../../lib/types.ts";
+import PayCard from "../../components/PayCard.vue";
 import NoticeBox from "../../components/NoticeBox.vue";
 import ProseText from "../../components/ProseText.vue";
 
@@ -111,12 +112,14 @@ const breakdown = computed(() => {
 
 const next = computed(() => {
   if (!shown.value) return [];
-  if (shown.value === "confirmed") return paid.value ? s.value.next.confirmedPaid : s.value.next.confirmed;
+  if (shown.value === "confirmed") return paid.value ? s.value.next.confirmedPaid : pay.value ? s.value.next.confirmedPay : s.value.next.confirmed;
   return s.value.next[shown.value];
 });
 const lead = computed(() => (shown.value === "confirmed" && paid.value ? s.value.explain.confirmedPaid : shown.value ? s.value.explain[shown.value] : ""));
 
-// Payment instructions only while there is something left to pay.
+const pay = computed(() => (shown.value === "confirmed" && !paid.value ? (status.value?.pay ?? null) : null));
+
+// The owner's payment terms only while there is something left to pay.
 const payment = computed(() => {
   const c = cabin.value;
   if (!c || shown.value !== "confirmed" || paid.value) return null;
@@ -177,6 +180,8 @@ useHead({ title: () => `${s.value.title} – Fjellro`, meta: [{ name: "referrer"
           <strong>{{ deadline.text }}</strong>
         </p>
 
+        <PayCard v-if="pay" :booking="status" :pay="pay" :lang="lang" />
+
         <div v-if="shown === 'confirmed'" class="status-actions">
           <button type="button" class="button" @click="addToCalendar">{{ s.addToCalendar }}</button>
           <p class="form-note">{{ s.calendarHint }}</p>
@@ -222,7 +227,7 @@ useHead({ title: () => `${s.value.title} – Fjellro`, meta: [{ name: "referrer"
         </section>
 
         <section v-if="payment" class="terms">
-          <h2 class="subhead">{{ s.payment }}</h2>
+          <h2 class="subhead">{{ pay ? s.pay.terms : s.payment }}</h2>
           <div :lang="payment.lang !== lang ? payment.lang : undefined"><ProseText :text="payment.text" /></div>
         </section>
 

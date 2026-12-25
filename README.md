@@ -67,6 +67,7 @@ The guest's status page lives under its own random key, not the booking id: book
 Who owns a cabin is kept in a private document (`cabinOwners/{slug}`), readable only by that owner and the admin, so owners' sign-in emails never appear on the public site.
 Access to a cabin's bookings, nights and outbox always follows its current owner: if the admin moves a cabin, the old owner loses access at once.
 The owner confirms or declines in the CMS. Payment happens outside the site: the guest sees the owner's payment instructions once the stay is confirmed, and the owner marks it paid.
+Each owner saves their account number once, under CMS → **Betaling** (`ownerPayment/{email}`, private). Confirming copies it to the guest's secret status page and the email, with amount, reference and deadline.
 
 **Emails.** The free plan can't send email. Messages to guests are queued in the CMS **Utboks** (outbox). The owner opens each one in their own mail program, sends it and marks it sent.
 

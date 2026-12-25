@@ -5,21 +5,36 @@
  */
 import { formatNok } from "../lib/core.ts";
 import { formatDay } from "../lib/i18n.ts";
-import type { Booking, BookingAction, Cabin } from "../lib/types.ts";
+import { formatAccount, iban, payReference } from "../lib/payment.ts";
+import type { Booking, BookingAction, Cabin, PayInfo } from "../lib/types.ts";
 
 export type MailKind = Extract<BookingAction, "confirm" | "decline" | "cancel">;
 
 /** "1 gjest", "2 gjester". */
 const guestsText = (n: number, en: boolean) => (en ? `${n} ${n === 1 ? "guest" : "guests"}` : `${n} ${n === 1 ? "gjest" : "gjester"}`);
 
+/** Amount, account, reference and deadline, one per line. */
+function payLines(booking: Booking, pay: PayInfo, en: boolean) {
+  const due = pay.dueDay === null ? "" : formatDay(pay.dueDay, booking.lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return [
+    `${en ? "Amount" : "Beløp"}: ${formatNok(booking.total, booking.lang)}`,
+    `${en ? "Account number" : "Kontonummer"}: ${formatAccount(pay.account)}`,
+    en ? `IBAN: ${iban(pay.account)}` : "",
+    `${en ? "Recipient" : "Mottaker"}: ${pay.holder}`,
+    `${en ? "Reference" : "Merk betalingen"}: ${payReference(booking.id)}`,
+    due ? `${en ? "Pay by" : "Betal innen"}: ${due}` : "",
+  ].filter(Boolean).join("\n");
+}
+
 /** Subject and body in the guest's language. statusUrl: their private booking link. */
-export function guestMail(kind: MailKind, booking: Booking, cabin: Cabin | null, statusUrl: string, note: string) {
+export function guestMail(kind: MailKind, booking: Booking, cabin: Cabin | null, statusUrl: string, note: string, pay: PayInfo | null = null) {
   const en = booking.lang === "en";
   const cabinName = (en && cabin?.name.en) || cabin?.name.nb || booking.cabinId;
   const fmt = (d: number) => formatDay(d, booking.lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const stay = `${fmt(booking.checkIn)} – ${fmt(booking.checkOut)}`;
   const summary = `${en ? "Arrival" : "Ankomst"}: ${fmt(booking.checkIn)}\n${en ? "Departure" : "Avreise"}: ${fmt(booking.checkOut)}\n${guestsText(booking.guests, en)} · ${formatNok(booking.total, booking.lang)}`;
-  const payment = ((en && cabin?.terms.en.payment) || cabin?.terms.nb.payment || "").trim();
+  const terms = ((en && cabin?.terms.en.payment) || cabin?.terms.nb.payment || "").trim();
+  const payment = [pay ? payLines(booking, pay, en) : "", terms].filter(Boolean).join("\n\n");
   const extra = note.trim() ? `\n\n${note.trim()}` : "";
 
   if (en) {
