@@ -13,7 +13,7 @@ import CategoryTile from "../../components/CategoryTile.vue";
 import HeroScene from "../../components/HeroScene.vue";
 import LoadState from "../../components/LoadState.vue";
 import ProseText from "../../components/ProseText.vue";
-import RegionMap from "../../components/RegionMap.vue";
+import RegionList from "../../components/RegionList.vue";
 import SectionHead from "../../components/SectionHead.vue";
 import "../../styles/home.css";
 
@@ -160,10 +160,8 @@ usePageMeta({
 
   <section v-if="list.length" class="section section--forest section--front on-dark" aria-labelledby="omrader-title">
     <div class="section__inner">
-      <SectionHead id="omrader-title" :eyebrow="t.home.regionsEyebrow" :title="t.home.regionsTitle" :lead="t.home.regionsLead">
-        <span class="visually-hidden"> {{ t.home.regionsMap }}</span>
-      </SectionHead>
-      <RegionMap :counts="regionCounts" />
+      <SectionHead id="omrader-title" :eyebrow="t.home.regionsEyebrow" :title="t.home.regionsTitle" :lead="t.home.regionsLead" />
+      <RegionList :counts="regionCounts" />
     </div>
   </section>
 

@@ -10,8 +10,7 @@ import { pick, routeName } from "../lib/i18n.ts";
 /** What the search knows about this cabin for the chosen dates (price of the whole stay). */
 export interface CardStay { quote: Quote | null }
 
-const props = defineProps<{ cabin: CabinSummary; headingLevel?: "h2" | "h3"; active?: boolean; stay?: CardStay | null; linkQuery?: Record<string, string> }>();
-const emit = defineEmits<{ hover: [slug: string | null] }>();
+const props = defineProps<{ cabin: CabinSummary; headingLevel?: "h2" | "h3"; stay?: CardStay | null; linkQuery?: Record<string, string> }>();
 const { lang, t } = useLang();
 const { bind, cover } = useCover(() => props.cabin.slug);
 
@@ -35,12 +34,8 @@ const other = (l: string) => (l !== lang.value ? l : undefined);
 
 <template>
   <li
-    :class="['cabin-card', category && `cat--${category.key}`, { 'is-active': active }]"
+    :class="['cabin-card', category && `cat--${category.key}`]"
     :data-slug="cabin.slug"
-    @mouseenter="emit('hover', cabin.slug)"
-    @mouseleave="emit('hover', null)"
-    @focusin="emit('hover', cabin.slug)"
-    @focusout="emit('hover', null)"
   >
     <RouterLink class="cabin-card__link" :to="{ name: routeName('cabin', lang), params: { slug: cabin.slug }, query: linkQuery }">
       <div :ref="bind" class="cabin-card__media">

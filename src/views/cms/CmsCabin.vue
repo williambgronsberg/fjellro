@@ -232,7 +232,7 @@ const publicUrl = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, "")}
     </p>
     <nav class="cms-subnav" aria-label="Deler av hytta">
       <a href="#innhold">Innhold</a>
-      <a href="#plassering">Kategori og kart</a>
+      <a href="#plassering">Kategori og plassering</a>
       <a href="#priser">Priser</a>
       <a href="#vilkar">Vilkår</a>
       <a href="#bilder">Bilder</a>
@@ -264,7 +264,7 @@ const publicUrl = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, "")}
 
       <section id="plassering" class="cms-card">
         <h2 class="cms-card__title">Kategori og plassering</h2>
-        <p>Brukes til filtrene og kartet på nettstedet.</p>
+        <p>Kategori og område brukes til filtrene på nettstedet.</p>
         <div class="cms-grid">
           <div class="cms-field">
             <label for="c-category">Kategori</label>
@@ -282,7 +282,7 @@ const publicUrl = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, "")}
           </div>
         </div>
         <fieldset class="cms-pair">
-          <legend>Plassering på kartet (valgfritt)</legend>
+          <legend>Koordinater (valgfritt)</legend>
           <div class="cms-field">
             <label for="g-lat">Breddegrad</label>
             <input id="g-lat" v-model="form.lat" type="text" inputmode="decimal" :aria-invalid="invalid.has('g-lat') || undefined" placeholder="61.6345" aria-describedby="g-hint" @paste="pasteCoords">
@@ -291,7 +291,7 @@ const publicUrl = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, "")}
             <label for="g-lng">Lengdegrad</label>
             <input id="g-lng" v-model="form.lng" type="text" inputmode="decimal" :aria-invalid="invalid.has('g-lng') || undefined" placeholder="8.3123" aria-describedby="g-hint" @paste="pasteCoords">
           </div>
-          <p id="g-hint" class="cms-hint">Høyreklikk på hytta i Google Maps eller norgeskart.no og kopier koordinatene. Limer du inn begge tallene i ett felt, fordeles de automatisk. La begge stå tomme for å ikke vise hytta på kartet.</p>
+          <p id="g-hint" class="cms-hint">Høyreklikk på hytta i Google Maps eller norgeskart.no og kopier koordinatene. Limer du inn begge tallene i ett felt, fordeles de automatisk. De vises ikke på siden, men er synlige for søkemotorer i sidens kildekode. La begge stå tomme for å holde plasseringen privat.</p>
         </fieldset>
       </section>
 

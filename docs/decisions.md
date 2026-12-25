@@ -57,3 +57,6 @@
 | 2026-12-23 | Canonical, hreflang, og:url/og:image and sitemap only when `VITE_SITE_URL` is set; no guessed domain | Domain not decided yet | Chief of Staff (finish) |
 | 2026-12-23 | Privacy notice published as a visibly marked draft with blanks for William; no invented contact details anywhere | Legal text and contact details are William's call | Chief of Staff (finish), William to approve |
 | 2026-12-23 | Publish the finished site and deploy the updated rules | William: "push to prod", "go ahead" | William |
+| 2026-12-26 | All maps of Norway removed (front page, listings, cabin page) with their code. `geo` stays in the data and the rules, and is only used in structured data | William asked for the map to go | William |
+| 2026-12-26 | Booking is a card (modal dialog, full screen on phones) in four steps: dates, guests, contact, review. Picking the departure moves on by itself; `#booking` in the URL opens it, so Back closes it. Replaces the calendar and form further down the cabin page | No scrolling through the page to book | William (cards), Claude (details) |
+| 2026-12-26 | Front page shows the six areas with most cabins and a button for the rest; listings show 12 cabins at a time (was 36) | Shorter lists | William (shorter), Claude (numbers) |

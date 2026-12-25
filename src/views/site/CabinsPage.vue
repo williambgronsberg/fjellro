@@ -14,8 +14,8 @@ const historyPosition = () => (typeof window === "undefined" ? -1 : Number(windo
 </script>
 
 <script setup lang="ts">
-/* /hytter and /en/cabins: search and filters in the URL, the list, and the map of Norway beside it. */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+/* /hytter and /en/cabins: search and filters in the URL, and the list. */
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router";
 import { usePageMeta } from "../../lib/seo.ts";
 import { useLang } from "../../composables/useLang.ts";
@@ -28,11 +28,10 @@ import { dateState, formatStayRange, todayForStay, useStaySearch, type DateState
 import BrowseBar from "../../components/BrowseBar.vue";
 import CabinFilters from "../../components/CabinFilters.vue";
 import CabinGrid from "../../components/CabinGrid.vue";
-import CabinMap from "../../components/CabinMap.vue";
 import FilterChips from "../../components/FilterChips.vue";
 import LoadState from "../../components/LoadState.vue";
 
-const STEP = 36;
+const STEP = 12;
 const { lang, s, t } = useLang();
 const route = useRoute();
 const router = useRouter();
@@ -124,38 +123,7 @@ onBeforeRouteLeave((to) => {
   leftAt = to.meta.page === "cabin" ? { fullPath: route.fullPath, position: historyPosition(), shown: shown.value, y: window.scrollY } : null;
 });
 
-// ----- map and list ----------------------------------------------------------------------------
-
-const view = ref<"list" | "map">("list");
-const hovered = ref<string | null>(null);
-const picked = ref<string | null>(null);
-const layout = ref<HTMLElement | null>(null);
 const filtersEl = ref<InstanceType<typeof CabinFilters> | null>(null);
-let pickedTimer: ReturnType<typeof setTimeout> | undefined;
-const smooth = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
-
-async function setView(v: "list" | "map") {
-  view.value = v;
-  await nextTick();
-  layout.value?.scrollIntoView({ block: "start", behavior: smooth() });
-}
-
-/** Show a cabin's card in the list: page far enough, scroll to it, mark it for a moment. */
-async function focusCabin(slug: string, switchToList = false) {
-  const at = results.value.findIndex((c) => c.slug === slug);
-  if (at < 0) return;
-  if (at >= shown.value) shown.value = Math.ceil((at + 1) / STEP) * STEP;
-  if (switchToList) view.value = "list";
-  await nextTick();
-  document.querySelector(`.browse__list [data-slug="${CSS.escape(slug)}"]`)?.scrollIntoView({ block: "center", behavior: smooth() });
-  picked.value = slug;
-  clearTimeout(pickedTimer);
-  pickedTimer = setTimeout(() => (picked.value = null), 2500);
-}
-// With the list beside the map, picking a dot goes straight to its card; on phones the card on the map has "Vis i listen".
-function onSelect(slug: string) {
-  if (window.matchMedia("(min-width: 64rem)").matches) void focusCabin(slug);
-}
 
 /** Restoring the place is a jump, not the page's smooth scrolling from the top. */
 const jumpTo = (y: number) => window.scrollTo({ top: y, left: 0, behavior: "instant" });
@@ -176,7 +144,6 @@ onMounted(async () => {
     }
   }
 });
-onBeforeUnmount(() => clearTimeout(pickedTimer));
 
 usePageMeta({
   title: () => `${s.value.cabinsTitle} – Fjellro`,
@@ -198,11 +165,9 @@ usePageMeta({
           :q="filters.q"
           :count-text="countText"
           :active-filters="activeCount(filters)"
-          :view="view"
           :busy="checking"
           @search="search"
           @open-filters="filtersEl?.open()"
-          @view="setView"
         />
         <CabinFilters
           ref="filtersEl"
@@ -221,7 +186,7 @@ usePageMeta({
         </div>
         <p v-else-if="searching && stay.result.value?.tooShort && results.length" class="browse__note">{{ t.browse.stay.tooShort(stay.result.value.tooShort) }}</p>
 
-        <div ref="layout" :class="['browse__layout', `browse__layout--${view}`]">
+        <div class="browse__layout">
           <div class="browse__list">
             <div v-if="checking" class="browse__checking" aria-hidden="true">
               <div v-for="n in 6" :key="n" class="skeleton browse__checking-card" />
@@ -232,11 +197,8 @@ usePageMeta({
               :cabins="results"
               :step="STEP"
               heading-level="h2"
-              :active-slug="hovered"
-              :picked-slug="picked"
               :stays="stays"
               :link-query="linkQuery"
-              @hover="hovered = $event"
             />
             <div v-else-if="data.length" class="empty-state">
               <template v-if="searching">
@@ -255,9 +217,6 @@ usePageMeta({
               </template>
             </div>
             <p v-else class="empty">{{ t.noCabins }}</p>
-          </div>
-          <div class="browse__map">
-            <CabinMap :cabins="results" :active-slug="hovered" :link-query="linkQuery" @hover="hovered = $event" @select="onSelect" @show-in-list="focusCabin($event, true)" />
           </div>
         </div>
       </template>

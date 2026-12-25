@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /* One cabin: photos, description, facts, the owner's terms, calendar and booking. */
-import { computed, ref } from "vue";
-import { useRoute } from "vue-router";
+import { computed, onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useHead } from "@unhead/vue";
 import { useLang } from "../../composables/useLang.ts";
 import { categoryOf, regionOf } from "../../lib/catalog.ts";
@@ -13,14 +13,14 @@ import { usePageMeta, usePageUrls } from "../../lib/seo.ts";
 import { useAllCabins } from "../../composables/useAllCabins.ts";
 import BookingBar from "../../components/BookingBar.vue";
 import BookingCta from "../../components/BookingCta.vue";
-import BookingPanel from "../../components/BookingPanel.vue";
+import BookingDialog from "../../components/BookingDialog.vue";
 import BookingPrice from "../../components/BookingPrice.vue";
 import CabinGallery from "../../components/CabinGallery.vue";
 import FactsList from "../../components/FactsList.vue";
 import LoadState from "../../components/LoadState.vue";
 import CabinGrid from "../../components/CabinGrid.vue";
-import LocatorMap from "../../components/LocatorMap.vue";
 import ProseText from "../../components/ProseText.vue";
+import TermsSection from "../../components/TermsSection.vue";
 
 const route = useRoute();
 const slug = String(route.params.slug || "");
@@ -52,7 +52,7 @@ const related = computed(() => {
   return { title: t.value.cabinPage.moreLike(categoryName.value?.text || ""), cabins: sameCategory.slice(0, 3), to: c.category ? listTo({ category: c.category }) : null, label: t.value.cabinPage.seeMore };
 });
 
-// The stay picked in the calendar (BookingPanel reports it), for the sticky summary and the mobile bar.
+// The stay picked in the calendar (BookingDialog reports it), for the sticky summary and the mobile bar.
 const stay = ref<{ checkIn: number | null; checkOut: number | null }>({ checkIn: null, checkOut: null });
 const stayQuote = computed(() => (cabin.value && stay.value.checkIn !== null && stay.value.checkOut !== null ? quote(cabin.value, stay.value.checkIn, stay.value.checkOut) : null));
 const bookable = computed(() => Number.isInteger(cabin.value?.priceNight));
@@ -72,6 +72,19 @@ const query = computed(() => {
     guests: Number.isInteger(guests) && guests > 0 ? guests : null,
   };
 });
+
+// The booking card is open when the URL ends in #booking, so Back closes it and the link can be shared.
+const router = useRouter();
+const mounted = ref(false);
+onMounted(() => (mounted.value = true));
+const booking = computed(() => mounted.value && route.hash === "#booking");
+function closeBooking() {
+  if (route.hash !== "#booking") return;
+  const [path] = route.fullPath.split("#");
+  // Opened from this page: step back, so no extra history entry is left behind.
+  if (window.history.state?.back === path) router.back();
+  else void router.replace({ query: route.query, hash: "" });
+}
 const other = (l: string) => (l !== lang.value ? l : undefined);
 
 useHead({
@@ -169,16 +182,7 @@ usePageMeta({
               <li v-for="a in lines(amenities.text)" :key="a">{{ a }}</li>
             </ul>
           </template>
-          <div v-if="cabin.geo" class="locator">
-            <LocatorMap class="locator__map" :lat="cabin.geo.lat" :lng="cabin.geo.lng" :label="t.cabinPage.locatorMap(regionName?.text || location.text || name.text)" />
-            <div>
-              <h3 class="locator__title">{{ t.cabinPage.locator }}</h3>
-              <p v-if="regionName" :lang="other(regionName.lang)">{{ regionName.text }}</p>
-              <p v-if="location.text" class="muted" :lang="other(location.lang)">{{ location.text }}</p>
-            </div>
-          </div>
-
-          <BookingPanel :cabin="cabin" :lang="lang" :initial="query.stay" :initial-guests="query.guests" @stay="stay = $event" @stale="reload" />
+          <TermsSection id="vilkar" :terms="cabin.terms" :lang="lang" />
         </div>
         <aside class="cabin__aside" aria-labelledby="facts-title">
           <h2 id="facts-title" class="subhead">{{ t.facts }}</h2>
@@ -187,6 +191,7 @@ usePageMeta({
             <strong>{{ formatNok(cabin.priceNight as number, lang) }}</strong> {{ t.perNight }}
           </p>
           <p class="muted cabin__min">{{ t.minNights(minNightsOf(cabin)) }}</p>
+          <p v-if="!bookable">{{ t.form.noPrice }}</p>
           <div v-if="bookable" class="cabin__summary">
             <BookingPrice :cabin="cabin" :lang="lang" :quote="stayQuote" />
             <p><BookingCta :lang="lang" :has-stay="stayQuote !== null" /></p>
@@ -194,6 +199,7 @@ usePageMeta({
         </aside>
       </div>
 
+      <BookingDialog v-if="bookable" :open="booking" :cabin="cabin" :name="name.text" :lang="lang" :initial="query.stay" :initial-guests="query.guests" @close="closeBooking" @stay="stay = $event" @stale="reload" />
       <BookingBar v-if="bookable" :cabin="cabin" :lang="lang" :quote="stayQuote" />
 
       <section v-if="related.cabins.length" class="more" aria-labelledby="more-title">

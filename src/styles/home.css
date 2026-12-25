@@ -283,51 +283,6 @@
   filter: saturate(1.05);
 }
 
-/* ----- Regions: list and map on one top line ----------------------------- */
-
-.region-map__title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.region-map .region-map__list li:last-child {
-  border-bottom: 1px solid var(--color-line-on-dark);
-}
-
-.region-map .region-map__count::after {
-  content: " ›" / "";
-  color: var(--color-text-on-dark-muted);
-}
-
-.region-map .region-map__list a:hover .region-map__name {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
-}
-
-.region-dot__hit {
-  fill: transparent;
-}
-
-@media (min-width: 56rem) {
-  .region-map {
-    align-items: start;
-  }
-
-  .region-map .region-map__map {
-    position: sticky;
-    top: 6rem;
-  }
-
-  .region-map .region-map__list li:nth-last-child(1):nth-child(odd) {
-    grid-column: auto;
-  }
-}
-
 /* ----- Text pages: about, contact, privacy ------------------------------- */
 
 .text-hero {

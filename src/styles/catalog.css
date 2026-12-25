@@ -1,5 +1,5 @@
 /*
- * Catalogue browsing: cabin cards and grid, filters, the maps of Norway,
+ * Catalogue browsing: cabin cards and grid, filters,
  * front-page sections and the extras on the cabin page. Values come from
  * tokens.css only. Mobile first. No inline styles are ever rendered by
  * the server (CSP: style-src 'self'), so everything dynamic is a class
@@ -299,14 +299,6 @@
 .cabin-card__link:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-lift);
-}
-
-.cabin-card.is-active .cabin-card__link {
-  box-shadow: var(--shadow-lift), 0 0 0 2px var(--color-ink);
-}
-
-.on-dark .cabin-card.is-active .cabin-card__link {
-  box-shadow: var(--shadow-lift), 0 0 0 2px var(--color-ember);
 }
 
 .cabin-card__media {
@@ -642,8 +634,7 @@ html:has(.filters-dialog:modal) {
 
   .filters-sheet__head,
   .filters-sheet__foot,
-  .browse-bar__filter,
-  .browse-bar .view-toggle {
+  .browse-bar__filter {
     display: none;
   }
 }
@@ -877,50 +868,11 @@ html:has(.filters-dialog:modal) {
   color: var(--color-ink-muted);
 }
 
-/* ----- Browse layout: list, map and the mobile toggle -------------------- */
-
-.view-toggle {
-  display: inline-flex;
-  flex: none;
-  padding: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--color-mist);
-}
-
-.view-toggle button {
-  min-height: 44px;
-  padding: 0 var(--space-5);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-ink);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.view-toggle button[aria-pressed="true"] {
-  background: var(--color-night);
-  color: var(--color-snow);
-}
-
 .browse__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   margin-top: var(--space-4);
-  /* After "Kart"/"Liste", the top of the layout lands just under the sticky bars. */
-  scroll-margin-top: calc(var(--browse-top) + 7.5rem);
-}
-
-.browse__layout--list .browse__map,
-.browse__layout--map .browse__list {
-  display: none;
-}
-
-.browse__layout--map {
-  margin-top: var(--space-2);
 }
 
 .browse__checking {
@@ -936,20 +888,11 @@ html:has(.filters-dialog:modal) {
 
 @media (min-width: 64rem) {
   .browse__layout {
-    grid-template-columns: minmax(0, 1fr) clamp(20rem, 32vw, 34rem);
-    align-items: start;
-    gap: var(--space-6);
-    margin-top: var(--space-5);
+        margin-top: var(--space-5);
   }
 
-  .browse__layout .browse__map,
   .browse__layout .browse__list {
     display: block;
-  }
-
-  .browse__map {
-    position: sticky;
-    top: calc(var(--browse-top) + var(--space-3));
   }
 
   .browse .cabin-grid {
@@ -986,365 +929,7 @@ html:has(.filters-dialog:modal) {
   line-height: var(--leading-snug);
 }
 
-/* ----- Maps of Norway --------------------------------------------------- */
-
-.norway-map {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 78svh;
-  overflow: visible;
-}
-
-.norway-map__land {
-  fill: var(--color-map-land);
-  stroke: var(--color-ice);
-  stroke-width: 1;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.norway-map__neighbours {
-  fill: var(--color-map-neighbour);
-  stroke: none;
-}
-
-/* The listings map: a coast line that stands out from the page (3:1), the land itself stays pale so the dots read on it. */
-.cabin-map .norway-map__land {
-  stroke: var(--color-fjord);
-  stroke-width: 1.25;
-}
-
-.cabin-map__empty {
-  margin: 0;
-  padding: var(--space-5);
-  border: 1.5px dashed var(--color-line);
-  border-radius: var(--radius-md);
-  color: var(--color-ink-muted);
-  font-size: var(--text-sm);
-  text-align: center;
-}
-
-.cabin-map {
-  position: relative;
-}
-
-.cabin-map__hint {
-  margin: var(--space-2) 0 0;
-  color: var(--color-ink-muted);
-  font-size: var(--text-xs);
-}
-
-.map-dot {
-  cursor: pointer;
-  outline: none;
-}
-
-.map-dot__hit {
-  fill: transparent;
-}
-
-.map-dot__dot {
-  fill: var(--color-slate);
-  fill-opacity: 0.88;
-  stroke: var(--color-snow);
-  stroke-width: 1.25;
-  vector-effect: non-scaling-stroke;
-  transition: fill var(--duration-fast) var(--ease-out);
-}
-
-.map-dot:hover .map-dot__dot,
-.map-dot.is-selected .map-dot__dot {
-  fill: var(--color-night);
-  fill-opacity: 1;
-}
-
-.map-dot:focus-visible .map-dot__dot {
-  stroke: var(--color-focus-on-light);
-  stroke-width: 3;
-}
-
-.map-ring {
-  pointer-events: none;
-}
-
-.map-ring circle {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-
-.map-ring .map-ring__core {
-  fill: var(--color-ember);
-  stroke: var(--color-ink);
-}
-
-.map-card {
-  margin-top: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-snow);
-  box-shadow: var(--shadow-lift), 0 0 0 1px var(--color-line);
-  animation: fade-in var(--duration-fast) var(--ease-out);
-}
-
-.map-card__inner {
-  position: relative;
-  display: flex;
-  gap: var(--space-3);
-  align-items: stretch;
-}
-
-.map-card__media {
-  flex: none;
-  width: 5.5rem;
-  min-height: 5.5rem;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--color-mist);
-}
-
-.map-card__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.map-card__text {
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  min-width: 0;
-  padding-right: var(--space-6);
-}
-
-.map-card__text p {
-  margin: 0;
-}
-
-.map-card__eyebrow {
-  color: var(--color-ink-muted);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.map-card__title {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 400;
-  line-height: var(--leading-snug);
-}
-
-.map-card__price {
-  font-size: var(--text-sm);
-}
-
-.map-card__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.map-card__close {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-ink);
-  font-size: 1.5rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.map-card__close:hover {
-  background: var(--color-mist);
-}
-
-/* Map: rings, zoom buttons, touch hint and the phone sheet */
-
-.cabin-map__stage {
-  position: relative;
-}
-
-.cabin-map__svg {
-  overflow: hidden;
-  /* Scrolling the page past the map still works; a pinch on the map no longer zooms the whole page (zoomed in, the map takes all touches). */
-  touch-action: pan-x pan-y;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.cabin-map__svg.is-zoomed {
-  touch-action: none;
-  cursor: grab;
-}
-
-.browse__map .norway-map {
-  max-height: calc(100dvh - var(--browse-top) - 13rem);
-}
-
-.browse__layout--map .norway-map {
-  max-height: calc(100dvh - var(--browse-top) - 11rem);
-}
-
-@media (min-width: 64rem) {
-  .browse__layout .browse__map .norway-map {
-    max-height: calc(100dvh - var(--browse-top) - 14rem);
-    margin-inline: auto;
-  }
-}
-
-.map-dot--cluster .map-dot__bubble {
-  fill: var(--color-slate);
-  stroke: var(--color-snow);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-
-.map-dot--cluster:hover .map-dot__bubble,
-.map-dot--cluster.is-selected .map-dot__bubble {
-  fill: var(--color-night);
-}
-
-.map-dot--cluster:focus-visible .map-dot__bubble {
-  stroke: var(--color-focus-on-light);
-  stroke-width: 3;
-}
-
-.map-dot__count {
-  fill: var(--color-snow);
-  font-family: var(--font-body);
-  font-weight: 700;
-  pointer-events: none;
-}
-
-.map-zoom {
-  position: absolute;
-  bottom: var(--space-2); /* over the sea and Sweden: no cabins down there */
-  right: var(--space-2);
-  display: grid;
-  gap: var(--space-1);
-}
-
-.map-zoom button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1.5px solid var(--color-line);
-  border-radius: var(--radius-pill);
-  background: var(--color-snow);
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 1.4rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.map-zoom button:hover:not(:disabled) {
-  background: var(--color-mist);
-}
-
-.map-zoom button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.cabin-map__hint--touch {
-  display: none;
-}
-
-@media (hover: none) {
-  .cabin-map__hint--keys {
-    display: none;
-  }
-
-  .cabin-map__hint--touch {
-    display: block;
-  }
-}
-
-.map-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-4);
-}
-
-.map-card__list-btn {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.map-card__inner--group {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.map-card__inner--group .map-card__eyebrow {
-  margin: 0;
-  padding-right: var(--space-6);
-}
-
-.map-card__list {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  max-height: 14rem;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.map-card__list a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: 48px;
-  border-top: 1px solid var(--color-line);
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  text-decoration: none;
-}
-
-.map-card__list-name {
-  font-weight: 600;
-}
-
-.map-card__list-price {
-  color: var(--color-ink-muted);
-  white-space: nowrap;
-}
-
-@media (max-width: 47.99rem) {
-  .map-card {
-    position: fixed;
-    inset: auto var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
-    z-index: 25;
-    margin: 0;
-  }
-}
-
-/* Cards: the stay price, the card you picked on the map, and compact cards on phones */
+/* Cards: the stay price, and compact cards on phones */
 
 .cabin-card__price--stay {
   display: grid;
@@ -1355,10 +940,6 @@ html:has(.filters-dialog:modal) {
   color: var(--color-ink-muted);
   font-size: var(--text-xs);
   font-weight: 400;
-}
-
-.cabin-card.is-picked .cabin-card__link {
-  box-shadow: var(--shadow-lift), 0 0 0 3px var(--color-ink);
 }
 
 @media (max-width: 39.99rem) {
@@ -1523,154 +1104,46 @@ html:has(.filters-dialog:modal) {
   text-decoration-thickness: 1px;
 }
 
-/* ----- Front page: regions ---------------------------------------------- */
+/* ----- Front page: areas ------------------------------------------------- */
 
-.region-map {
+.regions__list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-}
-
-.region-map__map {
-  width: min(100%, 22rem);
-  margin-inline: auto;
-}
-
-.region-map .norway-map {
-  max-height: 70svh;
-}
-
-.region-map .norway-map__land {
-  fill: var(--color-map-land-dark);
-  stroke: var(--color-fjord);
-}
-
-.region-map .norway-map__neighbours {
-  fill: color-mix(in srgb, var(--color-pine) 40%, var(--color-night));
-}
-
-.region-dot {
-  cursor: pointer;
-  outline: none;
-}
-
-.region-dot__halo {
-  fill: var(--color-ember);
-  fill-opacity: 0.16;
-  transition: fill-opacity var(--duration-base) var(--ease-out);
-}
-
-.region-dot__core {
-  fill: var(--color-ember);
-  stroke: var(--color-night);
-  stroke-width: 1.25;
-  vector-effect: non-scaling-stroke;
-}
-
-.region-dot.is-active .region-dot__halo {
-  fill-opacity: 0.4;
-}
-
-.region-dot.is-active .region-dot__core {
-  fill: var(--color-snow);
-}
-
-.region-dot:focus-visible .region-dot__core {
-  stroke: var(--color-snow);
-  stroke-width: 3;
-}
-
-.region-label {
-  pointer-events: none;
-  fill: var(--color-snow);
-  stroke: var(--color-night);
-  stroke-width: 4;
-  paint-order: stroke;
-  stroke-linejoin: round;
-  font-family: var(--font-display);
-  font-weight: 400;
-}
-
-.region-map__title {
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--color-text-on-dark-muted);
-}
-
-.region-map__list ul {
-  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.region-map__list li {
-  border-top: 1px solid var(--color-line-on-dark);
-}
-
-.region-map__list a {
-  display: grid;
-  grid-template-columns: 1fr auto;
+.regions__list a {
+  display: flex;
+  height: 100%;
   align-items: baseline;
-  column-gap: var(--space-4);
+  justify-content: space-between;
+  gap: var(--space-3);
   min-height: 56px;
-  padding: var(--space-3) var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-line-on-dark);
+  border-radius: var(--radius-md);
   text-decoration: none;
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 
-.region-map__list li.is-active a,
-.region-map__list a:hover {
+.regions__list a:hover {
   background: var(--color-line-on-dark);
 }
 
-.region-map__name {
+.regions__name {
   font-family: var(--font-display);
   font-size: var(--text-title);
-  font-weight: 400;
+  line-height: var(--leading-snug);
 }
 
-.region-map__blurb {
-  grid-column: 1;
-  grid-row: 2;
-  color: var(--color-text-on-dark-muted);
-  font-size: var(--text-sm);
-}
-
-.region-map__count {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  min-width: 2ch;
+.regions__count {
+  flex: none;
   color: var(--color-ember);
-  font-size: var(--text-lg);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-@media (min-width: 56rem) {
-  .region-map {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
-    gap: var(--space-8);
-    align-items: center;
-  }
-
-  .region-map__map {
-    order: 2;
-    width: 100%;
-  }
-
-  .region-map__list ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-5);
-  }
-
-  .region-map__list li:nth-last-child(1):nth-child(odd) {
-    grid-column: 1 / -1;
-  }
 }
 
 /* ----- Cabin page extras ------------------------------------------------ */
@@ -1717,60 +1190,6 @@ html:has(.filters-dialog:modal) {
   line-height: var(--leading-snug);
 }
 
-.locator {
-  display: flex;
-  gap: var(--space-4);
-  align-items: center;
-  margin-top: var(--space-5);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-line);
-  font-size: var(--text-sm);
-}
-
-.locator p {
-  margin: 0;
-}
-
-.locator__title {
-  margin: 0 0 var(--space-1);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-}
-
-.locator__map {
-  flex: none;
-  width: 6.5rem;
-  max-height: none;
-}
-
-.locator__map .norway-map__land {
-  stroke-width: 0.6;
-}
-
-.cabin__aside .norway-map__land {
-  fill: var(--color-snow);
-  stroke: var(--color-slate);
-}
-
-.cabin__aside .norway-map__neighbours {
-  fill: color-mix(in srgb, var(--color-snow) 55%, var(--color-mist));
-}
-
-.locator-halo {
-  fill: var(--color-ember);
-  fill-opacity: 0.4;
-}
-
-.locator-dot {
-  fill: var(--color-night);
-  stroke: var(--color-snow);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-
 .more {
   margin-top: var(--space-8);
   padding-top: var(--space-7);
@@ -1799,18 +1218,14 @@ html:has(.filters-dialog:modal) {
   }
 
   .cabin-card__img,
-  .tile__img,
-  .map-card {
+  .tile__img {
     animation: none;
   }
 
   .cabin-card__link,
   .cabin-card__img,
   .tile__img,
-  .chip,
-  .map-dot__dot,
-  .region-dot__halo,
-  .region-map__list a {
+  .chip {
     transition: none;
   }
 

@@ -436,7 +436,7 @@ a {
   box-shadow: inset 4px 0 0 var(--color-ember);
 }
 
-/* Cabin cards, grid, filters and maps live in catalog.css. */
+/* Cabin cards, grid and filters live in catalog.css. */
 
 .facts {
   display: flex;
@@ -462,9 +462,6 @@ a {
   padding: var(--space-5) var(--gutter) calc(var(--space-8) + 5rem + env(safe-area-inset-bottom, 0px));
 }
 
-#booking,
-#calendar,
-#request,
 #vilkar {
   scroll-margin-top: var(--space-5);
 }
@@ -699,35 +696,6 @@ a {
 .amenities li {
   margin-bottom: var(--space-1);
   break-inside: avoid;
-}
-
-/* ----- Booking ---------------------------------------------------------- */
-
-.booking {
-  margin-top: var(--space-8);
-  padding-top: var(--space-7);
-  border-top: 1px solid var(--color-mist);
-}
-
-.booking > p {
-  max-width: 40rem;
-}
-
-.booking__layout {
-  display: grid;
-  gap: var(--space-6);
-  margin-top: var(--space-5);
-}
-
-/* From 64rem the sticky aside carries the price, so the one under the calendar is hidden. */
-@media (min-width: 64rem) {
-  .booking__side {
-    display: none;
-  }
-}
-
-.booking__calendar .subhead {
-  margin-top: 0;
 }
 
 /* Calendar */
@@ -1063,24 +1031,10 @@ a {
   margin: 0 0 var(--space-2);
 }
 
-/* ----- Forms ------------------------------------------------------------ */
-
-.booking-form {
-  display: grid;
-  gap: var(--space-4);
-  max-width: 44rem;
-  margin-top: var(--space-6);
-}
-
 /* In the wide column the form and terms use the calendar's width, so the section reads as one block. */
 @media (min-width: 64rem) {
-  .booking-form,
   .terms {
     max-width: none;
-  }
-
-  .booking-form .field-row:first-of-type {
-    grid-template-columns: minmax(0, 12rem);
   }
 }
 
@@ -1161,27 +1115,6 @@ a {
   align-self: center;
 }
 
-.field--check .field__hint {
-  grid-column: 2;
-}
-
-.terms-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-.booking-form__total {
-  margin: 0;
-  font-size: var(--text-lg);
-}
-
-@media (min-width: 64rem) {
-  .booking-form__total {
-    display: none;
-  }
-}
-
 .field--check label {
   font-weight: 400;
   font-size: var(--text-md);
@@ -1208,27 +1141,9 @@ a {
   color: var(--color-ink);
 }
 
-.form-errors,
 .field {
   scroll-margin-top: var(--space-5);
   scroll-margin-bottom: 8rem;
-}
-
-.form-errors {
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--color-dawn-low);
-  box-shadow: inset 4px 0 0 var(--color-ember);
-}
-
-.form-errors p {
-  margin: 0 0 var(--space-2);
-  font-weight: 700;
-}
-
-.form-errors ul {
-  margin: 0;
-  padding-left: var(--space-5);
 }
 
 .form-note {

@@ -1,15 +1,14 @@
 <script setup lang="ts">
 /*
  * The bar above the list: search, the result count (a live region), and on
- * narrow screens the "Filtrer (n)" button and the list / map switch. It
- * sticks to the top of the screen on phones, so the count and the switch
- * stay in reach while scrolling.
+ * narrow screens the "Filtrer (n)" button. It sticks to the top of the
+ * screen on phones, so the count and filters stay in reach while scrolling.
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useLang } from "../composables/useLang.ts";
 
-const props = defineProps<{ q: string; countText: string; activeFilters: number; view: "list" | "map"; busy: boolean }>();
-const emit = defineEmits<{ search: [q: string]; "open-filters": []; view: ["list" | "map"] }>();
+const props = defineProps<{ q: string; countText: string; activeFilters: number; busy: boolean }>();
+const emit = defineEmits<{ search: [q: string]; "open-filters": [] }>();
 const { t } = useLang();
 const f = computed(() => t.value.browse.filters);
 
@@ -38,10 +37,6 @@ onBeforeUnmount(() => clearTimeout(timer));
     </div>
     <div class="browse-bar__row browse-bar__row--meta">
       <p class="browse-bar__count" role="status" aria-live="polite" aria-atomic="true" :aria-busy="busy">{{ countText }}</p>
-      <div class="view-toggle" role="group" :aria-label="t.browse.view.label">
-        <button type="button" :aria-pressed="view === 'list'" @click="emit('view', 'list')">{{ t.browse.view.list }}</button>
-        <button type="button" :aria-pressed="view === 'map'" @click="emit('view', 'map')">{{ t.browse.view.map }}</button>
-      </div>
     </div>
   </div>
 </template>

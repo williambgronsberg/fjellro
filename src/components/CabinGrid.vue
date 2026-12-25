@@ -10,17 +10,15 @@ const props = withDefaults(
     cabins: CabinSummary[];
     headingLevel?: "h2" | "h3";
     step?: number;
-    activeSlug?: string | null;
     paged?: boolean;
     /** Controlled paging: how many cards are shown. The page keeps it so it survives leaving and coming back. */
     shown?: number;
     stays?: Map<string, CardStay> | null;
     linkQuery?: Record<string, string>;
-    pickedSlug?: string | null;
   }>(),
-  { step: 36, paged: true, headingLevel: "h3", activeSlug: null, shown: undefined, stays: null, linkQuery: undefined, pickedSlug: null },
+  { step: 12, paged: true, headingLevel: "h3", shown: undefined, stays: null, linkQuery: undefined },
 );
-const emit = defineEmits<{ hover: [slug: string | null]; "update:shown": [n: number] }>();
+const emit = defineEmits<{ "update:shown": [n: number] }>();
 const { t } = useLang();
 const own = ref(props.step);
 const count = computed(() => props.shown ?? own.value);
@@ -41,10 +39,8 @@ function more() {
         :key="cabin.slug"
         :cabin="cabin"
         :heading-level="headingLevel"
-        :active="activeSlug === cabin.slug || pickedSlug === cabin.slug"
         :stay="stays?.get(cabin.slug) ?? null"
         :link-query="linkQuery"
-        @hover="emit('hover', $event)"
       />
     </ul>
     <div v-if="left > 0" class="cabin-list__more">
